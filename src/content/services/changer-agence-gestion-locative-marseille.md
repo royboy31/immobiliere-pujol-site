@@ -159,7 +159,7 @@ Nous reprenons les appels de loyer auprès de votre locataire et commençons à 
 <li>Les risques ou manques repérés dans vos baux, états des lieux ou diagnostics.</li>
 <li>Ce qu'Immobilière Pujol pourrait améliorer si vous décidiez de changer.</li>
 </ul>
-<h2>Prêt à voir ce que fera l'Immobilière Pujol pour votre location ?</h2>
+<h2>Prêt à découvrir ce que fera l'Immobilière Pujol pour votre location ?</h2>
 <p>Rester avec votre agence actuelle par habitude peut vous coûter en temps, en revenus et en sérénité.
 Parler avec un expert-conseil chez Immobilière Pujol, c’est simplement comparer : vous gardez la décision, nous vous montrons ce que nous pouvons changer dans les 30 prochains jours pour votre gestion locative à Marseille.</p>
 <h2>FAQ : questions fréquentes</h2>

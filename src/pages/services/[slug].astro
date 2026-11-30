@@ -578,7 +578,7 @@ const formObjects = [
 ];
 // Gestion locative guides are read by owners: preselect that request, not the
 // first option (a rental search).
-const defaultFormObject = guideSection ? formObjects[2] : undefined;
+const defaultFormObject = guideSection || contactExpert ? formObjects[2] : undefined; // expert page too (Caroline 30/11)
 
 // ── Slug-specific form overrides ────────────────────────────────────────────
 // Pages that need a dedicated form instead of the generic contact form (GF 4).
