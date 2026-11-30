@@ -1816,10 +1816,9 @@ async function handleAlertNotify(req: Request, env: Env): Promise<Response> {
   const html = buildTable(subject, rows);
 
   // Caroline 23/11: alert registrations no longer go to the Zoho parser (no import rule there,
-  // they only raised anomaly notifications). Caroline keeps her copy.
-  const recipients = new Set<string>([
-    `carolinepujol${D}`,
-  ]);
+  // they only raised anomaly notifications). Roy 30/11: Caroline no longer gets a copy either;
+  // only a seller lead (bien_a_vendre) still notifies the sales team.
+  const recipients = new Set<string>();
   if (!!b.bien_a_vendre) recipients.add(CONTACT_ROUTING['Vente'].to);
 
   const to = Array.from(recipients);

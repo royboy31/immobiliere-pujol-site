@@ -428,28 +428,22 @@ test('alert notifications follow the confirmed CRM routing matrix', async () => 
     {
       name: 'location',
       body: { transac: 'L', bien_a_vendre: false },
-      recipients: ['carolinepujol@immobiliere-pujol.fr'],
+      recipients: [],
     },
     {
       name: 'sale search without a property to sell',
       body: { transac: 'V', bien_a_vendre: false },
-      recipients: ['carolinepujol@immobiliere-pujol.fr'],
+      recipients: [],
     },
     {
       name: 'sale search with a property to sell',
       body: { transac: 'V', bien_a_vendre: true },
-      recipients: [
-        'carolinepujol@immobiliere-pujol.fr',
-        'benoit@immobiliere-pujol.fr',
-      ],
+      recipients: ['benoit@immobiliere-pujol.fr'],
     },
     {
       name: 'future location path with a property to sell',
       body: { transac: 'L', bien_a_vendre: true },
-      recipients: [
-        'carolinepujol@immobiliere-pujol.fr',
-        'benoit@immobiliere-pujol.fr',
-      ],
+      recipients: ['benoit@immobiliere-pujol.fr'],
     },
   ];
 
