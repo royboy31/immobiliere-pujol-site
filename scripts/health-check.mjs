@@ -3,6 +3,7 @@
 // Usage: node scripts/health-check.mjs
 
 import { readFileSync } from 'fs';
+import { fetchAlertHealthChecks } from './alert-health.mjs';
 try {
   const env = readFileSync(new URL('../.env', import.meta.url), 'utf8');
   env.split('\n').forEach(line => {
@@ -96,6 +97,12 @@ await check('Cron sync /status', async () => {
   if (lastSync) return `last: ${lastSync.started_at} — ${lastSync.status}`;
   return 'no logs';
 });
+
+for (const result of await fetchAlertHealthChecks(CRON_WORKER)) {
+  results.push({ ...result, ms: 0 });
+  const icon = result.status === 'OK' ? '✅' : result.status === 'WARN' ? '⚠️' : '❌';
+  console.log(`  ${icon}  ${result.name}: ${result.detail}`);
+}
 
 await check('Email worker (OPTIONS)', async () => {
   const res = await fetch(`${EMAIL_WORKER}/contact`, {
