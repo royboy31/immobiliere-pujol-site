@@ -77,7 +77,7 @@ export const PROFILES: ProfileCard[] = [
     { match: 'En 30 jours', ctas: [{ label: 'Faire le point sur la performance actuelle de la gestion de mon bien', href: CONSEILLER, style: 'text' }] }, // CTA tab suggestion
     { match: 'D’autres propriétaires bailleurs', id: 'preuves', ctas: [{ label: 'Parler à un gestionnaire pour envisager le changement d’agence', href: CONSEILLER, style: 'text' }] }, // CTA tab suggestion
     { match: 'Un diagnostic offert', ctas: [{ label: 'Réserver un diagnostic gratuit de changement d’agence avec un expert-conseil de la gestion locative', href: AGENDA }] },
-    { match: 'Prêt à voir', ctas: [{ label: 'Obtenir mon devis de gestion locative chez Immobilière Pujol', href: FORM }, { label: 'Parler à un expert-conseil avant de décider de changer', href: CONSEILLER, style: 'line' }] },
+    { match: 'Prêt à découvrir', ctas: [{ label: 'Obtenir mon devis de gestion locative chez Immobilière Pujol', href: FORM }, { label: 'Parler à un expert-conseil avant de décider de changer', href: CONSEILLER, style: 'line' }] },
   ] },
   { slug: 'je-gere-seul', service: 'deleguer-gestion-locative-marseille', kicker: 'Je gère seul ma location', question: 'Gérer seul devient complexe et chronophage ?', color: 'orange', img: { src: IMG + 'p-seul.webp', w: 1024, h: 640 }, pics: [{ src: IMG + 's-seul-1.webp', w: 1024, h: 683 }, { src: IMG + 's-seul-2.webp', w: 1024, h: 683 }], guides: [
     { id: 'gerer-seul-cout', title: 'Gérer seul ou déléguer ?', sub: 'Gérer seul vous coûte plus cher que de confier votre bien à un expert.', cover: '/images/services/guides/cover-gerer-seul-ou-deleguer.jpg' },
