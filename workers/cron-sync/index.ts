@@ -487,7 +487,8 @@ async function matchNewListingsToAlerts(
     if (!newOnes.length) { s.outcome = 'no_new'; return; }
     if (newOnes.length > 40) { s.outcome = 'backfill_skip'; console.log(`[alert-match] skipped: ${newOnes.length} new listings (backfill guard)`); return; }
 
-    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM alerts WHERE status='active'").first().catch(() => null);
+    // A D1 error here must surface as outcome=error, not pass as "no active alerts".
+    const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM alerts WHERE status='active'").first();
     if (!cnt || !(cnt as any).n) { s.outcome = 'no_active_alerts'; return; }
 
     const base = (env.SITE_BASE_URL || 'https://www.immobiliere-pujol.fr').replace(/\/$/, '');
@@ -614,7 +615,8 @@ export async function alertsHealth(db: D1Database, now = Date.now()) {
     last_run_at: run ? Number(run.ran_at) : null,
     last_run: run ? {
       source: run.source, outcome: run.outcome, new_listings: Number(run.new_listings),
-      matched_alerts: Number(run.matched_alerts), sent: Number(run.sent), failed: Number(run.failed), error: run.error ?? null,
+      matched_alerts: Number(run.matched_alerts), sent: Number(run.sent), failed: Number(run.failed),
+      has_error: !!run.error, // the message itself stays in alert_match_runs and the logs
     } : null,
     last_created_at: num(agg?.last_created_at),
     last_confirmed_at: num(agg?.last_confirmed_at),

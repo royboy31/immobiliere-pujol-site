@@ -191,7 +191,7 @@ test('alerts health reads the latest matcher run, even one with nothing new', as
   await recordAlertMatchRun(D, 'ubiflow', 3000, { outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
   const h = await alertsHealth(D, 4000);
   assert.equal(h.last_run_at, 3000);
-  assert.deepEqual(h.last_run, { source: 'ubiflow', outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
+  assert.deepEqual(h.last_run, { source: 'ubiflow', outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, has_error: false });
   assert.equal(h.last_created_at, 300);
   assert.equal(h.last_confirmed_at, 110);
   assert.equal(h.last_notified_at, 500);
@@ -202,4 +202,16 @@ test('alerts health reads the latest matcher run, even one with nothing new', as
 test('a failed run record never throws into the import', async () => {
   const broken = { prepare() { throw new Error('D1 down'); } };
   await recordAlertMatchRun(broken, 'lbi', 1, { outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
+});
+
+test('alerts health masks the raw error message of a failed run', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE alerts (id TEXT, email TEXT, status TEXT, created_at INTEGER, confirmed_at INTEGER, last_notified_at INTEGER)");
+  const D = d1(db);
+  await recordAlertMatchRun(D, 'lbi', 5000, { outcome: 'error', new_listings: 2, matched_alerts: 0, sent: 0, failed: 0, error: 'D1_ERROR: secret detail x@example.com' });
+  const h = await alertsHealth(D, 6000);
+  assert.equal(h.last_run.outcome, 'error');
+  assert.equal(h.last_run.has_error, true);
+  assert.equal(JSON.stringify(h).includes('D1_ERROR'), false);
+  assert.equal(db.prepare('SELECT error FROM alert_match_runs').get().error.startsWith('D1_ERROR'), true);
 });
