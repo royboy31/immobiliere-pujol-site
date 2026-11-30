@@ -470,20 +470,26 @@ async function findNewSlugs(env: Env, slugs: string[]): Promise<Set<string>> {
 // After an import, e-mail each active alert whose criteria a genuinely-new active
 // listing satisfies. Defensive: never throws into the import; no-ops if unconfigured,
 // if there are no active alerts, or on a suspiciously large "new" batch (backfill guard).
+// Every call is recorded in alert_match_runs (even with nothing new) so the health checks can
+// tell "the matcher ran and found nothing" from "the matcher did not run" (Roy 30/11).
 async function matchNewListingsToAlerts(
   env: Env,
+  source: 'ubiflow' | 'lbi',
   annonces: AlertCandidate[],
   newSlugs: Set<string>,
   photoMap: Map<string, string[]>,
 ): Promise<void> {
+  const ranAt = Date.now();
+  const s: AlertMatchStats = { outcome: 'error', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null };
   try {
-    if (!env.EMAIL_WORKER_URL || !env.ALERT_INTERNAL_TOKEN) return;
+    if (!env.EMAIL_WORKER_URL || !env.ALERT_INTERNAL_TOKEN) { s.outcome = 'unconfigured'; return; }
     const newOnes = annonces.filter((a) => newSlugs.has(a.slug));
-    if (!newOnes.length) return;
-    if (newOnes.length > 40) { console.log(`[alert-match] skipped: ${newOnes.length} new listings (backfill guard)`); return; }
+    s.new_listings = newOnes.length;
+    if (!newOnes.length) { s.outcome = 'no_new'; return; }
+    if (newOnes.length > 40) { s.outcome = 'backfill_skip'; console.log(`[alert-match] skipped: ${newOnes.length} new listings (backfill guard)`); return; }
 
     const cnt = await env.DB.prepare("SELECT COUNT(*) AS n FROM alerts WHERE status='active'").first().catch(() => null);
-    if (!cnt || !(cnt as any).n) return;
+    if (!cnt || !(cnt as any).n) { s.outcome = 'no_active_alerts'; return; }
 
     const base = (env.SITE_BASE_URL || 'https://www.immobiliere-pujol.fr').replace(/\/$/, '');
     const emailBase = env.EMAIL_WORKER_URL.replace(/\/$/, '');
@@ -498,7 +504,7 @@ async function matchNewListingsToAlerts(
       for (const r of (results || [])) activeNew.add((r as any).slug);
     }
     const finalNew = newOnes.filter((a) => activeNew.has(a.slug));
-    if (!finalNew.length) return;
+    if (!finalNew.length) { s.outcome = 'no_active_new'; return; }
 
     const perAlert = new Map<string, { alert: any; listings: any[] }>();
     for (const a of finalNew) {
@@ -527,7 +533,8 @@ async function matchNewListingsToAlerts(
         });
       }
     }
-    if (!perAlert.size) return;
+    s.matched_alerts = perAlert.size;
+    if (!perAlert.size) { s.outcome = 'no_matches'; return; }
 
     const now = Date.now();
     for (const { alert, listings } of perAlert.values()) {
@@ -547,18 +554,74 @@ async function matchNewListingsToAlerts(
         });
         if (r.ok) {
           await env.DB.prepare('UPDATE alerts SET last_notified_at=? WHERE id=?').bind(now, alert.id).run();
+          s.sent++;
           console.log(`[alert-match] sent ${listings.length} listing(s) to ${alert.email}`);
         } else {
+          s.failed++;
           const detail = (await r.text().catch(() => '')).slice(0, 500);
           console.log(`[alert-match] email worker HTTP ${r.status}${detail ? `: ${detail}` : ''}`);
         }
       } catch (e: any) {
+        s.failed++;
         console.log(`[alert-match] send failed for ${alert.email}: ${e?.message || e}`);
       }
     }
+    s.outcome = s.failed ? (s.sent ? 'partial' : 'failed') : (s.sent ? 'sent' : 'throttled');
   } catch (e: any) {
+    s.outcome = 'error';
+    s.error = String(e?.message || e).slice(0, 500);
     console.log(`[alert-match] error (import unaffected): ${e?.message || e}`);
+  } finally {
+    await recordAlertMatchRun(env.DB, source, ranAt, s);
   }
+}
+
+export type AlertMatchStats = {
+  outcome: string; new_listings: number; matched_alerts: number; sent: number; failed: number; error: string | null;
+};
+
+const ALERT_MATCH_RUNS_DDL = `CREATE TABLE IF NOT EXISTS alert_match_runs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, ran_at INTEGER NOT NULL, source TEXT NOT NULL, outcome TEXT NOT NULL,
+  new_listings INTEGER NOT NULL DEFAULT 0, matched_alerts INTEGER NOT NULL DEFAULT 0,
+  sent INTEGER NOT NULL DEFAULT 0, failed INTEGER NOT NULL DEFAULT 0, error TEXT)`;
+
+// Never throws: losing a run record must not break an import.
+export async function recordAlertMatchRun(db: D1Database, source: string, ranAt: number, s: AlertMatchStats): Promise<void> {
+  try {
+    await db.prepare(ALERT_MATCH_RUNS_DDL).run();
+    await db.prepare(
+      'INSERT INTO alert_match_runs (ran_at, source, outcome, new_listings, matched_alerts, sent, failed, error) VALUES (?,?,?,?,?,?,?,?)'
+    ).bind(ranAt, source, s.outcome, s.new_listings, s.matched_alerts, s.sent, s.failed, s.error).run();
+  } catch (e: any) {
+    console.log(`[alert-match] run record failed: ${e?.message || e}`);
+  }
+}
+
+// GET /alerts-health: aggregates only (no addresses), epoch ms, null when unknown.
+// last_run_at comes only from alert_match_runs, never from a sync or an old send.
+export async function alertsHealth(db: D1Database, now = Date.now()) {
+  await db.prepare(ALERT_MATCH_RUNS_DDL).run();
+  const run = await db.prepare(
+    'SELECT ran_at, source, outcome, new_listings, matched_alerts, sent, failed, error FROM alert_match_runs ORDER BY ran_at DESC, id DESC LIMIT 1'
+  ).first<any>();
+  const agg = await db.prepare(
+    `SELECT MAX(created_at) AS last_created_at, MAX(confirmed_at) AS last_confirmed_at,
+            MAX(last_notified_at) AS last_notified_at,
+            SUM(CASE WHEN status='active' THEN 1 ELSE 0 END) AS active_alerts FROM alerts`
+  ).first<any>();
+  const num = (v: any) => (v === null || v === undefined ? null : Number(v));
+  return {
+    now,
+    last_run_at: run ? Number(run.ran_at) : null,
+    last_run: run ? {
+      source: run.source, outcome: run.outcome, new_listings: Number(run.new_listings),
+      matched_alerts: Number(run.matched_alerts), sent: Number(run.sent), failed: Number(run.failed), error: run.error ?? null,
+    } : null,
+    last_created_at: num(agg?.last_created_at),
+    last_confirmed_at: num(agg?.last_confirmed_at),
+    last_notified_at: num(agg?.last_notified_at),
+    active_alerts: Number(agg?.active_alerts || 0),
+  };
 }
 
 // Protected, no-send diagnostic for the cron → email Worker authentication path.
@@ -704,7 +767,7 @@ async function runSync(env: Env) {
     const alertCandidates = annonces
       .map(alertCandidateFromUbiflow)
       .filter((candidate): candidate is AlertCandidate => candidate !== null);
-    await matchNewListingsToAlerts(env, alertCandidates, newSlugs, photoMap);
+    await matchNewListingsToAlerts(env, 'ubiflow', alertCandidates, newSlugs, photoMap);
 
     // 7. Log success
     await env.DB.prepare(
@@ -1222,7 +1285,7 @@ async function runLbiImport(env: Env) {
     const alertCandidates = annonces
       .map(alertCandidateFromLbi)
       .filter((candidate): candidate is AlertCandidate => candidate !== null);
-    await matchNewListingsToAlerts(env, alertCandidates, newSlugs, photoMap);
+    await matchNewListingsToAlerts(env, 'lbi', alertCandidates, newSlugs, photoMap);
 
     // 6. Drop LBI annonces no longer in the zip.
     //    An active bien that vanishes from the feed was UN-PUBLISHED by the
@@ -1436,6 +1499,13 @@ export default {
       const stats = await runSync(env);
       const jsonCount = await writeActiveJson(env);
       return new Response(JSON.stringify({ ...stats, activeJsonWritten: jsonCount }, null, 2), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+
+    // GET /alerts-health: matcher last run + alert dates, read by sync-verify / health-check.
+    if (url.pathname === '/alerts-health') {
+      return new Response(JSON.stringify(await alertsHealth(env.DB), null, 2), {
         headers: { 'Content-Type': 'application/json' },
       });
     }

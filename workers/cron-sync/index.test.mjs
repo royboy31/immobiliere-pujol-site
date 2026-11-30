@@ -7,10 +7,12 @@ import {
   ALERT_BEDROOM_MATCH_SQL,
   alertCandidateFromLbi,
   alertCandidateFromUbiflow,
+  alertsHealth,
   diagnoseAlertEmailRoute,
   isLbiSale,
   isUbiflowRental,
   parseLbiInteger,
+  recordAlertMatchRun,
 } from './index.ts';
 
 test('allows the cron Worker to call the email Worker through workers.dev', () => {
@@ -157,4 +159,47 @@ test('reports a cron to email Worker token mismatch', async () => {
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+// Minimal D1 facade over node:sqlite for the health tests.
+const d1 = (db) => ({
+  prepare(sql) {
+    let args = [];
+    const st = () => db.prepare(sql);
+    return {
+      bind(...a) { args = a; return this; },
+      async run() { st().run(...args); return { success: true }; },
+      async first() { return st().get(...args) ?? null; },
+      async all() { return { results: st().all(...args) }; },
+    };
+  },
+});
+
+test('alerts health reports nulls before any run and no alert', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE alerts (id TEXT, email TEXT, status TEXT, created_at INTEGER, confirmed_at INTEGER, last_notified_at INTEGER)");
+  const h = await alertsHealth(d1(db), 1000);
+  assert.deepEqual(h, { now: 1000, last_run_at: null, last_run: null, last_created_at: null, last_confirmed_at: null, last_notified_at: null, active_alerts: 0 });
+});
+
+test('alerts health reads the latest matcher run, even one with nothing new', async () => {
+  const db = new DatabaseSync(':memory:');
+  db.exec("CREATE TABLE alerts (id TEXT, email TEXT, status TEXT, created_at INTEGER, confirmed_at INTEGER, last_notified_at INTEGER)");
+  db.exec("INSERT INTO alerts VALUES ('a','x@example.com','active',100,110,500),('b','y@example.com','unsub',300,NULL,NULL)");
+  const D = d1(db);
+  await recordAlertMatchRun(D, 'lbi', 2000, { outcome: 'sent', new_listings: 3, matched_alerts: 2, sent: 2, failed: 0, error: null });
+  await recordAlertMatchRun(D, 'ubiflow', 3000, { outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
+  const h = await alertsHealth(D, 4000);
+  assert.equal(h.last_run_at, 3000);
+  assert.deepEqual(h.last_run, { source: 'ubiflow', outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
+  assert.equal(h.last_created_at, 300);
+  assert.equal(h.last_confirmed_at, 110);
+  assert.equal(h.last_notified_at, 500);
+  assert.equal(h.active_alerts, 1);
+  assert.equal(JSON.stringify(h).includes('@'), false, 'no addresses in the health payload');
+});
+
+test('a failed run record never throws into the import', async () => {
+  const broken = { prepare() { throw new Error('D1 down'); } };
+  await recordAlertMatchRun(broken, 'lbi', 1, { outcome: 'no_new', new_listings: 0, matched_alerts: 0, sent: 0, failed: 0, error: null });
 });
