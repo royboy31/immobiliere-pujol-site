@@ -7,6 +7,7 @@
 // Or: run with `export GH_TOKEN=$(gh auth token)` for GitHub Actions checks.
 
 import { readFileSync, writeFileSync } from 'fs';
+import { fetchAlertHealthChecks } from './alert-health.mjs';
 try {
   const env = readFileSync(new URL('../.env', import.meta.url), 'utf8');
   env.split('\n').forEach(line => {
@@ -264,6 +265,11 @@ try {
   }
 } catch (err) {
   addCheck('Worker cron /status', 'FAIL', err.message);
+}
+
+console.log('\n── Alertes immobilières ──');
+for (const check of await fetchAlertHealthChecks(CRON_WORKER)) {
+  addCheck(check.name, check.status, check.detail);
 }
 
 // ── 6. Inventaire D1 (actifs vs fermés par source) ──────────────────────
