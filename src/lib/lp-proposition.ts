@@ -86,7 +86,7 @@ export const PROFILES: ProfileCard[] = [
     { match: 'Avant / après', ctas: [{ label: 'Voir tout ce que vous pourriez arrêter de gérer dès ce mois‑ci', href: CONSEILLER, style: 'text' }] },
     { match: 'En 30 jours', ctas: [{ label: 'Savoir comment nous sécurisons vos revenus et votre location', href: CONSEILLER, style: 'text' }] },
     { match: 'La fin de votre autogestion', ctas: [{ label: 'Réserver mon diagnostic gratuit de fin d’autogestion', href: AGENDA, style: 'text' }] },
-    { match: 'Tout ce que vous n’aurez plus à faire', ctas: [{ label: 'Réserver un rendez-vous avec notre experte de la gestion locative', href: CONSEILLER, style: 'text' }] },
+    { match: 'Tout ce que vous n’aurez plus à faire', ctas: [{ label: 'Réserver un rendez-vous avec notre experte de la gestion locative', href: AGENDA, style: 'text' }] },
     { match: 'Vous pouvez nous confier', ctas: [{ label: 'Obtenir une proposition personnalisée de gestion locative', href: FORM, style: 'text' }] }, // CTA tab suggestion
     { match: 'Un diagnostic offert', ctas: [{ label: 'Réserver mon diagnostic gratuit', href: AGENDA }] },
     { match: 'Prêt à arrêter', ctas: [{ label: 'Obtenir mon devis de gestion locative', href: FORM }, { label: 'Parler à un expert de la gestion locative avant de décider', href: CONSEILLER, style: 'line' }] },
