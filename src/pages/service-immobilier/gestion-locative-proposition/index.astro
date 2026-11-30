@@ -36,15 +36,15 @@ const promises = [
   { lead: 'Un patrimoine qui vieillit bien', text: 'nous veillons à l’entretien et à la conformité de votre bien pour la meilleure valeur locative et de revente demain.', icon: '↗' },
 ];
 
-// The 5 steps: title + first key sentence only. The detail lives in the guides.
+// The 5 steps: title + first key sentence only. Caroline 30/11: each "En savoir plus" opens a theme of the
+// guides block below (not a single article); step 2 goes to the Mise en location landing.
 const steps = [
-  { title: 'L’estimation du juste loyer et la stratégie de commercialisation', lead: 'Estimation du loyer au regard du marché marseillais.', guide: 'estimation-du-loyer' },
-  { title: 'Une mise en location sécurisée', lead: 'Sélection des dossiers locataires et présentation des meilleurs profils.', guide: 'selection-du-locataire' },
-  { title: 'La gestion locative au quotidien', lead: 'Versement des loyers à date fixe, relances dès le 1er jour de retard, gestion des charges de copropriété.', guide: 'gestion-locative' },
-  { title: 'Sécurité et performance financière', lead: 'Une assurance loyers impayés proposée à chaque relocation.', guide: 'assurances-locatives' },
-  { title: 'Conseils stratégiques et accompagnement', lead: 'Une équipe dédiée : un gestionnaire et un comptable.', guide: 'rentabilite-investissement-locatif' },
+  { title: 'L’estimation du juste loyer et la stratégie de commercialisation', lead: 'Estimation du loyer au regard du marché marseillais.', guide: 'estimation-du-loyer', href: '#estimation-du-loyer' },
+  { title: 'Une mise en location sécurisée', lead: 'Sélection des dossiers locataires et présentation des meilleurs profils.', guide: 'selection-du-locataire', href: '/service-immobilier/mettre-en-location/' },
+  { title: 'La gestion locative au quotidien', lead: 'Versement des loyers à date fixe, relances dès le 1er jour de retard, gestion des charges de copropriété.', guide: 'gestion-locative', href: '#gestion-locative' },
+  { title: 'Sécurité et performance financière', lead: 'Une assurance loyers impayés proposée à chaque relocation.', guide: 'assurances-locatives', href: '#assurances-locatives' },
+  { title: 'Conseils stratégiques et accompagnement', lead: 'Une équipe dédiée : un gestionnaire et un comptable.', guide: 'rentabilite-investissement-locatif', href: '#rentabilite-investissement-locatif' },
 ];
-const firstGuide = new Map(guides.map((g) => [g.id, g.articles[0]?.href]));
 
 const reassurances = [
   'Agence marseillaise installée depuis de nombreuses années, reconnue pour sa gestion, ses conseils, sa rigueur et sa réactivité.',
@@ -127,7 +127,7 @@ const reassurances = [
               <span class="prop-step__num">{i + 1}</span>
               <h3 class="prop-step__title">{s.title}</h3>
               <p>{s.lead}</p>
-              {firstGuide.get(s.guide) && <a class="prop-link" href={firstGuide.get(s.guide)}>En savoir plus →</a>}
+              <a class="prop-link" href={s.href}>En savoir plus →</a>
             </li>
           ))}
         </ol>
