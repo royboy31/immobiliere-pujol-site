@@ -1,8 +1,11 @@
 // Email worker — handles all contact form submissions via Mandrill.
 // Deployed as a separate worker alongside the main Astro site.
+import { handlePortalLead, leadsHealth } from './portal-leads.ts';
 
 interface Env {
   DB: D1Database;
+  // Portal leads pilot: verified Email Routing destination for unreadable leads (unset = store only).
+  LEADS_ALERT_TO?: string;
   MANDRILL_API_KEY: string;
   ALLOWED_ORIGIN: string;
   TURNSTILE_SECRET?: string;
@@ -1964,6 +1967,11 @@ export default {
     await runAutomaticNewsletterReminders(env, confirmedEmails);
   },
 
+  // Cloudflare Email Routing → portal leads pilot (observation mode, nothing sent to candidates).
+  async email(message: ForwardableEmailMessage, env: Env): Promise<void> {
+    await handlePortalLead(message, env);
+  },
+
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const origin = request.headers.get('Origin') || '';
 
@@ -1974,6 +1982,13 @@ export default {
 
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
+
+    // GET /leads-health: portal leads pilot counters (aggregates only), read by the health checks.
+    if (request.method === 'GET' && path === '/leads-health') {
+      return new Response(JSON.stringify(await leadsHealth(env.DB), null, 2), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
 
     // GET /setup-headers — one-shot endpoint to write column headers to all Sheet tabs
     if (request.method === 'GET' && path === '/setup-headers') {

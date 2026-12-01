@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { classifyLead, handlePortalLead, leadsHealth } from './portal-leads.ts';
+
+const d1 = (db) => ({
+  prepare(sql) {
+    let args = [];
+    const st = () => db.prepare(sql);
+    return {
+      bind(...a) { args = a; return this; },
+      async run() { const r = st().run(...args); return { success: true, meta: { changes: r.changes } }; },
+      async first() { return st().get(...args) ?? null; },
+      async all() { return { results: st().all(...args) }; },
+    };
+  },
+});
+
+const mail = ({ from = 'Jinka <contact@jinka.fr>', subject = 'Nouveau contact', body, id = '<a1@jinka.fr>', replyTo = '' }) =>
+  `From: ${from}\r\nTo: demandes@x.fr\r\nSubject: ${subject}\r\nMessage-ID: ${id}\r\n${replyTo ? `Reply-To: ${replyTo}\r\n` : ''}\r\n${body}`;
+
+test('classifies a readable portal lead (portal, listing, contact)', () => {
+  const lead = classifyLead(mail({ body: 'Annonce réf 1758neot\nJeanne Martin jeanne.martin@example.com 06 12 34 56 78' }), 'bounce@jinka.fr');
+  assert.equal(lead.portal, 'jinka');
+  assert.equal(lead.listing_ref, '1758neot');
+  assert.equal(lead.contact_email, 'jeanne.martin@example.com');
+  assert.equal(lead.contact_phone, '06 12 34 56 78');
+  assert.equal(lead.status, 'parsed');
+});
+
+test('ignores agency and no-reply addresses as the candidate contact', () => {
+  const lead = classifyLead(mail({ body: 'Ref 1758neot no-reply@jinka.fr annonces@immobiliere-pujol.fr' }), 'x@jinka.fr');
+  assert.equal(lead.contact_email, null);
+  assert.equal(lead.status, 'unread');
+});
+
+test('decodes an encoded subject', () => {
+  const lead = classifyLead(mail({ subject: '=?UTF-8?B?RGVtYW5kZSBwb3VyIDE3NThuZW90?=', body: 'x' }), 'a@jinka.fr');
+  assert.equal(lead.subject, 'Demande pour 1758neot');
+  assert.equal(lead.listing_ref, '1758neot');
+});
+
+test('stores every email, dedups by Message-ID, forwards only unread ones', async () => {
+  const db = new DatabaseSync(':memory:');
+  const D = d1(db);
+  const forwarded = [];
+  const msg = (raw) => ({ from: 'a@jinka.fr', to: 'demandes@x.fr', raw, forward: async (to) => forwarded.push(to) });
+  const env = { DB: D, LEADS_ALERT_TO: 'caroline@example.com' };
+
+  const ok = await handlePortalLead(msg(mail({ body: '1758neot jeanne@example.com' })), env, 1000);
+  assert.equal(ok.inserted, true);
+  const dup = await handlePortalLead(msg(mail({ body: '1758neot jeanne@example.com' })), env, 1001);
+  assert.equal(dup.inserted, false);
+  const bad = await handlePortalLead(msg(mail({ id: '<a2@jinka.fr>', body: 'illisible' })), env, 2000);
+  assert.equal(bad.status, 'unread');
+  assert.deepEqual(forwarded, ['caroline@example.com']);
+
+  const rows = db.prepare('SELECT status, alert_forwarded, raw_size FROM portal_leads ORDER BY id').all();
+  assert.equal(rows.length, 2);
+  assert.deepEqual(rows.map((r) => [r.status, r.alert_forwarded]), [['parsed', 0], ['unread', 1]]);
+  assert.ok(rows.every((r) => r.raw_size > 0));
+});
+
+test('an unread lead stays visible when no alert address is configured', async () => {
+  const db = new DatabaseSync(':memory:');
+  await handlePortalLead({ from: 'a@x.fr', to: 'd@x.fr', raw: mail({ body: '?' }) }, { DB: d1(db) }, 5000);
+  const h = await leadsHealth(d1(db), 6000);
+  assert.equal(h.received_48h, 1);
+  assert.equal(h.unread_48h, 1);
+  assert.equal(h.unread_not_forwarded, 1);
+  assert.equal(h.last_received_at, 5000);
+  assert.equal(JSON.stringify(h).includes('@'), false, 'no addresses in the health payload');
+});
+
+test('health reports nulls and zeros before the first lead', async () => {
+  const h = await leadsHealth(d1(new DatabaseSync(':memory:')), 1);
+  assert.deepEqual(h, { now: 1, last_received_at: null, received_48h: 0, unread_48h: 0, unread_not_forwarded: 0, by_portal_48h: {} });
+});
