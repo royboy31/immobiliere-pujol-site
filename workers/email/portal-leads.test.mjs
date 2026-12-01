@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { classifyLead, handlePortalLead, leadsHealth } from './portal-leads.ts';
+import { classifyLead, handlePortalLead, leadsHealth, readRawArchive } from './portal-leads.ts';
 
 const d1 = (db) => ({
   prepare(sql) {
@@ -74,5 +74,39 @@ test('an unread lead stays visible when no alert address is configured', async (
 
 test('health reports nulls and zeros before the first lead', async () => {
   const h = await leadsHealth(d1(new DatabaseSync(':memory:')), 1);
-  assert.deepEqual(h, { now: 1, last_received_at: null, received_48h: 0, unread_48h: 0, unread_not_forwarded: 0, by_portal_48h: {} });
+  assert.deepEqual(h, { now: 1, last_received_at: null, received_48h: 0, unread_48h: 0, unread_not_forwarded: 0, not_processed: 0, by_portal_48h: {} });
+});
+
+test('archives a large email in full and classification stays fast', async () => {
+  const db = new DatabaseSync(':memory:');
+  const big = mail({ body: '1758neot jeanne@example.com\n' + 'A1'.repeat(205_000) + '\nFIN-DU-MESSAGE' });
+  const t0 = Date.now();
+  const r = await handlePortalLead({ from: 'a@jinka.fr', to: 'd@x.fr', raw: big }, { DB: d1(db) }, 1);
+  assert.ok(Date.now() - t0 < 3000, 'bounded parsing');
+  assert.equal(await readRawArchive(d1(db), r.id), big);
+});
+
+test('a failed forward is retried when the same email comes back', async () => {
+  const db = new DatabaseSync(':memory:');
+  let fail = true;
+  const sent = [];
+  const msg = { from: 'a@jinka.fr', to: 'd@x.fr', raw: mail({ id: '<r1@jinka.fr>', body: 'illisible' }),
+    forward: async (to) => { if (fail) throw new Error('down'); sent.push(to); } };
+  const env = { DB: d1(db), LEADS_ALERT_TO: 'caroline@example.com' };
+  await handlePortalLead(msg, env, 1);
+  assert.equal((await leadsHealth(d1(db), 2)).unread_not_forwarded, 1);
+  fail = false;
+  const again = await handlePortalLead(msg, env, 3);
+  assert.equal(again.inserted, false);
+  assert.deepEqual(sent, ['caroline@example.com']);
+  assert.equal((await leadsHealth(d1(db), 4)).unread_not_forwarded, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_leads').get().n, 1);
+});
+
+test('agency phone, portal support or Reply-To never make a lead parsed', () => {
+  const footer = classifyLead(mail({ body: 'Réf 1758neot\nImmobilière Pujol 04 91 37 38 39' }), 'a@jinka.fr');
+  assert.equal(footer.status, 'unread');
+  const support = classifyLead(mail({ replyTo: 'support@jinka.fr', body: 'Réf 1758neot' }), 'a@jinka.fr');
+  assert.equal(support.contact_email, null);
+  assert.equal(support.status, 'unread');
 });
