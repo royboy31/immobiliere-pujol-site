@@ -1,6 +1,6 @@
 // Email worker — handles all contact form submissions via Mandrill.
 // Deployed as a separate worker alongside the main Astro site.
-import { handleBrevoInbound, handlePortalLead, leadsHealth } from './portal-leads.ts';
+import { brevoInboundCount, handleBrevoInbound, handlePortalLead, leadsHealth, retryPendingNotifications } from './portal-leads.ts';
 
 interface Env {
   DB: D1Database;
@@ -8,6 +8,8 @@ interface Env {
   LEADS_ALERT_TO?: string;
   // Bearer token Brevo sends with the inbound webhook (POST /leads-inbound).
   LEADS_INBOUND_TOKEN?: string;
+  // Inbound subdomain (e.g. demandes.immobiliere-pujol.fr): enables the Brevo reconciliation in /leads-health.
+  LEADS_INBOUND_DOMAIN?: string;
   MANDRILL_API_KEY: string;
   ALLOWED_ORIGIN: string;
   TURNSTILE_SECRET?: string;
@@ -337,6 +339,19 @@ const ZOHO_UNSUB_URL = 'https://forms.zohopublic.eu/immobilierepujol1/form/Dsins
 // A neutral address keeps From != recipient, so Reply-To (the prospect) wins.
 // The prospect-facing auto-reply still goes out from the agent identity.
 const NOTIFY_FROM = 'notifications@immobiliere-pujol.fr';
+
+// Portal leads pilot: an unreadable copy goes to a human with its text, as received.
+function notifyUnreadLead(env: Env) {
+  return async (to: string, item: any) => {
+    const subject = `Demande portail non lue : ${String(item?.Subject || '(sans objet)').slice(0, 150)}`;
+    const body = String(item?.RawTextBody || String(item?.RawHtmlBody || '').replace(/<[^>]*>/g, ' ')).slice(0, 20000);
+    const r = await sendEmail(env, {
+      subject, to, fromEmail: NOTIFY_FROM, fromName: 'Demandes portails',
+      html: `<p>Une demande reçue en copie n'a pas pu être lue automatiquement. La voici telle quelle :</p><pre style="white-space:pre-wrap">${esc(body)}</pre>`,
+    });
+    if (!r.ok) throw new Error(r.error || 'notify failed');
+  };
+}
 
 // ── Unified auto-reply (Caroline 21 mai) ─────────────────────────────────
 // ONE template for ALL forms — simple, branded, same subject line.
@@ -1962,6 +1977,10 @@ const SHEET_HEADERS: Record<string, string[]> = {
 
 export default {
   async scheduled(controller: ScheduledController, env: Env): Promise<void> {
+    // Portal leads: re-send every unread-lead notification that never went out.
+    if (controller.cron === '20 * * * *') {
+      await retryPendingNotifications(env, notifyUnreadLead(env)).catch((e) => console.error('portal-leads retry', e?.message || e));
+    }
     if (env.ALLOWED_ORIGIN !== SITE_URL) return;
     const confirmedEmails = controller.cron === '20 * * * *'
       ? await fetchConfirmedNewsletterEmails(env)
@@ -1987,7 +2006,10 @@ export default {
 
     // GET /leads-health: portal leads pilot counters (aggregates only), read by the health checks.
     if (request.method === 'GET' && path === '/leads-health') {
-      return new Response(JSON.stringify(await leadsHealth(env.DB), null, 2), {
+      const reconcile = env.LEADS_INBOUND_DOMAIN && env.BREVO_API_KEY
+        ? { domain: env.LEADS_INBOUND_DOMAIN, brevoCount: (since: number, now: number) => brevoInboundCount(env.BREVO_API_KEY!, env.LEADS_INBOUND_DOMAIN!, since, now) }
+        : undefined;
+      return new Response(JSON.stringify(await leadsHealth(env.DB, Date.now(), reconcile), null, 2), {
         headers: { 'Content-Type': 'application/json' },
       });
     }
@@ -2016,15 +2038,7 @@ export default {
     // them BEFORE the formData() parse below (which would consume/fail on JSON).
     // Portal leads pilot: Brevo inbound parsing webhook (copies sent to demandes.immobiliere-pujol.fr).
     if (path === '/leads-inbound') {
-      return handleBrevoInbound(request, env, async (to, item) => {
-        const subject = `Demande portail non lue : ${String(item?.Subject || '(sans objet)').slice(0, 150)}`;
-        const body = String(item?.RawTextBody || String(item?.RawHtmlBody || '').replace(/<[^>]*>/g, ' ')).slice(0, 20000);
-        const r = await sendEmail(env, {
-          subject, to, fromEmail: NOTIFY_FROM, fromName: 'Demandes portails',
-          html: `<p>Une demande reçue en copie n'a pas pu être lue automatiquement. La voici telle quelle :</p><pre style="white-space:pre-wrap">${esc(body)}</pre>`,
-        });
-        if (!r.ok) throw new Error(r.error || 'notify failed');
-      });
+      return handleBrevoInbound(request, env, notifyUnreadLead(env));
     }
     if (path === '/newsletter/send')  return handleNewsletterSend(request, env);
     if (path === '/newsletter/test')  return handleNewsletterTest(request, env);

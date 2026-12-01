@@ -187,9 +187,20 @@ export async function readRawArchive(db: D1Database, id: string): Promise<Uint8A
 }
 
 // GET /leads-health: aggregates only (no addresses), epoch ms, null when unknown.
-export async function leadsHealth(db: D1Database, now = Date.now()) {
+export async function leadsHealth(db: D1Database, now = Date.now(), reconcile?: { domain: string; brevoCount: (since: number, now: number) => Promise<number> }) {
   await ensureSchema(db);
   const since = now - 48 * 3600 * 1000;
+  let brevo: { brevo_received_48h: number | null; missing_48h: number | null; reconcile_error?: string } | null = null;
+  if (reconcile) {
+    const stored = await db.prepare('SELECT COUNT(*) AS n FROM portal_leads WHERE received_at >= ? AND lower(envelope_to) LIKE ?')
+      .bind(since, `%@${reconcile.domain.toLowerCase()}%`).first<any>();
+    try {
+      const b = await reconcile.brevoCount(since, now);
+      brevo = { brevo_received_48h: b, missing_48h: Math.max(0, b - Number(stored?.n || 0)) };
+    } catch (e: any) {
+      brevo = { brevo_received_48h: null, missing_48h: null, reconcile_error: String(e?.message || e).slice(0, 200) };
+    }
+  }
   const r = await db.prepare(
     `SELECT MAX(received_at) AS last_received_at,
             SUM(CASE WHEN received_at >= ? THEN 1 ELSE 0 END) AS received_48h,
@@ -209,6 +220,7 @@ export async function leadsHealth(db: D1Database, now = Date.now()) {
     unread_not_forwarded: Number(r?.unread_not_forwarded || 0),
     not_processed: Number(r?.not_processed || 0),
     by_portal_48h: Object.fromEntries((results || []).map((x: any) => [x.portal, Number(x.n)])),
+    ...(brevo || {}),
   };
 }
 
@@ -231,7 +243,8 @@ export function brevoItemToInbound(item: any, notify?: (to: string, item: any) =
   ].join('\n');
   return {
     from: addr(item?.From),
-    to: addr(item?.To),
+    // In BCC the copy address is only in Recipients (RCPT TO); To is Zoho / the negotiator.
+    to: addr(item?.Recipients) || addr(item?.To),
     raw: JSON.stringify(item),
     text,
     forward: notify ? (to: string) => notify(to, item) : undefined,
@@ -256,4 +269,44 @@ export async function handleBrevoInbound(
   return new Response(JSON.stringify({ ok: true, stored: results.length, statuses: results.map((r) => r.status) }), {
     headers: { 'Content-Type': 'application/json' },
   });
+}
+
+// Persistent retry (hourly cron): every unread lead whose notification never went out is
+// re-sent from its archived JSON, independently of any redelivery by Brevo.
+export async function retryPendingNotifications(env: LeadsEnv, notify: (to: string, item: any) => Promise<unknown>) {
+  if (!env.LEADS_ALERT_TO) return { retried: 0, ok: 0 };
+  await ensureSchema(env.DB);
+  const { results } = await env.DB.prepare(
+    "SELECT id FROM portal_leads WHERE status='unread' AND alert_forwarded=0 ORDER BY received_at LIMIT 20"
+  ).all<any>();
+  let ok = 0;
+  for (const r of results || []) {
+    let item: any;
+    try { item = JSON.parse(new TextDecoder().decode(await readRawArchive(env.DB, r.id))); }
+    catch { item = { Subject: '(archive non JSON, voir portal_leads ' + r.id + ')' }; }
+    const before = ok;
+    await forwardUnread({ from: '', to: '', raw: '', forward: (to) => notify(to, item) }, env, r.id);
+    const row = await env.DB.prepare('SELECT alert_forwarded FROM portal_leads WHERE id=?').bind(r.id).first<any>();
+    if (row?.alert_forwarded) ok = before + 1;
+  }
+  return { retried: (results || []).length, ok };
+}
+
+// Reconciliation with Brevo's own inbound log: how many emails Brevo received for our
+// subdomain in the window vs how many we stored. A gap means a copy was lost on our side
+// (the original still reached Zoho / the negotiator, BCC mode).
+export async function brevoInboundCount(apiKey: string, domain: string, since: number, now: number, fetchFn = fetch) {
+  const fmt = (t: number) => new Date(t).toISOString().slice(0, 10);
+  let n = 0;
+  for (let offset = 0; offset < 5000; offset += 100) {
+    const res = await fetchFn(`https://api.brevo.com/v3/inbound/events?startDate=${fmt(since)}&endDate=${fmt(now)}&limit=100&offset=${offset}`, {
+      headers: { 'api-key': apiKey, accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error(`Brevo inbound events HTTP ${res.status}`);
+    const events = ((await res.json()) as any)?.events || [];
+    n += events.filter((e: any) => String(e.recipient || '').toLowerCase().endsWith('@' + domain)
+      && Date.parse(e.date || e.receivedAt || 0) >= since).length;
+    if (events.length < 100) break;
+  }
+  return n;
 }

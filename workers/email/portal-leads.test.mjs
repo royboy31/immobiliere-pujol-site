@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { classifyLead, handleBrevoInbound, handlePortalLead, leadsHealth, readRawArchive } from './portal-leads.ts';
+import { brevoInboundCount, classifyLead, handleBrevoInbound, handlePortalLead, leadsHealth, readRawArchive, retryPendingNotifications } from './portal-leads.ts';
 
 const d1 = (db, { failAt = -1 } = {}) => ({
   // D1 batches are transactional: all statements apply or none.
@@ -186,4 +186,48 @@ test('Brevo inbound: rejects a wrong token, stores and classifies each item, not
   await handleBrevoInbound(brevoReq(items), env, notify);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_leads').get().n, 2);
   assert.equal(notified.length, 1);
+});
+
+test('BCC copy: the stored recipient is our copy address (Recipients), not Zoho in To', async () => {
+  const db = new DatabaseSync(':memory:');
+  const env = { DB: d1(db), LEADS_INBOUND_TOKEN: 'tok' };
+  const item = { MessageId: '<b1@jinka.fr>', From: { Address: 'contact@jinka.fr' },
+    To: [{ Address: 'g9f4fx36@parser.eu.zohocrm.com' }], Recipients: [{ Address: 'copie@demandes.x.fr' }],
+    Subject: 'Contact 1758neot', RawTextBody: 'jeanne@example.com' };
+  await handleBrevoInbound(brevoReq([item]), env, async () => {});
+  assert.equal(db.prepare('SELECT envelope_to FROM portal_leads').get().envelope_to, 'copie@demandes.x.fr');
+});
+
+test('a failed notification is retried by the cron, without any redelivery', async () => {
+  const db = new DatabaseSync(':memory:');
+  const env = { DB: d1(db), LEADS_INBOUND_TOKEN: 'tok', LEADS_ALERT_TO: 'caroline@example.com' };
+  const item = { MessageId: '<n1@jinka.fr>', From: { Address: 'contact@jinka.fr' }, Subject: 'Illisible', RawTextBody: '?' };
+  const res = await handleBrevoInbound(brevoReq([item]), env, async () => { throw new Error('Brevo down'); });
+  assert.equal(res.status, 200);
+  assert.equal((await leadsHealth(d1(db), Date.now())).unread_not_forwarded, 1);
+  const sent = [];
+  const r = await retryPendingNotifications(env, async (to, it) => sent.push([to, it.Subject]));
+  assert.deepEqual(r, { retried: 1, ok: 1 });
+  assert.deepEqual(sent, [['caroline@example.com', 'Illisible']]);
+  assert.equal((await leadsHealth(d1(db), Date.now())).unread_not_forwarded, 0);
+  assert.deepEqual(await retryPendingNotifications(env, async () => {}), { retried: 0, ok: 0 });
+});
+
+test('reconciliation: Brevo inbound log vs stored copies gives the missing count', async () => {
+  const db = new DatabaseSync(':memory:');
+  const env = { DB: d1(db), LEADS_INBOUND_TOKEN: 'tok' };
+  const now = Date.now();
+  await handleBrevoInbound(brevoReq([{ MessageId: '<c1@x>', From: { Address: 'a@jinka.fr' }, Recipients: [{ Address: 'copie@demandes.x.fr' }], RawTextBody: '' }]), env, async () => {});
+  const events = [
+    { date: new Date(now - 1000).toISOString(), recipient: 'copie@demandes.x.fr' },
+    { date: new Date(now - 2000).toISOString(), recipient: 'copie@demandes.x.fr' },
+    { date: new Date(now - 3000).toISOString(), recipient: 'other@elsewhere.fr' },
+  ];
+  const fakeFetch = async () => new Response(JSON.stringify({ events }), { status: 200 });
+  const h = await leadsHealth(d1(db), now, { domain: 'demandes.x.fr', brevoCount: (s, n) => brevoInboundCount('k', 'demandes.x.fr', s, n, fakeFetch) });
+  assert.equal(h.brevo_received_48h, 2);
+  assert.equal(h.missing_48h, 1);
+  const down = await leadsHealth(d1(db), now, { domain: 'demandes.x.fr', brevoCount: async () => { throw new Error('HTTP 401'); } });
+  assert.equal(down.brevo_received_48h, null);
+  assert.match(down.reconcile_error, /401/);
 });
