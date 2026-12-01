@@ -920,13 +920,15 @@ const GAELLE_PHONE = '06 08 87 20 05';
 
 export function gaelleSignatureHtml(base: string, mode: 'image' | 'text' = GAELLE_SIGNATURE_MODE): string {
   if (mode === 'image') {
-    return `<p style="margin:12px 0 0"><a href="${GAELLE_AGENDA}"><img src="${esc(base)}/images/email/signature-gaelle-lapert.jpg" alt="Gaëlle Lapert, Immobilière Pujol. Réserver un rendez-vous" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0"></a></p>`;
+    return `<p style="margin:12px 0 0"><a href="${GAELLE_AGENDA}"><img src="${esc(base)}/images/email/signature-gaelle-lapert.jpg" alt="Gaëlle Lapert, Immobilière Pujol. Réserver un rendez-vous" width="520" style="display:block;width:100%;max-width:520px;height:auto;border:0"></a></p>`
+      // Caroline 01/12: the image alone does not read as clickable, so add an explicit underlined link.
+      + `<p style="margin:8px 0 0;font-size:14px"><a href="${GAELLE_AGENDA}" style="color:#0f1a2b;font-weight:700;text-decoration:underline">Cliquez ici pour réserver un rendez-vous avec Gaëlle</a></p>`;
   }
   return `<p style="margin:12px 0 0;font-size:14px;line-height:1.6;color:#0f1a2b">`
     + `Expert conseil en gestion locative<br>Immobilière Pujol<br>`
     + `<a href="tel:${GAELLE_PHONE.replace(/ /g, '')}" style="color:#0f1a2b">${GAELLE_PHONE}</a> · `
     + `<a href="mailto:gaelle${D}" style="color:#0f1a2b">gaelle${D}</a><br>`
-    + `<a href="${GAELLE_AGENDA}" style="color:#0f1a2b;font-weight:700">Réserver un rendez-vous</a></p>`;
+    + `<a href="${GAELLE_AGENDA}" style="color:#0f1a2b;font-weight:700;text-decoration:underline">Cliquez ici pour réserver un rendez-vous</a></p>`;
 }
 const GUIDE_CONSENT_TEXT =
   "J'accepte de recevoir gratuitement ce guide ainsi que d'autres conseils, ressources et informations sur la gestion locative de la part de l'Immobilière Pujol.";
@@ -1004,7 +1006,7 @@ async function handleGuide(fd: FormData, env: Env, origin: string): Promise<{ ok
       bodyHtml: `<p>Merci pour votre demande. Voici votre guide « ${esc(guide.title)} » :</p>
 <p><a href="${esc(link)}" style="color:#0f1a2b;font-weight:700">Télécharger le guide (PDF)</a></p>
 <p>Une question sur la gestion locative de votre bien ? Répondez simplement à cet email. Gaëlle Lapert, notre experte en gestion locative, vous rappelle.</p>
-<p>Vous pouvez aussi <a href="${GAELLE_AGENDA}" style="color:#0f1a2b;font-weight:700">prendre rendez-vous directement dans son agenda</a>.</p>
+<p>Vous pouvez aussi prendre rendez-vous directement dans son agenda : <a href="${GAELLE_AGENDA}" style="color:#0f1a2b;font-weight:700;text-decoration:underline">cliquez ici pour réserver un rendez-vous</a>.</p>
 <p>Bien cordialement,</p>`,
       // Caroline 27/11: signed by Gaëlle, not by "l'équipe Immobilière Pujol".
       signoff: 'Gaëlle Lapert',
