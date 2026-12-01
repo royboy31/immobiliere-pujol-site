@@ -190,15 +190,16 @@ export async function readRawArchive(db: D1Database, id: string): Promise<Uint8A
 export async function leadsHealth(db: D1Database, now = Date.now(), reconcile?: { domain: string; brevoCount: (since: number, now: number) => Promise<number> }) {
   await ensureSchema(db);
   const since = now - 48 * 3600 * 1000;
-  let brevo: { brevo_received_48h: number | null; missing_48h: number | null; reconcile_error?: string } | null = null;
+  // Volume ESTIMATE only (totals, not per-message matching): a gap is a signal to look, not proof.
+  let brevo: { brevo_received_48h: number | null; volume_gap_48h_estimate: number | null; reconcile_error?: string } | null = null;
   if (reconcile) {
     const stored = await db.prepare('SELECT COUNT(*) AS n FROM portal_leads WHERE received_at >= ? AND lower(envelope_to) LIKE ?')
       .bind(since, `%@${reconcile.domain.toLowerCase()}%`).first<any>();
     try {
       const b = await reconcile.brevoCount(since, now);
-      brevo = { brevo_received_48h: b, missing_48h: Math.max(0, b - Number(stored?.n || 0)) };
+      brevo = { brevo_received_48h: b, volume_gap_48h_estimate: Math.max(0, b - Number(stored?.n || 0)) };
     } catch (e: any) {
-      brevo = { brevo_received_48h: null, missing_48h: null, reconcile_error: String(e?.message || e).slice(0, 200) };
+      brevo = { brevo_received_48h: null, volume_gap_48h_estimate: null, reconcile_error: String(e?.message || e).slice(0, 200) };
     }
   }
   const r = await db.prepare(
@@ -277,7 +278,8 @@ export async function retryPendingNotifications(env: LeadsEnv, notify: (to: stri
   if (!env.LEADS_ALERT_TO) return { retried: 0, ok: 0 };
   await ensureSchema(env.DB);
   const { results } = await env.DB.prepare(
-    "SELECT id FROM portal_leads WHERE status='unread' AND alert_forwarded=0 ORDER BY received_at LIMIT 20"
+    // Random order: a few permanently failing rows cannot starve the others.
+    "SELECT id FROM portal_leads WHERE status='unread' AND alert_forwarded=0 ORDER BY RANDOM() LIMIT 20"
   ).all<any>();
   let ok = 0;
   for (const r of results || []) {
@@ -298,15 +300,20 @@ export async function retryPendingNotifications(env: LeadsEnv, notify: (to: stri
 export async function brevoInboundCount(apiKey: string, domain: string, since: number, now: number, fetchFn = fetch) {
   const fmt = (t: number) => new Date(t).toISOString().slice(0, 10);
   let n = 0;
+  let complete = false;
   for (let offset = 0; offset < 5000; offset += 100) {
     const res = await fetchFn(`https://api.brevo.com/v3/inbound/events?startDate=${fmt(since)}&endDate=${fmt(now)}&limit=100&offset=${offset}`, {
       headers: { 'api-key': apiKey, accept: 'application/json' },
     });
     if (!res.ok) throw new Error(`Brevo inbound events HTTP ${res.status}`);
-    const events = ((await res.json()) as any)?.events || [];
+    const body = (await res.json().catch(() => null)) as any;
+    // An unexpected answer is an error, never a silent zero.
+    if (!body || !Array.isArray(body.events)) throw new Error('Brevo inbound events: invalid response');
+    const events = body.events;
     n += events.filter((e: any) => String(e.recipient || '').toLowerCase().endsWith('@' + domain)
       && Date.parse(e.date || e.receivedAt || 0) >= since).length;
-    if (events.length < 100) break;
+    if (events.length < 100) { complete = true; break; }
   }
+  if (!complete) throw new Error('Brevo inbound events: more than 5000 events, count incomplete');
   return n;
 }

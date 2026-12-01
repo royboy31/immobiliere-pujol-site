@@ -226,8 +226,19 @@ test('reconciliation: Brevo inbound log vs stored copies gives the missing count
   const fakeFetch = async () => new Response(JSON.stringify({ events }), { status: 200 });
   const h = await leadsHealth(d1(db), now, { domain: 'demandes.x.fr', brevoCount: (s, n) => brevoInboundCount('k', 'demandes.x.fr', s, n, fakeFetch) });
   assert.equal(h.brevo_received_48h, 2);
-  assert.equal(h.missing_48h, 1);
+  assert.equal(h.volume_gap_48h_estimate, 1);
   const down = await leadsHealth(d1(db), now, { domain: 'demandes.x.fr', brevoCount: async () => { throw new Error('HTTP 401'); } });
   assert.equal(down.brevo_received_48h, null);
   assert.match(down.reconcile_error, /401/);
+});
+
+test('reconciliation: an invalid or truncated Brevo answer is an error, never zero', async () => {
+  const now = Date.now();
+  for (const body of [{}, { events: null }]) {
+    const f = async () => new Response(JSON.stringify(body), { status: 200 });
+    await assert.rejects(brevoInboundCount('k', 'd.fr', now - 1000, now, f), /invalid response/);
+  }
+  const full = { events: Array.from({ length: 100 }, () => ({ date: new Date(now).toISOString(), recipient: 'a@d.fr' })) };
+  const always = async () => new Response(JSON.stringify(full), { status: 200 });
+  await assert.rejects(brevoInboundCount('k', 'd.fr', now - 1000, now, always), /incomplete/);
 });
