@@ -21,7 +21,7 @@ const CHUNK = 500_000; // raw archive split in chunks, far below D1's row limit
 const PARSE_WINDOW = 64_000; // classification only reads the start of the message
 const DDL = [
   `CREATE TABLE IF NOT EXISTS portal_leads (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    id TEXT PRIMARY KEY,
     received_at INTEGER NOT NULL,
     message_id TEXT UNIQUE,
     envelope_from TEXT, envelope_to TEXT, subject TEXT,
@@ -29,7 +29,7 @@ const DDL = [
     status TEXT NOT NULL, raw_size INTEGER NOT NULL, raw_chunks INTEGER NOT NULL,
     alert_forwarded INTEGER NOT NULL DEFAULT 0, last_error TEXT)`,
   `CREATE TABLE IF NOT EXISTS portal_lead_raw (
-    lead_id INTEGER NOT NULL, seq INTEGER NOT NULL, chunk TEXT NOT NULL, PRIMARY KEY (lead_id, seq))`,
+    lead_id TEXT NOT NULL, seq INTEGER NOT NULL, chunk BLOB NOT NULL, PRIMARY KEY (lead_id, seq))`,
 ];
 
 const PORTALS: [RegExp, string][] = [
@@ -96,11 +96,17 @@ export function classifyLead(raw: string, envelopeFrom: string) {
   };
 }
 
-async function readRaw(raw: ReadableStream | string): Promise<string> {
-  return typeof raw === 'string' ? raw : await new Response(raw).text();
+// The original bytes, untouched (no charset decoding): this is what gets archived.
+async function readRaw(raw: ReadableStream | string): Promise<Uint8Array> {
+  return typeof raw === 'string' ? new TextEncoder().encode(raw) : new Uint8Array(await new Response(raw).arrayBuffer());
 }
 
-async function forwardUnread(message: InboundEmail, env: LeadsEnv, id: number) {
+// Decoded copy used only for classification (bounded, lossy decoding is fine here).
+function parseText(bytes: Uint8Array): string {
+  return new TextDecoder('utf-8').decode(bytes.subarray(0, PARSE_WINDOW));
+}
+
+async function forwardUnread(message: InboundEmail, env: LeadsEnv, id: string) {
   if (!env.LEADS_ALERT_TO || !message.forward) return;
   try {
     await message.forward(env.LEADS_ALERT_TO);
@@ -113,53 +119,68 @@ async function forwardUnread(message: InboundEmail, env: LeadsEnv, id: number) {
 }
 
 export async function handlePortalLead(message: InboundEmail, env: LeadsEnv, now = Date.now()) {
-  const raw = await readRaw(message.raw);
+  const bytes = await readRaw(message.raw);
+  const text = parseText(bytes);
   await ensureSchema(env.DB);
-  const head = raw.slice(0, Math.max(0, raw.search(/\r?\n\r?\n/)) || 8000).slice(0, 8000);
-  const messageId = header(head, 'Message-ID') || null;
+  const split = text.search(/\r?\n\r?\n/);
+  const messageId = header((split >= 0 ? text.slice(0, split) : text).slice(0, 8000), 'Message-ID') || null;
 
-  // Same email delivered again: never a second row, but retry a forward that failed before.
+  // Same email delivered again: never a second row. Finish what the first delivery left
+  // undone (classification, failed forward).
   if (messageId) {
     const prev = await env.DB.prepare('SELECT id, status, alert_forwarded FROM portal_leads WHERE message_id=?')
       .bind(messageId).first<any>();
     if (prev) {
-      if (prev.status === 'unread' && !prev.alert_forwarded) await forwardUnread(message, env, prev.id);
-      return { inserted: false, id: prev.id, status: prev.status };
+      const status = prev.status === 'received' ? await classifyAndStore(env, prev.id, text, message.from) : prev.status;
+      if (status === 'unread' && !prev.alert_forwarded) await forwardUnread(message, env, prev.id);
+      return { inserted: false, id: prev.id, status };
     }
   }
 
-  // 1. Archive in full before any parsing.
-  const chunks = Math.max(1, Math.ceil(raw.length / CHUNK));
-  const row = await env.DB.prepare(
-    `INSERT INTO portal_leads (received_at, message_id, envelope_from, envelope_to, status, raw_size, raw_chunks)
-     VALUES (?,?,?,?, 'received', ?, ?) RETURNING id`
-  ).bind(now, messageId, message.from, message.to, raw.length, chunks).first<any>();
-  const id = Number(row.id);
+  // 1. Archive the original bytes in full, row + chunks in ONE batch (D1 batches are
+  //    transactional): either the whole email is stored or nothing is.
+  const id = crypto.randomUUID();
+  const chunks = Math.max(1, Math.ceil(bytes.length / CHUNK));
+  const stmts = [env.DB.prepare(
+    `INSERT INTO portal_leads (id, received_at, message_id, envelope_from, envelope_to, status, raw_size, raw_chunks)
+     VALUES (?,?,?,?,?, 'received', ?, ?)`
+  ).bind(id, now, messageId, message.from, message.to, bytes.length, chunks)];
   for (let i = 0; i < chunks; i++) {
-    await env.DB.prepare('INSERT INTO portal_lead_raw (lead_id, seq, chunk) VALUES (?,?,?)')
-      .bind(id, i, raw.slice(i * CHUNK, (i + 1) * CHUNK)).run();
+    stmts.push(env.DB.prepare('INSERT INTO portal_lead_raw (lead_id, seq, chunk) VALUES (?,?,?)')
+      .bind(id, i, bytes.slice(i * CHUNK, (i + 1) * CHUNK)));
   }
+  await env.DB.batch(stmts);
 
-  // 2. Classify (bounded). A crash here leaves the row 'received', which counts as not handled.
+  // 2. Classify (bounded). A crash here leaves the row 'received': counted in not_processed
+  //    and finished on redelivery.
+  const status = await classifyAndStore(env, id, text, message.from);
+
+  // 3. Unreadable → a human, right away (observation mode: never the candidate).
+  if (status === 'unread') await forwardUnread(message, env, id);
+  return { inserted: true, id, status };
+}
+
+async function classifyAndStore(env: LeadsEnv, id: string, text: string, envelopeFrom: string): Promise<string> {
   let lead;
   try {
-    lead = classifyLead(raw, message.from);
+    lead = classifyLead(text, envelopeFrom);
   } catch (e: any) {
-    lead = { subject: '', portal: null, listing_ref: null, contact_email: null, contact_phone: null, status: 'unread', message_id: messageId };
     console.error('portal-leads: classify failed', e?.message || e);
+    lead = { subject: '', portal: null, listing_ref: null, contact_email: null, contact_phone: null, status: 'unread' };
   }
   await env.DB.prepare(
     `UPDATE portal_leads SET subject=?, portal=?, listing_ref=?, contact_email=?, contact_phone=?, status=? WHERE id=?`
   ).bind(lead.subject, lead.portal, lead.listing_ref, lead.contact_email, lead.contact_phone, lead.status, id).run();
-
-  // 3. Unreadable → a human, right away (observation mode: never the candidate).
-  if (lead.status === 'unread') await forwardUnread(message, env, id);
-  return { inserted: true, id, ...lead };
+  return lead.status;
 }
 
-export async function readRawArchive(db: D1Database, id: number): Promise<string> {
+export async function readRawArchive(db: D1Database, id: string): Promise<Uint8Array> {
   const { results } = await db.prepare('SELECT chunk FROM portal_lead_raw WHERE lead_id=? ORDER BY seq').bind(id).all<any>();
-  return (results || []).map((r: any) => r.chunk).join('');
+  const parts = (results || []).map((r: any) => new Uint8Array(r.chunk));
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
 }
 
 // GET /leads-health: aggregates only (no addresses), epoch ms, null when unknown.

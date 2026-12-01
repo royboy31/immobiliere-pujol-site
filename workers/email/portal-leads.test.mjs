@@ -3,12 +3,21 @@ import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
 import { classifyLead, handlePortalLead, leadsHealth, readRawArchive } from './portal-leads.ts';
 
-const d1 = (db) => ({
+const d1 = (db, { failAt = -1 } = {}) => ({
+  // D1 batches are transactional: all statements apply or none.
+  async batch(stmts) {
+    db.exec('BEGIN');
+    try {
+      stmts.forEach((st, i) => { if (i === failAt) throw new Error('D1 write failed'); st.runSync(); });
+      db.exec('COMMIT');
+    } catch (e) { db.exec('ROLLBACK'); throw e; }
+  },
   prepare(sql) {
     let args = [];
     const st = () => db.prepare(sql);
     return {
       bind(...a) { args = a; return this; },
+      runSync() { st().run(...args); },
       async run() { const r = st().run(...args); return { success: true, meta: { changes: r.changes } }; },
       async first() { return st().get(...args) ?? null; },
       async all() { return { results: st().all(...args) }; },
@@ -55,7 +64,7 @@ test('stores every email, dedups by Message-ID, forwards only unread ones', asyn
   assert.equal(bad.status, 'unread');
   assert.deepEqual(forwarded, ['caroline@example.com']);
 
-  const rows = db.prepare('SELECT status, alert_forwarded, raw_size FROM portal_leads ORDER BY id').all();
+  const rows = db.prepare('SELECT status, alert_forwarded, raw_size FROM portal_leads ORDER BY received_at').all();
   assert.equal(rows.length, 2);
   assert.deepEqual(rows.map((r) => [r.status, r.alert_forwarded]), [['parsed', 0], ['unread', 1]]);
   assert.ok(rows.every((r) => r.raw_size > 0));
@@ -83,7 +92,7 @@ test('archives a large email in full and classification stays fast', async () =>
   const t0 = Date.now();
   const r = await handlePortalLead({ from: 'a@jinka.fr', to: 'd@x.fr', raw: big }, { DB: d1(db) }, 1);
   assert.ok(Date.now() - t0 < 3000, 'bounded parsing');
-  assert.equal(await readRawArchive(d1(db), r.id), big);
+  assert.equal(new TextDecoder().decode(await readRawArchive(d1(db), r.id)), big);
 });
 
 test('a failed forward is retried when the same email comes back', async () => {
@@ -109,4 +118,38 @@ test('agency phone, portal support or Reply-To never make a lead parsed', () => 
   const support = classifyLead(mail({ replyTo: 'support@jinka.fr', body: 'Réf 1758neot' }), 'a@jinka.fr');
   assert.equal(support.contact_email, null);
   assert.equal(support.status, 'unread');
+});
+
+test('archives the original bytes, even when they are not valid UTF-8', async () => {
+  const db = new DatabaseSync(':memory:');
+  const head = new TextEncoder().encode(mail({ body: '' }));
+  const bytes = new Uint8Array([...head, 0xe9, 0x74, 0xe9, 0xff, 0xfe, 0x00, 0x41]); // latin-1 "été" + junk
+  const stream = new Response(bytes).body;
+  const r = await handlePortalLead({ from: 'a@jinka.fr', to: 'd@x.fr', raw: stream }, { DB: d1(db) }, 1);
+  assert.deepEqual(await readRawArchive(d1(db), r.id), bytes);
+  assert.equal(db.prepare('SELECT raw_size FROM portal_leads').get().raw_size, bytes.length);
+});
+
+test('a failure between two chunks stores nothing, and redelivery stores it in full', async () => {
+  const db = new DatabaseSync(':memory:');
+  const raw = mail({ id: '<big@jinka.fr>', body: '1758neot jeanne@example.com\n' + 'x'.repeat(520_000) });
+  const msg = { from: 'a@jinka.fr', to: 'd@x.fr', raw };
+  await assert.rejects(handlePortalLead(msg, { DB: d1(db, { failAt: 2 }) }, 1));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_leads').get().n, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_lead_raw').get().n, 0);
+  const r = await handlePortalLead(msg, { DB: d1(db) }, 2);
+  assert.equal(r.inserted, true);
+  assert.equal(r.status, 'parsed');
+  assert.equal(new TextDecoder().decode(await readRawArchive(d1(db), r.id)), raw);
+});
+
+test('a lead left unclassified is finished on redelivery', async () => {
+  const db = new DatabaseSync(':memory:');
+  const raw = mail({ id: '<half@jinka.fr>', body: '1758neot jeanne@example.com' });
+  const r = await handlePortalLead({ from: 'a@jinka.fr', to: 'd@x.fr', raw }, { DB: d1(db) }, 1);
+  db.prepare("UPDATE portal_leads SET status='received' WHERE id=?").run(r.id);
+  const again = await handlePortalLead({ from: 'a@jinka.fr', to: 'd@x.fr', raw }, { DB: d1(db) }, 2);
+  assert.equal(again.inserted, false);
+  assert.equal(again.status, 'parsed');
+  assert.equal((await leadsHealth(d1(db), 3)).not_processed, 0);
 });
