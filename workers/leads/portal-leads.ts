@@ -1,5 +1,5 @@
-// Portal leads pilot (Caroline 01/12, observation mode): every lead email that reaches the
-// dedicated address is archived in full FIRST, then classified and counted. Nothing is sent to
+// Portal leads pilot (Caroline 01/12, observation mode), used by the isolated pujol-leads
+// worker. Every lead that reaches the copy address is archived in full FIRST, then classified and counted. Nothing is sent to
 // candidates and Zoho keeps its own flow. An email we cannot read with certainty is never
 // dropped: it is stored as 'unread' and forwarded to LEADS_ALERT_TO (verified address) when set.
 // A failed forward is retried when the same email is delivered again and stays visible in

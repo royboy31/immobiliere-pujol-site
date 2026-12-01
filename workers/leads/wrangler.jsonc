@@ -1,0 +1,16 @@
+// Portal leads pilot (Caroline 01/12): isolated from the website and from pujol-email.
+// Receives Brevo inbound-parsing webhooks for the copy subdomain, archives and counts leads.
+// Own D1 database. Secrets (wrangler secret put): BREVO_API_KEY, LEADS_INBOUND_TOKEN.
+{
+	"name": "pujol-leads",
+	"account_id": "68abcbaf4817943a805737802e15679a",
+	"compatibility_date": "2026-04-02",
+	"main": "index.ts",
+	"d1_databases": [{ "binding": "DB", "database_name": "pujol-leads-staging", "database_id": "017e7452-2483-4a62-9f3c-3a3414fe235d" }],
+	"triggers": { "crons": ["20 * * * *"] },
+	"vars": {
+		// Unset LEADS_ALERT_TO = unreadable leads are stored and counted only (no email).
+		"LEADS_INBOUND_DOMAIN": "demandes.immobiliere-pujol.fr",
+		"NOTIFY_FROM": "notifications@immobiliere-pujol.fr"
+	}
+}
