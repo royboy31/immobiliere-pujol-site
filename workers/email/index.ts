@@ -1,11 +1,13 @@
 // Email worker — handles all contact form submissions via Mandrill.
 // Deployed as a separate worker alongside the main Astro site.
-import { handlePortalLead, leadsHealth } from './portal-leads.ts';
+import { handleBrevoInbound, handlePortalLead, leadsHealth } from './portal-leads.ts';
 
 interface Env {
   DB: D1Database;
   // Portal leads pilot: verified Email Routing destination for unreadable leads (unset = store only).
   LEADS_ALERT_TO?: string;
+  // Bearer token Brevo sends with the inbound webhook (POST /leads-inbound).
+  LEADS_INBOUND_TOKEN?: string;
   MANDRILL_API_KEY: string;
   ALLOWED_ORIGIN: string;
   TURNSTILE_SECRET?: string;
@@ -2012,6 +2014,18 @@ export default {
 
     // Newsletter internal endpoints carry a JSON body + x-internal-token — handle
     // them BEFORE the formData() parse below (which would consume/fail on JSON).
+    // Portal leads pilot: Brevo inbound parsing webhook (copies sent to demandes.immobiliere-pujol.fr).
+    if (path === '/leads-inbound') {
+      return handleBrevoInbound(request, env, async (to, item) => {
+        const subject = `Demande portail non lue : ${String(item?.Subject || '(sans objet)').slice(0, 150)}`;
+        const body = String(item?.RawTextBody || String(item?.RawHtmlBody || '').replace(/<[^>]*>/g, ' ')).slice(0, 20000);
+        const r = await sendEmail(env, {
+          subject, to, fromEmail: NOTIFY_FROM, fromName: 'Demandes portails',
+          html: `<p>Une demande reçue en copie n'a pas pu être lue automatiquement. La voici telle quelle :</p><pre style="white-space:pre-wrap">${esc(body)}</pre>`,
+        });
+        if (!r.ok) throw new Error(r.error || 'notify failed');
+      });
+    }
     if (path === '/newsletter/send')  return handleNewsletterSend(request, env);
     if (path === '/newsletter/test')  return handleNewsletterTest(request, env);
     if (path === '/newsletter/stats') return handleNewsletterStats(request, env);

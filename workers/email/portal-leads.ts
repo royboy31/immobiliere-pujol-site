@@ -8,12 +8,15 @@
 export interface LeadsEnv {
   DB: D1Database;
   LEADS_ALERT_TO?: string;
+  LEADS_INBOUND_TOKEN?: string;
 }
 
 export interface InboundEmail {
   from: string;
   to: string;
   raw: ReadableStream | string;
+  // Text used for classification when the archived bytes are not a MIME message (Brevo JSON).
+  text?: string;
   forward?: (to: string) => Promise<unknown>;
 }
 
@@ -120,7 +123,7 @@ async function forwardUnread(message: InboundEmail, env: LeadsEnv, id: string) {
 
 export async function handlePortalLead(message: InboundEmail, env: LeadsEnv, now = Date.now()) {
   const bytes = await readRaw(message.raw);
-  const text = parseText(bytes);
+  const text = message.text !== undefined ? message.text.slice(0, PARSE_WINDOW) : parseText(bytes);
   await ensureSchema(env.DB);
   const split = text.search(/\r?\n\r?\n/);
   const messageId = header((split >= 0 ? text.slice(0, split) : text).slice(0, 8000), 'Message-ID') || null;
@@ -207,4 +210,50 @@ export async function leadsHealth(db: D1Database, now = Date.now()) {
     not_processed: Number(r?.not_processed || 0),
     by_portal_48h: Object.fromEntries((results || []).map((x: any) => [x.portal, Number(x.n)])),
   };
+}
+
+// --- Brevo Inbound parsing (MX of demandes.immobiliere-pujol.fr → Brevo → this webhook) ---
+// Brevo POSTs {items:[...]} with the parsed email. We archive each item's JSON as received and
+// classify from a synthetic header block + the text body. Unreadable items are sent to a human
+// by `notify` (Brevo transactional email), since there is no Cloudflare forward here.
+
+const addr = (v: any): string => (Array.isArray(v) ? v.map(addr).join(', ') : v && typeof v === 'object' ? (v.Address || '') : String(v || ''));
+
+export function brevoItemToInbound(item: any, notify?: (to: string, item: any) => Promise<unknown>): InboundEmail {
+  const body = String(item?.RawTextBody || item?.ExtractedMarkdownMessage || String(item?.RawHtmlBody || '').replace(/<[^>]*>/g, ' '));
+  const text = [
+    `From: ${addr(item?.From)}`,
+    `Reply-To: ${addr(item?.ReplyTo)}`,
+    `Subject: ${String(item?.Subject || '').replace(/[\r\n]+/g, ' ')}`,
+    `Message-ID: ${String(item?.MessageId || '').replace(/[\r\n]+/g, ' ')}`,
+    '',
+    body,
+  ].join('\n');
+  return {
+    from: addr(item?.From),
+    to: addr(item?.To),
+    raw: JSON.stringify(item),
+    text,
+    forward: notify ? (to: string) => notify(to, item) : undefined,
+  };
+}
+
+export async function handleBrevoInbound(
+  request: Request, env: LeadsEnv, notify: (to: string, item: any) => Promise<unknown>,
+): Promise<Response> {
+  const auth = request.headers.get('authorization') || '';
+  if (!env.LEADS_INBOUND_TOKEN || auth !== `Bearer ${env.LEADS_INBOUND_TOKEN}`) {
+    return new Response('Unauthorized', { status: 401 });
+  }
+  const payload = await request.json().catch(() => null) as any;
+  const items = Array.isArray(payload?.items) ? payload.items : null;
+  if (!items) return new Response('Bad payload', { status: 400 });
+  const results = [];
+  for (const item of items) {
+    // A storage failure propagates: Brevo gets a 5xx and the delivery is not acknowledged.
+    results.push(await handlePortalLead(brevoItemToInbound(item, notify), env));
+  }
+  return new Response(JSON.stringify({ ok: true, stored: results.length, statuses: results.map((r) => r.status) }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
 }

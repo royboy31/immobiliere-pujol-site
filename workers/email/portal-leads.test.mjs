@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { classifyLead, handlePortalLead, leadsHealth, readRawArchive } from './portal-leads.ts';
+import { classifyLead, handleBrevoInbound, handlePortalLead, leadsHealth, readRawArchive } from './portal-leads.ts';
 
 const d1 = (db, { failAt = -1 } = {}) => ({
   // D1 batches are transactional: all statements apply or none.
@@ -152,4 +152,38 @@ test('a lead left unclassified is finished on redelivery', async () => {
   assert.equal(again.inserted, false);
   assert.equal(again.status, 'parsed');
   assert.equal((await leadsHealth(d1(db), 3)).not_processed, 0);
+});
+
+const brevoReq = (items, token = 'tok') => new Request('https://w.example/leads-inbound', {
+  method: 'POST', headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+  body: JSON.stringify({ items }),
+});
+
+test('Brevo inbound: rejects a wrong token, stores and classifies each item, notifies unread ones', async () => {
+  const db = new DatabaseSync(':memory:');
+  const notified = [];
+  const env = { DB: d1(db), LEADS_INBOUND_TOKEN: 'tok', LEADS_ALERT_TO: 'caroline@example.com' };
+  const notify = async (to, item) => notified.push([to, item.Subject]);
+  assert.equal((await handleBrevoInbound(brevoReq([], 'bad'), env, notify)).status, 401);
+
+  const items = [
+    { MessageId: '<j1@jinka.fr>', From: { Name: 'Jinka', Address: 'contact@jinka.fr' }, To: [{ Address: 'copie@demandes.x.fr' }],
+      Subject: 'Nouveau contact 1758neot', RawTextBody: 'Jeanne Martin jeanne@example.com 06 12 34 56 78' },
+    { MessageId: '<j2@jinka.fr>', From: { Address: 'contact@jinka.fr' }, Subject: 'Contact', RawTextBody: 'rien de lisible' },
+  ];
+  const res = await handleBrevoInbound(brevoReq(items), env, notify);
+  assert.equal(res.status, 200);
+  assert.deepEqual((await res.json()).statuses, ['parsed', 'unread']);
+  assert.deepEqual(notified, [['caroline@example.com', 'Contact']]);
+
+  const rows = db.prepare('SELECT id, portal, listing_ref, contact_email, status FROM portal_leads ORDER BY message_id').all();
+  assert.deepEqual(rows.map((r) => [r.portal, r.listing_ref, r.contact_email, r.status]),
+    [['jinka', '1758neot', 'jeanne@example.com', 'parsed'], ['jinka', null, null, 'unread']]);
+  const archived = JSON.parse(new TextDecoder().decode(await readRawArchive(d1(db), rows[0].id)));
+  assert.deepEqual(archived, items[0]);
+
+  // Brevo retries the same webhook: no duplicate rows, no second notification.
+  await handleBrevoInbound(brevoReq(items), env, notify);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM portal_leads').get().n, 2);
+  assert.equal(notified.length, 1);
 });
