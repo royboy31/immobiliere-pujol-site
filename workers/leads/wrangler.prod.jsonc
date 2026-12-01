@@ -1,0 +1,16 @@
+// PRODUCTION config of the portal leads pilot, on the Pujol Cloudflare account.
+// Deploy ONLY this worker:  cd workers/leads && npx wrangler deploy -c wrangler.prod.jsonc
+// Never touches the website or pujol-email. Own D1 database (pujol-leads).
+// Secrets (wrangler secret put -c wrangler.prod.jsonc): BREVO_API_KEY, LEADS_INBOUND_TOKEN, LEADS_ALERT_TO.
+{
+	"name": "pujol-leads",
+	"account_id": "75ed262d0cb67f3a54ee1cc2d7ffd157",
+	"compatibility_date": "2026-04-02",
+	"main": "index.ts",
+	"d1_databases": [{ "binding": "DB", "database_name": "pujol-leads", "database_id": "1f154cb8-5f77-485b-b085-3f310010227a" }],
+	"triggers": { "crons": ["20 * * * *"] },
+	"vars": {
+		"LEADS_INBOUND_DOMAIN": "demandes.immobiliere-pujol.fr",
+		"NOTIFY_FROM": "notifications@immobiliere-pujol.fr"
+	}
+}
