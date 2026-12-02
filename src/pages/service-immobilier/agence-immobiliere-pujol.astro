@@ -1,312 +1,268 @@
 ---
 export const prerender = true;
+// Agency page PROPOSAL v2 (Roy 02/12, out of scope, preview only): one human page about the
+// agency, built on the gestion locative landing design (hero, key figures, light/green sections,
+// photo cards, final CTA). Caroline's texts are read verbatim from their markdown (one source of
+// truth); the team is read from the experts collection. Old story/team/English URLs would 301 here
+// (see PLANS/PUJOL_AGENCE_V2_PROPOSAL_2026_12_02.md); nothing is redirected in this branch yet.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getEntry } from 'astro:content';
+import PropositionForm from '../../components/lp/PropositionForm.astro';
+import { getCollection, getEntry } from 'astro:content';
+import googleData from '../../data/google-stats.json';
 
-// Pull SEO + media from the markdown so editors keep one source of truth.
 const entry = await getEntry('serviceImmobilier', 'agence-immobiliere-pujol');
-const seoTitle = entry?.data.seoTitle || "Notre agence immobilière – Immobilière Pujol";
+const seoTitle = entry?.data.seoTitle || 'Notre agence immobilière – Immobilière Pujol';
 const seoDescription = entry?.data.seoDescription || '';
-const heroVideo =
-  entry?.data.heroVideo ||
-  'https://pub-a37eed540afe4dc9b4479da74ba265e1.r2.dev/2021/01/meilleure-agence-immobiliere-marseille.mp4';
-const heroPoster = '/images/home/hero-bg.jpg';
-const ctaText = entry?.data.ctaText || "Contacter l'agence";
 
-// Sidebar nav order is preserved exactly as on the legacy page (1, 2, 4, 5, 3).
-const toc = [
-  { id: 'service-immobilier-a-marseille',           label: '1. Nous' },
-  { id: 'candidature-immobilier-marseille',         label: '2. Vous' },
-  { id: 'limmobiliere-pujol-en-anglais',            label: "4. L'Immobilière Pujol in english" },
-  { id: 'blog-marche-immobilier-marseille',         label: "5. Le blog de l'agence" },
-  { id: 'avis-clients-agence-immobiliere-marseille-pujol', label: '3. Avis de nos clients' },
+const R2 = 'https://pub-a37eed540afe4dc9b4479da74ba265e1.r2.dev';
+// PLACEHOLDER: the 2021 group photo until Caroline sends this year's.
+const teamPhoto = `${R2}/2021/01/team-pujol-immobilier-marseille.jpg`;
+
+// Caroline's "Qui sommes-nous" intro, word for word.
+const intro = [
+  'Nous sommes une entreprise indépendante crée en 2002.',
+  'Nous avons fait le choix de la qualité et du service pour nos clients et nos collaborateurs à qui nous donnons un confort de travail et des outils efficaces.',
+  'Nous avons construit au fil des années une agence immobilière qui a développé des solutions innovantes, pour prendre soin de ses clients, les sécuriser dans leurs choix et leurs projets.',
+  "Nous sommes une agence immobilière engagée, responsable, qui cultive les bonnes valeurs et dans laquelle l'humain est au coeur de nos préoccupations.",
 ];
 
-// All section content + article links from the legacy markdown body.
-// Every URL is preserved exactly.
-const sections = [
-  {
-    id: 'service-immobilier-a-marseille',
-    title: '1. Nous',
-    paragraphs: [
-      "Nous sommes une entreprise indépendante crée en 2002.",
-      "Nous avons fait le choix de la qualité et du service pour nos clients et nos collaborateurs à qui nous donnons un confort de travail et des outils efficaces.",
-      "Nous avons construit au fil des années une agence immobilière qui a développé des solutions innovantes, pour prendre soin de ses clients, les sécuriser dans leurs choix et leurs projets.",
-      "Nous sommes une agence immobilière engagée, responsable, qui cultive les bonnes valeurs et dans laquelle l'humain est au coeur de nos préoccupations.",
-    ],
-    articles: [
-      { href: '/services/lhistoire-de-la-societe/',                              label: "L'histoire de la société" },
-      { href: '/services/la-mission-de-immobiliere-pujol/',                      label: "La mission de l'Immobilière Pujol" },
-      { href: '/services/la-team-pujol/',                                        label: "La team Pujol" },
-      { href: '/services/pourquoi-nous-faisons-ce-metier/',                      label: "Pour quoi nous faisons ce métier?" },
-      { href: '/services/nos-conseils-avis-et-articles-sur-la-gestion-locative/', label: "Nos conseils, avis et articles : Le Blog de l'agence" },
-      { href: '/services/le-mot-de-stephane/',                                   label: "Le mot de Stéphane Pujol" },
-    ],
-  },
-  {
-    id: 'candidature-immobilier-marseille',
-    title: '2. Vous',
-    paragraphs: [
-      "Si vous cherchez à travailler dans l'immobilier, nous offrons un cadre épanouissant et reconnaissant.",
-      "Rejoignez nous, candidatez.",
-    ],
-    articles: [
-      { href: '/services/deposer-votre-cv-en-tant-que-gestionnaire-en-gestion-locative-chez-immobiliere-pujol/',                            label: "Candidater au poste de gestionnaire en gestion locative chez Immobilière Pujol" },
-      { href: '/services/candidater-au-poste-de-gestionnaire-en-syndic-de-copropriete-au-sein-de-immobiliere-pujol/',                       label: "Candidater au poste de gestionnaire de copropriété chez Immobilière Pujol" },
-      { href: '/services/devenir-gestionnaire-immobilier-a-marseille/',                                                                     label: "Devenir un collaborateur de l'Immobilière Pujol" },
-    ],
-  },
-  {
-    id: 'limmobiliere-pujol-en-anglais',
-    title: "4. L'Immobilière Pujol in english",
-    paragraphs: [
-      "We speak english for our clients who wants to invest or sell or live in Marseille",
-    ],
-    articles: [
-      { href: '/services/advisory-transactions-service/',          label: "Our advisory and transactions service" },
-      { href: '/services/property-management-question-expertise/', label: "Property management, a question of expertise" },
-      { href: '/services/simple-efficient-rental-management/',     label: "Simple and efficient rental management" },
-    ],
-  },
-  {
-    id: 'blog-marche-immobilier-marseille',
-    title: "5. Le blog de l'agence",
-    paragraphs: [],
-    articles: [
-      { href: '/services/le-blog-de-limmobiliere-pujol/', label: "Le blog de l'immobilière Pujol" },
-    ],
-  },
-  {
-    id: 'avis-clients-agence-immobiliere-marseille-pujol',
-    title: '3. Avis de nos clients',
-    paragraphs: [
-      "Nos clients nous recommandent pour le service, notre proximité et notre réactivité.",
-    ],
-    articles: [
-      { href: '/services/les-avis-clients-de-limmobiliere-pujol/', label: "Les avis clients de l'Immobilière Pujol" },
-    ],
-  },
+// ---- Caroline's four story texts, verbatim, from their markdown ----
+function storyParts(body: string) {
+  const sec = body.match(/<section class="contextual__section"[^>]*>([\s\S]*?)<\/section>/);
+  let inner = sec?.[1] ?? body;
+  inner = inner
+    .replace(/<h3 class="contextual__title">[\s\S]*?<\/h3>/, '')
+    .replace(/<p>(?:\s|&nbsp;)*<\/p>/g, '')
+    .replace(/\sstyle="[^"]*"/g, '')
+    .replace(/href="\/blog\/"/g, 'href="/blog-immobilier-marseille/"')
+    .replace(/<h3>/g, '<h4>').replace(/<\/h3>/g, '</h4>')
+    .replace(/<h2>/g, '<h3>').replace(/<\/h2>/g, '</h3>');
+  // Photos can sit outside the text section: take them from the whole page body.
+  const images = [...body.matchAll(/<img[^>]*src="([^"]+)"[^>]*>/g)].map((m) => m[1]);
+  const text = inner.replace(/<figure[\s\S]*?<\/figure>/g, '').replace(/<img[^>]*>/g, '').replace(/<a[^>]*>\s*<\/a>/g, '');
+  const paras = text.match(/<(p|h3|h4|ul|ol|blockquote)[\s\S]*?<\/\1>/g) ?? [];
+  return { images, paras };
+}
+const services = await getCollection('services');
+function story(slug: string) {
+  const e = services.find((x) => x.data.slug === `services/${slug}`);
+  if (!e) throw new Error(`agency page: missing story ${slug}`);
+  const s = storyParts(((e as any).body ?? '') as string);
+  if (!s.paras.length) throw new Error(`agency page: empty story ${slug}`);
+  return s;
+}
+const histoire = story('lhistoire-de-la-societe');
+const motStephane = story('le-mot-de-stephane');
+const mission = story('la-mission-de-immobiliere-pujol');
+const pourquoi = story('pourquoi-nous-faisons-ce-metier');
+const plain = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+const firstSentences = (paras: string[], max = 260) => {
+  const t = paras.map(plain).filter((p) => p.length > 40)[0] ?? '';
+  return t.length > max ? `${t.slice(0, t.lastIndexOf(' ', max))}…` : t;
+};
+
+// ---- The team, from the experts collection (photo, role, own quote) ----
+const DEPTS = ['Direction', 'Gestion locative', 'Vente', 'Syndic', 'Comptabilité', 'Contentieux', 'Accueil'];
+const DEPT_LABEL: Record<string, string> = {
+  Direction: 'La direction', 'Gestion locative': 'Gestion locative', Vente: 'Transaction', Syndic: 'Syndic de copropriété',
+  Comptabilité: 'Comptabilité', Contentieux: 'Contentieux', Accueil: 'Accueil',
+};
+const experts = (await getCollection('experts')).map((x: any) => {
+  const d = x.data;
+  const quote = (String(d.description || '').match(/expert-bio-quote">([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').trim();
+  const name = String(d.title || '').split(/\s[–-]\s/)[0].trim();
+  return { slug: d.slug, name, role: d.fonction && d.fonction !== d.department ? d.fonction : '', photo: d.photo || '', dept: d.department || 'Accueil', quote };
+});
+const ORDER_FIRST = ['stephane-pujol', 'caroline-pujol'];
+const teams = DEPTS.map((dep) => ({
+  dep,
+  label: DEPT_LABEL[dep] ?? dep,
+  people: experts
+    .filter((e) => e.dept === dep)
+    .sort((a, b) => (ORDER_FIRST.indexOf(b.slug) - ORDER_FIRST.indexOf(a.slug)) || a.name.localeCompare(b.name, 'fr')),
+})).filter((t) => t.people.length);
+const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+
+const figures = [
+  { value: '2002', label: 'Une entreprise indépendante, marseillaise depuis sa création' },
+  { value: String(experts.length), label: 'Collaborateurs à votre écoute, à Marseille et à Nice' },
+  { value: `${(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5`, label: `${(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés` },
+  { value: '4', label: 'Métiers sous un même toit : gestion, location, vente, syndic' },
 ];
 
-// Form objet options preserved from the original Gravity Forms select.
-const formObjects = [
-  "Location : vous êtes intéressés par une annonce de location /à la recherche d'un bien à louer ?",
-  'Vente/achat : vous souhaitez vendre /acheter un bien immobilier ?',
-  'Gestion locative : vous souhaitez obtenir une proposition en gestion locative ?',
-  'Client syndic : vous souhaitez joindre le gestionnaire/comptable de votre copropriété ?',
-  'Syndic : vous souhaitez obtenir un devis en syndic pour votre copropriété ?',
-  'Autre (bien détailler votre demande)',
-  'Client : déclarer une urgence le week-end et les jours fériés',
+const values = [
+  { title: 'Notre mission', id: 'mission', text: firstSentences(mission.paras), img: mission.images[0] },
+  { title: 'Pourquoi nous faisons ce métier', id: 'pourquoi-nous-faisons-ce-metier', text: firstSentences(pourquoi.paras), img: pourquoi.images[0] },
+];
+
+const recruitment = [
+  { href: '/services/devenir-gestionnaire-immobilier-a-marseille/', label: "Devenir un collaborateur de l'Immobilière Pujol" },
+  { href: '/services/deposer-votre-cv-en-tant-que-gestionnaire-en-gestion-locative-chez-immobiliere-pujol/', label: 'Candidater au poste de gestionnaire en gestion locative' },
+  { href: '/services/candidater-au-poste-de-gestionnaire-en-syndic-de-copropriete-au-sein-de-immobiliere-pujol/', label: 'Candidater au poste de gestionnaire de copropriété' },
+];
+const related = [
+  { href: '/pourquoi-nous-avons-choisi-detre-une-maison-dans-le-service-immobilier/', label: "Pourquoi nous avons choisi d'être une maison dans le service immobilier ?" },
+  { href: '/histoire-societe-immobiliere-pujol/', label: 'Construire la société de ses rêves : un peu notre histoire' },
+  { href: '/limmobiliere-pujol-fete-ses-20-ans/', label: "L'Immobilière Pujol fête ses 20 ans !" },
 ];
 ---
 
-<BaseLayout title={seoTitle} description={seoDescription}>
-  {/* ============= HERO ============= */}
-  <section class="svc-hero">
-    <video class="svc-hero__video" autoplay muted loop playsinline preload="auto" poster={heroPoster}>
-      <source src={heroVideo} type="video/mp4" />
-    </video>
-    <div class="svc-hero__overlay"></div>
+<BaseLayout title={seoTitle} description={seoDescription} preloadImage={teamPhoto} breadcrumbCrumbs={[{ label: "L'agence", href: null }]}>
+  <div class="mag prop agc2">
 
-    <div class="svc-hero__inner">
-      <h1>Notre <b>agence immobilière</b></h1>
-      <a class="svc-hero__cta" href="#form">{ctaText}</a>
-    </div>
-  </section>
-
-  <div class="svc-page">
-
-    {/* ============= TOC + SECTIONS ============= */}
-    <section class="svc-toc-section">
-      <div class="svc-toc-section__inner">
-
-        <aside class="svc-toc">
-          <p class="svc-toc__title">Notre agence immobilière</p>
-          <ul class="svc-toc__list">
-            {toc.map((t) => (
-              <li><a class="svc-toc__link" href={`#${t.id}`}>{t.label}</a></li>
-            ))}
-          </ul>
-        </aside>
-
-        <div class="svc-content">
-          {sections.map((s) => (
-            <section class="svc-section" id={s.id}>
-              <h2 class="svc-section__title">
-                {s.title.includes('.') ? (
-                  <>
-                    <span class="num">{s.title.split('.')[0]}.</span>
-                    <b>{s.title.split('.').slice(1).join('.').trim()}</b>
-                  </>
-                ) : (
-                  <b>{s.title}</b>
-                )}
-              </h2>
-
-              {s.paragraphs.map((p) => (
-                <p class="svc-section__lead">{p}</p>
-              ))}
-
-              {s.articles.length > 0 && (
-                <ul class="svc-articles">
-                  {s.articles.map((a) => (
-                    <li>
-                      <a class="svc-article-link" href={a.href}>
-                        <span>{a.label}</span>
-                        <svg width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true">
-                          <path d="M1 7 H20 M14 1 L20 7 L14 13" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-                        </svg>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-          ))}
+    <section class="prop-hero">
+      <img class="prop-hero__img agc2-zoom" src={teamPhoto} alt="L'équipe de l'Immobilière Pujol" loading="eager" fetchpriority="high" />
+      <div class="prop-hero__inner">
+        <h1 class="mag-eyebrow mag-eyebrow--light">L'agence Immobilière Pujol</h1>
+        <p class="mag-h1">Une maison marseillaise où l'humain est au cœur de chaque projet immobilier.</p>
+        <div class="mag-actions">
+          <a class="mag-btn" href="#equipe">Rencontrer l'équipe</a>
+          <a class="mag-btn mag-btn--ghost" href="#form">Contacter l'agence</a>
         </div>
-
       </div>
     </section>
 
-    {/* ============= CONTACT FORM ============= */}
-    <section class="svc-form-wrap" id="form">
-      <form
-        class="svc-form"
-        method="post"
-        action="https://pujol-email.roy-68a.workers.dev/contact"
-        enctype="multipart/form-data"
-        novalidate
-        data-ajax-form
-      >
-      <input type="text" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" />
-      <div class="cf-turnstile" data-sitekey="0x4AAAAAADow4gNbXgTPXvdL" data-appearance="interaction-only"></div>
-        <h2>Prenez contact <b>avec nous</b></h2>
-        <p class="svc-form__lead">Remplissez ce formulaire et nous prendrons contact avec vous dans les 24 heures</p>
-
-        <div class="svc-form__grid">
-          <label class="svc-field">
-            <span>Prénom *</span>
-            <input type="text" name="input_6.3" placeholder="Prénom" required />
-          </label>
-
-          <label class="svc-field">
-            <span>Nom *</span>
-            <input type="text" name="input_6.6" placeholder="Nom" required />
-          </label>
-
-          <label class="svc-field">
-            <span>Email *</span>
-            <input type="email" name="input_2" placeholder="Email" required />
-          </label>
-
-          <label class="svc-field">
-            <span>Téléphone *</span>
-            <input type="tel" name="input_4" placeholder="Téléphone" required />
-          </label>
-
-          <label class="svc-field svc-field--full">
-            <span>Objet de votre demande *</span>
-            <select name="input_10" required>
-              {formObjects.map((o) => (
-                <option value={o}>{o}</option>
-              ))}
-            </select>
-          </label>
-
-          <label class="svc-field svc-field--full">
-            <span>Décrivez votre demande *</span>
-            <textarea name="input_3" rows="6" placeholder="Décrivez votre demande" required></textarea>
-          </label>
-        </div>
-
-        <label class="svc-form__agree">
-          <input type="checkbox" name="input_9.1" value="J'accepte le traitement de mes données dans le cadre de ma demande" required />
-          <span>J'accepte le traitement de mes données dans le cadre de ma demande *</span>
-        </label>
-
-        <p class="svc-form__legal">
-          Dans le cadre de nos activités, nous traitons les données à caractère personnel de nos clients, prospects, salariés, dans le respect des règles posées par le Règlement général sur les données personnelles (RGPD) et par la loi n°78-17 du 6 janvier 1978 relative à l'informatique, aux fichiers et aux libertés. Vous pouvez accéder aux informations relatives aux traitements de vos données personnelles ainsi qu'à vos droits en consultant notre politique de traitements des données personnelles sur la page suivante&nbsp;: <a href="https://www.declarations-juridiques.fr/processing-policy/immobiliere-pujol_056808868" target="_blank" rel="noopener">https://www.declarations-juridiques.fr/processing-policy/immobiliere-pujol_056808868</a>. Vous pouvez vous opposer à ce que vos données soient utilisées par notre agence à des fins de prospection commerciale en contactant l'Immobilière Pujol au <a href="tel:0491373839">04&nbsp;91&nbsp;37&nbsp;38&nbsp;39</a> ou par mail&nbsp;: <a href="mailto:rgpd@immobiliere-pujol.fr">rgpd@immobiliere-pujol.fr</a>
-        </p>
-
-        {/* Honeypot — preserved from the legacy Gravity Forms markup. */}
-        <div style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
-          <label>Company<input type="text" name="input_11" tabindex="-1" autocomplete="new-password" /></label>
-        </div>
-        <input type="hidden" name="gform_submit" value="4" />
-        <input type="hidden" name="is_submit_4" value="1" />
-
-        <button class="svc-form__submit" type="submit">
-          <span>ENVOYER</span>
-          <svg width="18" height="14" viewBox="0 0 22 14" fill="none">
-            <path d="M1 7 H20 M14 1 L20 7 L14 13" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </button>
-      </form>
+    <section class="prop-figures" aria-label="L'agence en chiffres">
+      <ul class="mag-wrap prop-figures__list agc2-figures">
+        {figures.map((f) => (
+          <li><span class="prop-figures__pre">&nbsp;</span><span class="prop-figures__value">{f.value}</span><span class="prop-figures__label">{f.label}</span></li>
+        ))}
+      </ul>
     </section>
 
+    <section class="prop-section" id="une-relation-personnalisee">
+      <div class="mag-wrap agc2-split">
+        <div>
+          <h2 class="mag-h2">Qui sommes-<em>nous</em> ?</h2>
+          {intro.map((p) => <p class="agc2-lead">{p}</p>)}
+        </div>
+        <figure class="agc2-photo"><img src={histoire.images[0] ?? teamPhoto} alt="" loading="lazy" /></figure>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="histoire">
+      <div class="mag-wrap agc2-split agc2-split--rev">
+        <figure class="agc2-photo agc2-photo--stack">
+          {histoire.images.slice(1, 3).map((src) => <img src={src} alt="" loading="lazy" />)}
+        </figure>
+        <div>
+          <h2 class="mag-h2">Notre <em>histoire</em></h2>
+          <div class="agc2-text" set:html={histoire.paras.slice(0, 2).join('')} />
+          <details class="agc2-more">
+            <summary>Lire toute l'histoire</summary>
+            <div class="agc2-text" set:html={histoire.paras.slice(2).join('')} />
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--green" id="mot-de-stephane">
+      <div class="mag-wrap prop-proof">
+        <figure class="prop-proof__photo"><img src={motStephane.images[1] ?? motStephane.images[0] ?? '/images/experts/stephane-pujol.png'} alt="Stéphane Pujol" loading="lazy" /></figure>
+        <div>
+          <h2 class="mag-h2">Le mot de <em>Stéphane Pujol</em></h2>
+          <blockquote class="agc2-quote">{firstSentences(motStephane.paras, 320)}</blockquote>
+          <details class="agc2-more agc2-more--light">
+            <summary>Lire le mot de Stéphane en entier</summary>
+            <div class="agc2-text" set:html={motStephane.paras.join('')} />
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section">
+      <div class="mag-wrap">
+        <h2 class="mag-h2 prop-center">Ce qui nous <em>anime</em></h2>
+        <ul class="agc2-values">
+          {values.map((v) => (
+            <li id={v.id} class="agc2-value">
+              {v.img && <img src={v.img} alt="" loading="lazy" />}
+              <div class="agc2-value__body">
+                <h3 class="mag-h3">{v.title}</h3>
+                <p>{v.text}</p>
+                <details class="agc2-more">
+                  <summary>Lire la suite</summary>
+                  <div class="agc2-text" set:html={(v.id === 'mission' ? mission : pourquoi).paras.join('')} />
+                </details>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="equipe">
+      <div class="mag-wrap">
+        <h2 class="mag-h2 prop-center">Rencontrez la <em>team Pujol</em></h2>
+        <p class="prop-center agc2-sub">Derrière chaque dossier, une personne qui connaît votre bien et vous répond.</p>
+        {teams.map((t) => (
+          <div class="agc2-team">
+            <h3 class="agc2-team__title">{t.label}</h3>
+            <ul class="agc2-people">
+              {t.people.map((p) => (
+                <li>
+                  <a class="agc2-person" href={`/experts/${p.slug}/`}>
+                    {p.photo ? <img src={p.photo} alt={p.name} loading="lazy" /> : <span class="agc2-person__initials" aria-hidden="true">{initials(p.name)}</span>}
+                    <span class="agc2-person__name">{p.name}</span>
+                    {p.role && <span class="agc2-person__role">{p.role}</span>}
+                    {p.quote && <span class="agc2-person__quote">{p.quote}</span>}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="prop-section" id="vie-agence">
+      <div class="mag-wrap">
+        <h2 class="mag-h2 prop-center">La vie de l'<em>agence</em></h2>
+        <p class="prop-center agc2-sub">Nos moments d'équipe, nos biens, Marseille : suivez-nous sur <a class="prop-link" href="https://www.instagram.com/immobiliere_pujol/" target="_blank" rel="noopener">Instagram</a>.</p>
+        <div class="elfsight-app-7a372321-1e2d-4254-a618-8df57b9f1c71" data-elfsight-app-lazy></div>
+        <script is:inline src="https://elfsightcdn.com/platform.js" async></script>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--green" id="avis">
+      <div class="mag-wrap agc2-split">
+        <div>
+          <h2 class="mag-h2">Ce que disent nos <em>clients</em></h2>
+          <p class="prop-proof__figure"><b>{(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5</b> sur {(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés</p>
+          <p class="mag-actions"><a class="mag-btn mag-btn--dark" href="/services/les-avis-clients-de-limmobiliere-pujol/">Lire les avis de nos clients</a></p>
+        </div>
+        <div id="presse" class="agc2-press">
+          <h3 class="mag-h3">Pujol dans la presse</h3>
+          <p>Stéphane Pujol sur France 3 : le reportage arrive bientôt sur cette page.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="candidature-immobilier-marseille">
+      <div class="mag-wrap agc2-split">
+        <div>
+          <h2 class="mag-h2">Rejoindre la <em>team</em></h2>
+          <p class="agc2-lead">Vous voulez travailler dans une maison qui prend soin de ses clients et de ses collaborateurs ?</p>
+          <ul class="agc2-links">{recruitment.map((r) => <li><a class="prop-link" href={r.href}>{r.label} →</a></li>)}</ul>
+        </div>
+        <div>
+          <h3 class="mag-h3">Nos histoires sur le blog</h3>
+          <ul class="agc2-links">{related.map((r) => <li><a class="prop-link" href={r.href}>{r.label} →</a></li>)}</ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-final">
+      <img class="prop-final__img agc2-zoom" src={teamPhoto} alt="" loading="lazy" />
+      <div class="mag-wrap prop-final__inner">
+        <h2 class="mag-h2">Un projet immobilier à Marseille ? <em>Parlons-en.</em></h2>
+        <p class="mag-actions mag-actions--center">
+          <a class="mag-btn" href="#form">Contacter l'agence</a>
+          <a class="mag-btn mag-btn--ghost" href="#equipe">Trouver mon interlocuteur</a>
+        </p>
+      </div>
+    </section>
   </div>
 
-  {/* Smooth-scroll TOC: highlight the active section as it enters the viewport. */}
-  <script>
-    (function () {
-      const links = document.querySelectorAll<HTMLAnchorElement>('.svc-toc__link');
-      const sections = document.querySelectorAll<HTMLElement>('.svc-section');
-      if (!links.length || !sections.length) return;
-
-      const byId = new Map<string, HTMLAnchorElement>();
-      links.forEach((l) => {
-        const id = l.getAttribute('href')?.replace('#', '');
-        if (id) byId.set(id, l);
-      });
-
-      const io = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              links.forEach((l) => l.classList.remove('is-active'));
-              const link = byId.get(e.target.id);
-              if (link) link.classList.add('is-active');
-            }
-          });
-        },
-        { rootMargin: '-30% 0px -60% 0px', threshold: 0 }
-      );
-      sections.forEach((s) => io.observe(s));
-    })();
-  </script>
-
-  <script>
-    document.querySelectorAll<HTMLFormElement>('[data-ajax-form]').forEach((form) => {
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (!form.reportValidity()) return;
-        const btn = form.querySelector<HTMLButtonElement>('.svc-form__submit');
-        if (btn) { btn.disabled = true; btn.classList.add('is-submitting'); }
-        try {
-          const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-          const data = await res.json();
-          if (data.ok) {
-            try { ((window as any).dataLayer = (window as any).dataLayer || []).push({ event: 'form_submit', form_type: 'contact-agence' }); } catch (e) {}
-            form.innerHTML = '<div class="svc-form__success"><h2>Merci !</h2><p>Votre message a bien été envoyé. Nous vous recontacterons dans les 24 heures.</p></div>';
-          } else {
-            showError(form, data.error || "Une erreur est survenue. Veuillez réessayer.");
-            if (btn) { btn.disabled = false; btn.classList.remove('is-submitting'); }
-          }
-        } catch {
-          showError(form, "Erreur de connexion. Veuillez réessayer.");
-          if (btn) { btn.disabled = false; btn.classList.remove('is-submitting'); }
-        }
-      });
-    });
-    function showError(form: HTMLFormElement, msg: string) {
-      let el = form.querySelector('.svc-form__error');
-      if (!el) {
-        el = document.createElement('p');
-        el.className = 'svc-form__error';
-        (el as HTMLElement).style.cssText = 'color:#c0392b;font-weight:600;margin-top:12px';
-        form.querySelector('.svc-form__submit')?.insertAdjacentElement('beforebegin', el);
-      }
-      el.textContent = msg;
-    }
-  </script>
+  <PropositionForm />
 </BaseLayout>

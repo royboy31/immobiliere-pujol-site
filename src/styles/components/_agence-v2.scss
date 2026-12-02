@@ -1,0 +1,60 @@
+// ============================================
+// Agency page proposal v2 (Roy 02/12): built on the .prop landing design.
+// Scoped under .agc2 (always with .mag.prop). Uses the $p-* palette from _lp-proposition.
+// ============================================
+.agc2 {
+  // The 2021 team photo has white borders baked into the file: crop them.
+  .agc2-zoom { transform: scale(1.08); }
+  .prop-hero, .prop-final { overflow: hidden; }
+  .agc2-figures { grid-template-columns: repeat(4, 1fr);
+    @media (max-width: $bp-tablet) { grid-template-columns: repeat(2, 1fr); } }
+
+  .agc2-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center;
+    &--rev { grid-template-columns: 1fr 1.1fr; }
+    @media (max-width: $bp-tablet) { grid-template-columns: 1fr; gap: 32px; } }
+  .agc2-lead { font-size: 18px; line-height: 1.65; color: $p-ink; margin: 0 0 14px; }
+  .agc2-sub { max-width: 640px; margin-top: -32px !important; margin-bottom: 48px !important; font-size: 17px; color: $p-slate; }
+
+  .agc2-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; }
+  .agc2-photo--stack { display: grid; gap: 16px;
+    img:nth-child(2) { width: 78%; margin-left: auto; margin-top: -64px; border: 6px solid $p-paper; } }
+
+  .agc2-text { font-size: 16px; line-height: 1.7; color: $p-ink;
+    p { margin: 0 0 14px; } h3, h4 { margin: 22px 0 10px; font-size: 19px; }
+    img { max-width: 100%; height: auto; border-radius: 6px; } }
+  .agc2-more { margin-top: 8px;
+    summary { cursor: pointer; font-weight: 600; color: $p-ink; display: inline-block; border-bottom: 2px solid $p-orange; padding-bottom: 2px; list-style: none;
+      &::-webkit-details-marker { display: none; } &::after { content: ' ↓'; } }
+    &[open] summary::after { content: ' ↑'; }
+    &[open] > .agc2-text { margin-top: 18px; } }
+
+  .agc2-quote { margin: 24px 0; padding-left: 22px; border-left: 4px solid $p-orange; font-family: $ds-font-serif;
+    font-size: clamp(20px, 2.2vw, 26px); line-height: 1.45; color: $p-ink; font-style: italic; }
+
+  .agc2-values { display: grid; grid-template-columns: repeat(2, 1fr); gap: 32px; list-style: none; padding: 0; margin: 0;
+    @media (max-width: $bp-tablet) { grid-template-columns: 1fr; } }
+  .agc2-value { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 6px 24px rgba(38, 42, 44, .08);
+    > img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    &__body { padding: 26px 28px 28px; p { font-size: 16px; line-height: 1.65; } } }
+
+  .agc2-team { margin-top: 44px;
+    &__title { font-family: $ds-font-serif; font-size: 24px; margin: 0 0 20px; padding-bottom: 10px; border-bottom: 2px solid $p-green; } }
+  .agc2-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 22px; list-style: none; padding: 0; margin: 0;
+    @media (max-width: $bp-tablet) { grid-template-columns: repeat(2, 1fr); gap: 12px;
+      .agc2-person__name { font-size: 15px; padding: 10px 10px 2px; }
+      .agc2-person__role { font-size: 12.5px; padding: 0 10px; }
+      .agc2-person__quote { display: none; } } }
+  .agc2-person { display: flex; flex-direction: column; height: 100%; background: #fff; border-radius: 8px; overflow: hidden; text-decoration: none; color: $p-ink;
+    box-shadow: 0 4px 16px rgba(38, 42, 44, .07); transition: transform .2s, box-shadow .2s;
+    &:hover { transform: translateY(-3px); box-shadow: 0 10px 28px rgba(38, 42, 44, .12); }
+    > img, &__initials { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: 50% 20%; background: $p-green-soft; }
+    &__initials { display: grid; place-items: center; font-family: $ds-font-serif; font-size: 44px; color: $p-slate; }
+    &__name { font-weight: 700; font-size: 17px; padding: 14px 16px 2px; }
+    &__role { font-size: 14px; color: $p-orange; font-weight: 600; padding: 0 16px; }
+    &__quote { font-size: 14px; font-style: italic; color: $p-slate; padding: 8px 16px 16px; line-height: 1.5; }
+    > :last-child { padding-bottom: 16px; } }
+
+  .agc2-press { background: #fff; border-radius: 8px; padding: 28px; box-shadow: 0 6px 24px rgba(38, 42, 44, .08); }
+  .agc2-links { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
+  #vie-agence .elfsight-app-7a372321-1e2d-4254-a618-8df57b9f1c71 { min-height: 200px; }
+}
