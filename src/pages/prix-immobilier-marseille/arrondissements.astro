@@ -13,11 +13,12 @@ import { BASE, ESTIMATION, OPTIONS, areaStyle, arrondissements, listingUrl, pane
 const ranked = [...arrondissements].sort((x, y) => (y.flat?.medianM2 ?? -1) - (x.flat?.medianM2 ?? -1));
 const dataAttrs = (a: (typeof arrondissements)[number]) => Object.fromEntries([
   ['data-num', a.num],
-  ['data-sales', a.flat?.sales ?? ''],
   ...OPTIONS.flatMap((o) => [
     [`data-m2-${o.key}`, a.byOpt[o.key]?.medianM2 ?? ''],
     [`data-price-${o.key}`, a.byOpt[o.key]?.medianPrice ?? ''],
     [`data-surf-${o.key}`, a.byOpt[o.key]?.medianSurface ?? ''],
+    // "Ventes" column under a size filter shows the share of sales: sort on that share (Codex review).
+    [`data-sales-${o.key}`, o.key === 'all' ? (a.flat?.sales ?? '') : (a.byOpt[o.key]?.share ?? '')],
   ]),
 ]);
 const title = 'Prix immobilier par arrondissement à Marseille : classement des 16 arrondissements';
@@ -60,7 +61,7 @@ const description = 'Les 16 arrondissements de Marseille classés par prix médi
               {ranked.map((a, i) => (
                 <tr id={`a${a.code}`} {...dataAttrs(a)}>
                   <td class="obs-rank__n">{i + 1}</td>
-                  <th scope="row"><a href={`${BASE}/${a.code}/`}>{a.label}</a> <span class="obs-cp">({a.code})</span>{vsCity(a.flat?.medianM2) && <span class="obs-rank__vs">{vsCity(a.flat?.medianM2)}</span>}</th>
+                  <th scope="row"><a href={`${BASE}/${a.code}/`}>{a.label}</a> <span class="obs-cp">({a.code})</span>{vsCity(a.flat?.medianM2) && <span class="obs-rank__vs">{vsCity(a.flat?.medianM2)} (toutes tailles)</span>}</th>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianM2 ? eur(a.byOpt[o.key]!.medianM2!) : <span class="obs-na">{NA}</span>}</span>)}</td>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianPrice ? eur(a.byOpt[o.key]!.medianPrice!) : <span class="obs-na">{NA}</span>}</span>)}</td>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianSurface ? `${a.byOpt[o.key]!.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>)}</td>
@@ -108,7 +109,7 @@ const description = 'Les 16 arrondissements de Marseille classés par prix médi
     var tbody = table.tBodies[0], dir = { m2: -1 }, last = 'm2';
     function filter() { var c = document.querySelector('input[name="obs-rooms"]:checked'); return c ? c.value : 'all'; }
     function val(tr, key) {
-      var a = key === 'num' || key === 'sales' ? tr.getAttribute('data-' + key) : tr.getAttribute('data-' + key + '-' + filter());
+      var a = key === 'num' ? tr.getAttribute('data-num') : tr.getAttribute('data-' + key + '-' + filter());
       return a === '' || a === null ? null : Number(a);
     }
     function sort(key, keepDir) {
