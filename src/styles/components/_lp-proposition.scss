@@ -546,6 +546,7 @@ $p-slate-soft:  rgb(226, 232, 235);
     &:focus-visible { outline: 2px solid $p-green; outline-offset: 2px; } }
   th[aria-sort] button::after { content: ' ↓'; } th[aria-sort="ascending"] button::after { content: ' ↑'; }
   &__n { font-weight: 700; color: rgba($p-ink, .55); text-align: center; }
+  &__go { white-space: nowrap; }
   &__vs { display: block; font-size: 12px; font-weight: 400; color: rgba($p-ink, .65); } }
 .obs-position { margin: -10px 0 22px; font-size: 17px; }
 .obs-prevnext { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; max-width: 900px; margin: 0 auto 36px;
