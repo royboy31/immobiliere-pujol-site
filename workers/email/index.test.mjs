@@ -87,6 +87,8 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
           { email: 'confirmed@example.com', listIds: [3], attributes: { SOURCE: 'site' } },
           { email: 'no-click@example.com', listIds: [3], attributes: { SOURCE: 'SITE' } },
           { email: 'imported@example.com', listIds: [3], attributes: {} },
+          { email: 'manual@example.com', listIds: [3], attributes: { OPTIN_MODE: 'MANUEL', OPTIN_REF: 'accord Roy 02/12/2026' } },
+          { email: 'manual-clicked@example.com', listIds: [3], attributes: { OPTIN_MODE: 'manuel' } },
         ],
       });
     }
@@ -97,6 +99,7 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
         events: [
           { email: 'confirmed@example.com', date: '2026-11-01T09:00:00+01:00' },
           { email: 'confirmed@example.com', date: '2026-11-01T09:30:00+02:00' },
+          { email: 'manual-clicked@example.com', date: '2026-11-02T10:00:00+01:00' },
         ],
       });
     }
@@ -129,6 +132,15 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
       {
         Email: 'imported@example.com',
         'Statut opt-in': 'Confirmé (double opt-in)',
+      },
+      {
+        Email: 'manual@example.com',
+        'Statut opt-in': 'Confirmé manuellement (accord Roy 02/12/2026)',
+      },
+      {
+        Email: 'manual-clicked@example.com',
+        'Statut opt-in': 'Confirmé (double opt-in)',
+        'Date confirmation': '02/11/2026 10:00:00',
       },
     ],
     updateOnly: true,

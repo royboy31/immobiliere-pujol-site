@@ -1318,7 +1318,12 @@ const BREVO = 'https://api.brevo.com/v3';
 interface BrevoContact {
   email?: string;
   listIds?: number[];
+  attributes?: Record<string, unknown>;
 }
+
+// Manual confirmation (Roy 02/12): contacts added to the list without a DOI click carry
+// OPTIN_MODE = MANUEL (+ OPTIN_REF). The Sheet must never call them « double opt-in ».
+const MANUAL_OPTIN = 'MANUEL';
 
 interface BrevoEmailEvent {
   date?: string;
@@ -1358,6 +1363,10 @@ async function fetchBrevoPages<T>(
 // members, and DOI click events provide the consent timestamp. The production
 // origin guard is intentional because the staging worker shares the live Sheet.
 async function fetchConfirmedNewsletterEmails(env: Env): Promise<Set<string>> {
+  return new Set((await fetchNewsletterListContacts(env)).map((c) => c.email));
+}
+
+async function fetchNewsletterListContacts(env: Env): Promise<{ email: string; manualRef: string | null }[]> {
   if (!env.BREVO_API_KEY || !env.NEWSLETTER_LIST_ID) {
     throw new Error('Newsletter Brevo non configurée');
   }
@@ -1369,9 +1378,13 @@ async function fetchConfirmedNewsletterEmails(env: Env): Promise<Set<string>> {
     'contacts',
     1000,
   );
-  return new Set(contacts
+  return contacts
     .filter((contact) => contact.email && contact.listIds?.includes(listId))
-    .map((contact) => contact.email!.trim().toLowerCase()));
+    .map((contact) => {
+      const a = contact.attributes ?? {};
+      const manual = String(a.OPTIN_MODE ?? '').trim().toUpperCase() === MANUAL_OPTIN;
+      return { email: contact.email!.trim().toLowerCase(), manualRef: manual ? String(a.OPTIN_REF ?? '').trim() : null };
+    });
 }
 
 async function reconcileNewsletterSheet(env: Env): Promise<Set<string>> {
@@ -1380,7 +1393,9 @@ async function reconcileNewsletterSheet(env: Env): Promise<Set<string>> {
     throw new Error('Newsletter Sheet sync is not configured');
   }
 
-  const confirmedEmails = await fetchConfirmedNewsletterEmails(env);
+  const listContacts = await fetchNewsletterListContacts(env);
+  const confirmedEmails = new Set(listContacts.map((c) => c.email));
+  const manualRefByEmail = new Map(listContacts.filter((c) => c.manualRef !== null).map((c) => [c.email, c.manualRef as string]));
 
   const events = await fetchBrevoPages<BrevoEmailEvent>(
     env,
@@ -1399,8 +1414,18 @@ async function reconcileNewsletterSheet(env: Env): Promise<Set<string>> {
   }
 
   let withoutClickTimestamp = 0;
+  let manuallyConfirmed = 0;
   const records = [...confirmedEmails].map((email) => {
     const confirmationDate = firstClickByEmail.get(email);
+    const manualRef = manualRefByEmail.get(email);
+    // A real DOI click wins; otherwise a manual confirmation is recorded as such, never as DOI.
+    if (!confirmationDate && manualRef !== undefined) {
+      manuallyConfirmed++;
+      return {
+        Email: email,
+        'Statut opt-in': manualRef ? `Confirmé manuellement (${manualRef})` : 'Confirmé manuellement',
+      };
+    }
     if (!confirmationDate) withoutClickTimestamp++;
     return {
       Email: email,
@@ -1426,6 +1451,7 @@ async function reconcileNewsletterSheet(env: Env): Promise<Set<string>> {
     matchedSheetRecords: sheetResult.matchedRecords,
     updatedSheetRows: sheetResult.updatedRows,
     withoutClickTimestamp,
+    manuallyConfirmed,
   }));
   return confirmedEmails;
 }
