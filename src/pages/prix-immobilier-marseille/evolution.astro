@@ -15,9 +15,10 @@ const zones = [{ code: '13000', label: 'Marseille' }, ...arrondissements.map((a)
   return { ...z, all, def: defaultPoints(all), gaps: sameStartGaps(all) };
 });
 const ranking = calendarGapRanking(zones);
+const firstYear = zones[0].all[0]?.start.slice(0, 4) ?? '';
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('fr-FR')} €`;
-const title = 'Évolution des prix immobiliers à Marseille depuis 2015';
-const description = 'Prix médian au m² des appartements anciens à Marseille et dans les 16 arrondissements, période par période depuis 2015. Analyse Immobilière Pujol.';
+const title = `Évolution des prix immobiliers à Marseille depuis ${firstYear}`;
+const description = `Prix médian au m² des appartements anciens à Marseille et dans les 16 arrondissements, période par période depuis ${firstYear}. Analyse Immobilière Pujol.`;
 ---
 
 <BaseLayout title={`${title} – Immobilière Pujol`} description={description} breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: `${BASE}/` }, { label: 'Évolution', href: null }]}>
@@ -27,11 +28,8 @@ const description = 'Prix médian au m² des appartements anciens à Marseille e
     <section class="obs-hero obs-hero--compact">
       <div class="mag-wrap">
         <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol · appartements anciens, toutes tailles</p>
-        <h1 class="mag-h1">L'évolution des prix depuis 2015</h1>
+        <h1 class="mag-h1">L'évolution des prix depuis {firstYear}</h1>
         <p class="obs-lead">Le prix médian au m² de chaque période de ventes publiée, pour Marseille et chacun de ses arrondissements. Chaque point est une période de 12 mois, écrite sous le graphique.</p>
-        <nav class="evo-zones" aria-label="Choisir une zone">
-          {zones.map((z) => <a href={`#evo-${z.code}`}>{z.code === '13000' ? 'Marseille' : z.label.replace('Marseille ', '')}</a>)}
-        </nav>
       </div>
     </section>
 
@@ -63,6 +61,9 @@ const description = 'Prix médian au m² des appartements anciens à Marseille e
 
     <section class="prop-section obs-section--tight">
       <div class="mag-wrap">
+        <nav class="evo-zones" aria-label="Choisir une zone">
+          {zones.map((z) => <a href={`#evo-${z.code}`}>{z.code === '13000' ? 'Marseille' : z.label.replace('Marseille ', '')}</a>)}
+        </nav>
         <label class="evo-all"><input type="checkbox" id="evo-all" /> <span>Afficher toutes les périodes ({zones[0].all.length})</span></label>
         <div class="evo-list">
           {zones.map((z) => (

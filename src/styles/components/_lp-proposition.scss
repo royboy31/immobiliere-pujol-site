@@ -559,7 +559,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 .obs [id] { scroll-margin-top: 70px; }
 
 // Évolution tab (FABLE spec 02/12): zone shown with :target (Marseille by default), all periods via checkbox.
-.evo-zones { display: flex; flex-wrap: wrap; gap: 6px;
+.evo-zones { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px;
   a { padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid rgba($p-ink, .15); color: $p-ink; text-decoration: none; font-weight: 600; font-size: 14px; }
   a:hover, a:focus-visible { border-color: $p-green; } }
 .evo-zone { display: none; padding-top: 8px; h2 { margin-bottom: 8px; } }
