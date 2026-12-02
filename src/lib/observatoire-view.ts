@@ -70,6 +70,7 @@ const pick = (r?: { medianM2?: number; medianPrice?: number; medianSurface?: num
 export const quartierPanel = (x: (typeof quartiers)[number], sub = `${arrLabel(x.arr)} (${x.arr})`) => ({
   name: x.name, sub, row: `q${x.code}`, period: qPeriod,
   page: `${BASE}/${x.arr}/`, pageLabel: `Prix à ${arrLabel(x.arr)}`,
+  pos: vsCity(qOpt(x.code, 'all')?.medianM2),
   listing: qLink(x.code, x.arr).href,
   listingLabel: qLink(x.code, x.arr).exact ? 'Voir les biens à vendre ici' : `Biens à vendre dans le ${ord(Number(x.arr.slice(3)))}`,
   all: pick(qOpt(x.code, 'all') as any), byRoom: Object.fromEntries(ROOM_KEYS.map((k) => [k, pick(qOpt(x.code, k) as any)])),
@@ -77,6 +78,7 @@ export const quartierPanel = (x: (typeof quartiers)[number], sub = `${arrLabel(x
 export const arrPanel = (a: Arr) => ({
   name: a.label, sub: a.code, row: `a${a.code}`, period: aPeriod,
   page: `${BASE}/${a.code}/`, pageLabel: `Prix et quartiers du ${ord(a.num)}`,
+  pos: vsCity(a.flat?.medianM2),
   listing: listingUrl(a.code), listingLabel: 'Voir les biens à vendre ici',
   all: pick(a.byOpt.all), byRoom: Object.fromEntries(ROOM_KEYS.map((k) => [k, pick(a.byOpt[k])])),
 });
@@ -86,11 +88,34 @@ export const panelData = (opts: { q?: boolean; a?: boolean }) => ({
   a: opts.a ? Object.fromEntries(arrondissements.map((a) => [a.code, arrPanel(a)])) : {},
 });
 
+// Usual place names (FABLE review 02/12), reviewed by hand, NOT approximate matching. Each name points to the
+// official quartier(s) it lies in. TO BE VALIDATED BY CAROLINE before production.
+const PLACES: { name: string; targets: string[] }[] = [
+  { name: 'La Plaine', targets: ['1320603'] },
+  { name: 'Cours Julien', targets: ['1320603'] },
+  { name: 'Le Panier', targets: ['1320202', '1320203'] },
+  { name: 'Vieux-Port', targets: ['1320203', '1320104', '1320707'] },
+  { name: 'Prado', targets: ['1320601', '1320804', '1320808'] },
+  { name: 'La Canebière', targets: ['1320101', '1320103', '1320106'] },
+  { name: 'Malmousque', targets: ['1320702', '1320704'] },
+  { name: 'Vallon des Auffes', targets: ['1320702', '1320704'] },
+  { name: 'Les Catalans', targets: ['1320702', '1320704'] },
+  { name: 'Euroméditerranée', targets: ['1320204', '1320201'] },
+];
+const qName = new Map(QUARTIER_SHAPES.map((s) => [s.code, s]));
+for (const p of PLACES) for (const t of p.targets) if (!qName.has(t)) throw new Error(`observatoire: usual place ${p.name} -> unknown quartier ${t}`);
+
 // Name search: quartiers + arrondissements, accents/case/"St" tolerated (normalisation in ObsSearch).
 export const searchIndex = [
   ...arrondissements.map((a) => ({ k: 'a', c: a.code, n: a.label, s: `${a.num === 1 ? '1er' : `${a.num}e`} arrondissement · ${a.code}`, u: `${BASE}/${a.code}/` })),
   ...quartiers.map((x) => ({ k: 'q', c: x.code, n: x.name, s: `${arrLabel(x.arr)}${x.q?.published ? '' : ' · donnée non disponible'}`, u: `${BASE}/quartiers/#q${x.code}` })),
+  ...PLACES.flatMap((p) => p.targets.map((t) => {
+    const x = qName.get(t)!;
+    const where = `quartier ${x.name} (${ord(Number(x.arr.slice(3)))})`;
+    return { k: 'q', c: t, n: p.name, s: p.targets.length === 1 ? `se trouve dans le ${where}` : `en partie dans le ${where}`, u: `${BASE}/quartiers/#q${t}`, place: true };
+  })),
 ];
+export const arrLinks = arrondissements.map((a) => ({ n: a.label, u: `${BASE}/${a.code}/`, k: 'a', c: a.code }));
 
 // Top 3 on the same period, published medians only.
 const sortedArr = arrondissements.filter((a) => a.flat?.medianM2).sort((x, y) => x.flat!.medianM2! - y.flat!.medianM2!);
@@ -109,9 +134,9 @@ export const vsCity = (m2?: number) => {
 };
 
 export const TABS = [
-  { key: 'overview', label: "Vue d'ensemble", href: `${BASE}/` },
-  { key: 'arrondissements', label: 'Arrondissements', href: `${BASE}/arrondissements/` },
-  { key: 'quartiers', label: 'Quartiers', href: `${BASE}/quartiers/` },
-  { key: 'methode', label: 'Méthode', href: `${BASE}/methodologie/` },
+  { key: 'overview', label: "Vue d'ensemble", short: 'Aperçu', href: `${BASE}/` },
+  { key: 'arrondissements', label: 'Arrondissements', short: 'Arrond.', href: `${BASE}/arrondissements/` },
+  { key: 'quartiers', label: 'Quartiers', short: 'Quartiers', href: `${BASE}/quartiers/` },
+  { key: 'methode', label: 'Méthode', short: 'Méthode', href: `${BASE}/methodologie/` },
 ] as const;
 export type TabKey = (typeof TABS)[number]['key'];

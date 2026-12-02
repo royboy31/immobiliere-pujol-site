@@ -3,7 +3,7 @@
 // Each result is a real link (works without the panel); when the zone is on the current page's map,
 // the panel opens in place instead (window.obsOpen from PanelScript). Hidden without JavaScript:
 // the A to Z list and the tables carry the same content.
-import { searchIndex } from '../../lib/observatoire-view';
+import { searchIndex, arrLinks } from '../../lib/observatoire-view';
 interface Props { kinds?: ('a' | 'q')[]; placeholder?: string }
 const { kinds = ['a', 'q'], placeholder = 'Tapez un quartier ou un arrondissement (ex. Endoume, 7e)' } = Astro.props;
 const items = searchIndex.filter((i) => kinds.includes(i.k as 'a' | 'q'));
@@ -16,12 +16,15 @@ const items = searchIndex.filter((i) => kinds.includes(i.k as 'a' | 'q'));
   </div>
 </div>
 <script type="application/json" id="obs-search-data" set:html={JSON.stringify(items)} />
+<script type="application/json" id="obs-search-arr" set:html={JSON.stringify(arrLinks)} />
 <script is:inline>
 (function () {
   var root = document.querySelector('[data-obs-search]'); if (!root) return;
   var items = JSON.parse(document.getElementById('obs-search-data').textContent);
   var input = root.querySelector('input'), list = root.querySelector('ul');
   root.hidden = false;
+  var arrs = JSON.parse(document.getElementById('obs-search-arr').textContent);
+  if (window.matchMedia('(max-width: 520px)').matches) input.placeholder = 'Quartier ou arrondissement';
   function norm(s) {
     return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
       .replace(/[^a-z0-9]+/g, ' ').replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint').trim();
@@ -43,7 +46,7 @@ const items = searchIndex.filter((i) => kinds.includes(i.k as 'a' | 'q'));
       else if (it.key.indexOf(q) >= 0) score = 3;
       if (score >= 0) out.push({ it: it, s: score });
     });
-    out.sort(function (a, b) { return a.s - b.s || a.it.n.localeCompare(b.it.n, 'fr'); });
+    out.sort(function (a, b) { return a.s - b.s || (a.it.place ? 0 : 1) - (b.it.place ? 0 : 1) || a.it.n.localeCompare(b.it.n, 'fr'); });
     return out.slice(0, 8).map(function (o) { return o.it; });
   }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -52,7 +55,7 @@ const items = searchIndex.filter((i) => kinds.includes(i.k as 'a' | 'q'));
     if (!input.value.trim()) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
     list.innerHTML = cur.length ? cur.map(function (it, i) {
       return '<li role="option" id="obs-opt-' + i + '"><a href="' + it.u + '" data-k="' + it.k + '" data-c="' + it.c + '"><strong>' + esc(it.n) + '</strong><span>' + esc(it.s) + '</span></a></li>';
-    }).join('') : '<li class="obs-search__empty">Aucun quartier ni arrondissement ne correspond.</li>';
+    }).join('') : '<li class="obs-search__empty">Aucun quartier ne correspond à « ' + esc(input.value.trim()) + ' ». Choisissez un arrondissement :</li><li class="obs-search__arrs">' + arrs.map(function (a) { return '<a href="' + a.u + '" data-k="a" data-c="' + a.c + '"><strong>' + esc(a.n.replace('Marseille ', '')) + '</strong></a>'; }).join('') + '</li>';
     list.hidden = false; input.setAttribute('aria-expanded', 'true');
   }
   function go(a) {
