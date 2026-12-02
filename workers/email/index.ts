@@ -1418,8 +1418,9 @@ async function reconcileNewsletterSheet(env: Env): Promise<Set<string>> {
   const records = [...confirmedEmails].map((email) => {
     const confirmationDate = firstClickByEmail.get(email);
     const manualRef = manualRefByEmail.get(email);
-    // A real DOI click wins; otherwise a manual confirmation is recorded as such, never as DOI.
-    if (!confirmationDate && manualRef !== undefined) {
+    // OPTIN_MODE=MANUEL always wins: template clicks are not filtered by link, so a
+    // click on the homepage or /contact link must never turn a manual entry into DOI.
+    if (manualRef !== undefined) {
       manuallyConfirmed++;
       return {
         Email: email,

@@ -89,6 +89,7 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
           { email: 'imported@example.com', listIds: [3], attributes: {} },
           { email: 'manual@example.com', listIds: [3], attributes: { OPTIN_MODE: 'MANUEL', OPTIN_REF: 'accord Roy 02/12/2026' } },
           { email: 'manual-clicked@example.com', listIds: [3], attributes: { OPTIN_MODE: 'manuel' } },
+          { email: 'manual-site-link@example.com', listIds: [3], attributes: { OPTIN_MODE: 'MANUEL', OPTIN_REF: 'accord Roy 02/12/2026' } },
         ],
       });
     }
@@ -100,6 +101,8 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
           { email: 'confirmed@example.com', date: '2026-11-01T09:00:00+01:00' },
           { email: 'confirmed@example.com', date: '2026-11-01T09:30:00+02:00' },
           { email: 'manual-clicked@example.com', date: '2026-11-02T10:00:00+01:00' },
+          { email: 'manual-site-link@example.com', date: '2026-11-05T10:00:00+01:00', link: 'https://www.immobiliere-pujol.fr/' },
+          { email: 'manual-site-link@example.com', date: '2026-11-06T10:00:00+01:00', link: 'https://www.immobiliere-pujol.fr/contact-immobiliere-pujol/' },
         ],
       });
     }
@@ -139,8 +142,11 @@ test('scheduled reconciliation updates confirmed site contacts without exposing 
       },
       {
         Email: 'manual-clicked@example.com',
-        'Statut opt-in': 'Confirmé (double opt-in)',
-        'Date confirmation': '02/11/2026 10:00:00',
+        'Statut opt-in': 'Confirmé manuellement',
+      },
+      {
+        Email: 'manual-site-link@example.com',
+        'Statut opt-in': 'Confirmé manuellement (accord Roy 02/12/2026)',
       },
     ],
     updateOnly: true,
