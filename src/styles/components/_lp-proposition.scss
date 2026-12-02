@@ -478,3 +478,74 @@ $p-slate-soft:  rgb(226, 232, 235);
 .obs-arr-links { list-style: none; padding: 0; margin: 24px auto 0; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 900px;
   a { display: inline-block; padding: 8px 14px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .25); background: #fff; color: $p-ink; text-decoration: none; font-size: 14px; }
   a:hover, a:focus-visible { border-color: $p-ink; } }
+
+// ── Observatoire V2 (FABLE plan 02/12): sub-navigation, name search, single map with level toggle,
+// ranking, extremes, entry cards. The site header is not sticky, so the sub-nav sticks at the top.
+.obs-subnav { position: sticky; top: 0; z-index: 50; background: #fff; border-bottom: 1px solid rgba($p-ink, .12); box-shadow: 0 2px 10px rgba($p-ink, .05);
+  &__inner { display: flex; align-items: center; gap: 18px; min-height: 54px; }
+  &__brand { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: rgba($p-ink, .6); white-space: nowrap;
+    @media (max-width: 900px) { display: none; } }
+  &__tabs { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none;
+    &::-webkit-scrollbar { display: none; }
+    a { display: block; padding: 16px 12px 14px; color: $p-ink; text-decoration: none; font-size: 15px; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
+    a:hover, a:focus-visible { border-bottom-color: rgba($p-green, .5); }
+    a.is-active { border-bottom-color: $p-green; } }
+  &__cta { flex: none; padding: 8px 14px; border-radius: 999px; background: $p-ink; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;
+    &:hover, &:focus-visible { background: rgba($p-ink, .85); }
+    @media (max-width: 520px) { padding: 7px 11px; font-size: 13px; } }
+  &__long { @media (max-width: 520px) { display: none; } }
+  @media (max-width: 520px) { &__inner { gap: 10px; } &__tabs a { padding: 14px 9px 12px; font-size: 14px; } }
+}
+.obs-hero--compact { padding: 48px 0 36px; .obs-lead { margin-bottom: 20px; } }
+.obs-search { position: relative; max-width: 620px; margin: 0 0 28px;
+  &[hidden] { display: none; }
+  &__label { display: block; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: rgba($p-ink, .7); margin-bottom: 8px; }
+  &__box { position: relative; }
+  input { width: 100%; box-sizing: border-box; padding: 15px 18px; font-size: 17px; border: 2px solid rgba($p-ink, .2); border-radius: 12px; background: #fff; color: $p-ink;
+    &:focus { outline: none; border-color: $p-green; box-shadow: 0 0 0 3px rgba($p-green, .25); } }
+  &__list { position: absolute; z-index: 55; left: 0; right: 0; top: calc(100% + 6px); list-style: none; margin: 0; padding: 6px; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba($p-ink, .18); max-height: 360px; overflow-y: auto;
+    &[hidden] { display: none; }
+    a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 8px; color: $p-ink; text-decoration: none; }
+    span { color: rgba($p-ink, .6); font-size: 14px; text-align: right; }
+    li.is-current a, a:hover { background: $p-green-soft; } }
+  &__empty { padding: 10px 12px; color: rgba($p-ink, .7); font-style: italic; }
+}
+.obs-controls { display: flex; flex-wrap: wrap; gap: 12px 32px; justify-content: center; margin-bottom: 20px; .obs-filter { margin: 0; } }
+.obs-lvl--q { display: none; }
+.obs:has(#obs-lvl-q:checked) { .obs-lvl--q { display: block; } .obs-lvl--a { display: none; } }
+.obs-explore--wide { max-width: none; margin-top: 8px; }
+.obs-explore__side { min-width: 0; }
+.obs-explore__hint { margin: 12px 0 0; padding: 18px; border: 1.5px dashed rgba($p-ink, .2); border-radius: 12px; color: rgba($p-ink, .7); font-size: 15px;
+  .obs-panel:not([hidden]) ~ & { display: none; }
+  @media (max-width: 900px) { display: none; } }
+.obs-panel__more { margin: 12px 0 0; font-size: 14px; }
+.obs-intro--center { margin-left: auto; margin-right: auto; text-align: center; }
+.obs-extremes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 980px; margin: 28px auto 0;
+  @media (max-width: 700px) { grid-template-columns: minmax(0, 1fr); }
+  &__col { background: #fff; border-radius: 12px; padding: 22px 24px; box-shadow: 0 6px 24px rgba($p-ink, .06); h3 { margin: 0 0 12px; } }
+  &__label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: rgba($p-ink, .6); margin: 14px 0 6px; }
+  ol { margin: 0; padding-left: 1.3em; display: grid; gap: 6px; }
+  li { padding-left: 4px; }
+  li a { color: $p-ink; font-weight: 600; small { font-weight: 400; color: rgba($p-ink, .6); } }
+  li span { float: right; font-weight: 700; }
+}
+.obs-cards { list-style: none; padding: 0; margin: 28px auto; max-width: 1080px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px;
+  @media (max-width: 800px) { grid-template-columns: minmax(0, 1fr); }
+  a { display: flex; flex-direction: column; gap: 6px; height: 100%; box-sizing: border-box; padding: 22px; border-radius: 12px; border: 1.5px solid rgba($p-ink, .14); background: #fff; color: $p-ink; text-decoration: none;
+    &:hover, &:focus-visible { border-color: $p-green; } }
+  strong { font-size: 19px; } span { color: rgba($p-ink, .75); line-height: 1.5; }
+}
+.obs-rank { th button { all: unset; cursor: pointer; text-decoration: underline; text-decoration-color: rgba($p-ink, .25); text-underline-offset: 3px;
+    &:focus-visible { outline: 2px solid $p-green; outline-offset: 2px; } }
+  th[aria-sort] button::after { content: ' ↓'; } th[aria-sort="ascending"] button::after { content: ' ↑'; }
+  &__n { font-weight: 700; color: rgba($p-ink, .55); text-align: center; }
+  &__vs { display: block; font-size: 12px; font-weight: 400; color: rgba($p-ink, .65); } }
+.obs-position { margin: -10px 0 22px; font-size: 17px; }
+.obs-prevnext { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; max-width: 900px; margin: 0 auto 36px;
+  a { padding: 10px 16px; border-radius: 999px; background: $p-paper; color: $p-ink; text-decoration: none; font-weight: 600; }
+  a:hover, a:focus-visible { background: $p-green-soft; } }
+.obs-arr-jump { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 8px;
+  a { min-width: 40px; text-align: center; padding: 6px 8px; border-radius: 8px; background: #fff; color: $p-ink; text-decoration: none; font-weight: 600; font-size: 14px; }
+  a:hover, a:focus-visible { background: $p-green-soft; } }
+.obs-qlist__more { margin: 10px 0 4px; font-size: 14px; }
+.obs [id] { scroll-margin-top: 70px; }

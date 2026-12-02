@@ -1,0 +1,446 @@
+{
+"1320101": {
+"href": "/quartiers/belsunce/",
+"exact": true
+},
+"1320102": {
+"href": "/arrondissement/13001/",
+"exact": false
+},
+"1320103": {
+"href": "/quartiers/noailles/",
+"exact": true
+},
+"1320104": {
+"href": "/quartiers/opera/",
+"exact": true
+},
+"1320105": {
+"href": "/arrondissement/13001/",
+"exact": false
+},
+"1320106": {
+"href": "/arrondissement/13001/",
+"exact": false
+},
+"1320201": {
+"href": "/arrondissement/13002/",
+"exact": false
+},
+"1320202": {
+"href": "/arrondissement/13002/",
+"exact": false
+},
+"1320203": {
+"href": "/quartiers/hotel-de-ville/",
+"exact": true
+},
+"1320204": {
+"href": "/quartiers/la-joliette/",
+"exact": true
+},
+"1320301": {
+"href": "/quartiers/belle-de-mai/",
+"exact": true
+},
+"1320302": {
+"href": "/arrondissement/13003/",
+"exact": false
+},
+"1320303": {
+"href": "/arrondissement/13003/",
+"exact": false
+},
+"1320304": {
+"href": "/arrondissement/13003/",
+"exact": false
+},
+"1320401": {
+"href": "/quartiers/la-blancarde/",
+"exact": true
+},
+"1320402": {
+"href": "/quartiers/les-chartreux/",
+"exact": true
+},
+"1320403": {
+"href": "/quartiers/chutes-lavie/",
+"exact": true
+},
+"1320404": {
+"href": "/quartiers/cinq-avenues/",
+"exact": true
+},
+"1320501": {
+"href": "/quartiers/baille/",
+"exact": true
+},
+"1320502": {
+"href": "/quartiers/camas/",
+"exact": true
+},
+"1320503": {
+"href": "/quartiers/conception/",
+"exact": true
+},
+"1320504": {
+"href": "/quartiers/saint-pierre/",
+"exact": true
+},
+"1320601": {
+"href": "/quartiers/castellane/",
+"exact": true
+},
+"1320602": {
+"href": "/quartiers/lodi/",
+"exact": true
+},
+"1320603": {
+"href": "/quartiers/notre-dame-du-mont/",
+"exact": true
+},
+"1320604": {
+"href": "/quartiers/palais-de-justice/",
+"exact": true
+},
+"1320605": {
+"href": "/quartiers/prefecture/",
+"exact": true
+},
+"1320606": {
+"href": "/quartiers/vauban/",
+"exact": true
+},
+"1320701": {
+"href": "/quartiers/bompard/",
+"exact": true
+},
+"1320702": {
+"href": "/quartiers/endoume/",
+"exact": true
+},
+"1320703": {
+"href": "/arrondissement/13007/",
+"exact": false
+},
+"1320704": {
+"href": "/quartiers/le-pharo/",
+"exact": true
+},
+"1320705": {
+"href": "/quartiers/roucas-blanc/",
+"exact": true
+},
+"1320706": {
+"href": "/quartiers/saint-lambert/",
+"exact": true
+},
+"1320707": {
+"href": "/quartiers/saint-victor/",
+"exact": true
+},
+"1320801": {
+"href": "/quartiers/bonneveine/",
+"exact": true
+},
+"1320802": {
+"href": "/arrondissement/13008/",
+"exact": false
+},
+"1320803": {
+"href": "/arrondissement/13008/",
+"exact": false
+},
+"1320804": {
+"href": "/quartiers/perier/",
+"exact": true
+},
+"1320805": {
+"href": "/quartiers/la-plage/",
+"exact": true
+},
+"1320806": {
+"href": "/quartiers/pointe-rouge/",
+"exact": true
+},
+"1320807": {
+"href": "/quartiers/le-rouet/",
+"exact": true
+},
+"1320808": {
+"href": "/quartiers/saint-giniez/",
+"exact": true
+},
+"1320809": {
+"href": "/quartiers/sainte-anne/",
+"exact": true
+},
+"1320810": {
+"href": "/quartiers/vieille-chapelle/",
+"exact": true
+},
+"1320901": {
+"href": "/arrondissement/13009/",
+"exact": false
+},
+"1320902": {
+"href": "/quartiers/le-cabot/",
+"exact": true
+},
+"1320903": {
+"href": "/arrondissement/13009/",
+"exact": false
+},
+"1320904": {
+"href": "/quartiers/mazargues/",
+"exact": true
+},
+"1320905": {
+"href": "/arrondissement/13009/",
+"exact": false
+},
+"1320906": {
+"href": "/quartiers/le-redon/",
+"exact": true
+},
+"1320907": {
+"href": "/quartiers/sormiou/",
+"exact": true
+},
+"1320908": {
+"href": "/arrondissement/13009/",
+"exact": false
+},
+"1320909": {
+"href": "/arrondissement/13009/",
+"exact": false
+},
+"1321001": {
+"href": "/quartiers/la-capelette/",
+"exact": true
+},
+"1321002": {
+"href": "/quartiers/menpenti/",
+"exact": true
+},
+"1321003": {
+"href": "/quartiers/pont-de-vivaux/",
+"exact": true
+},
+"1321004": {
+"href": "/quartiers/saint-loup/",
+"exact": true
+},
+"1321005": {
+"href": "/quartiers/saint-tronc/",
+"exact": true
+},
+"1321006": {
+"href": "/quartiers/la-timone/",
+"exact": true
+},
+"1321101": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321102": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321103": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321104": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321105": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321106": {
+"href": "/quartiers/la-pomme/",
+"exact": true
+},
+"1321107": {
+"href": "/quartiers/saint-marcel/",
+"exact": true
+},
+"1321108": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321109": {
+"href": "/arrondissement/13011/",
+"exact": false
+},
+"1321110": {
+"href": "/quartiers/la-valbarelle/",
+"exact": true
+},
+"1321111": {
+"href": "/quartiers/la-valentine/",
+"exact": true
+},
+"1321201": {
+"href": "/quartiers/les-caillols/",
+"exact": true
+},
+"1321202": {
+"href": "/quartiers/la-fourragere/",
+"exact": true
+},
+"1321203": {
+"href": "/quartiers/montolivet/",
+"exact": true
+},
+"1321204": {
+"href": "/quartiers/saint-barnabe/",
+"exact": true
+},
+"1321205": {
+"href": "/arrondissement/13012/",
+"exact": false
+},
+"1321206": {
+"href": "/quartiers/saint-julien/",
+"exact": true
+},
+"1321207": {
+"href": "/quartiers/les-trois-lucs/",
+"exact": true
+},
+"1321301": {
+"href": "/quartiers/chateau-gombert/",
+"exact": true
+},
+"1321302": {
+"href": "/quartiers/la-croix-rouge/",
+"exact": true
+},
+"1321303": {
+"href": "/quartiers/malpasse/",
+"exact": true
+},
+"1321304": {
+"href": "/arrondissement/13013/",
+"exact": false
+},
+"1321305": {
+"href": "/arrondissement/13013/",
+"exact": false
+},
+"1321306": {
+"href": "/quartiers/les-olives/",
+"exact": true
+},
+"1321307": {
+"href": "/arrondissement/13013/",
+"exact": false
+},
+"1321308": {
+"href": "/quartiers/la-rose/",
+"exact": true
+},
+"1321309": {
+"href": "/quartiers/saint-jerome/",
+"exact": true
+},
+"1321310": {
+"href": "/quartiers/saint-just/",
+"exact": true
+},
+"1321311": {
+"href": "/arrondissement/13013/",
+"exact": false
+},
+"1321401": {
+"href": "/arrondissement/13014/",
+"exact": false
+},
+"1321402": {
+"href": "/quartiers/bon-secours/",
+"exact": true
+},
+"1321403": {
+"href": "/quartiers/canet/",
+"exact": true
+},
+"1321404": {
+"href": "/quartiers/le-merlan/",
+"exact": true
+},
+"1321405": {
+"href": "/arrondissement/13014/",
+"exact": false
+},
+"1321406": {
+"href": "/arrondissement/13014/",
+"exact": false
+},
+"1321407": {
+"href": "/quartiers/sainte-marthe/",
+"exact": true
+},
+"1321501": {
+"href": "/quartiers/les-aygalades/",
+"exact": true
+},
+"1321502": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321503": {
+"href": "/quartiers/la-cabucelle/",
+"exact": true
+},
+"1321504": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321505": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321506": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321507": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321508": {
+"href": "/quartiers/saint-antoine/",
+"exact": true
+},
+"1321509": {
+"href": "/quartiers/saint-louis/",
+"exact": true
+},
+"1321510": {
+"href": "/arrondissement/13015/",
+"exact": false
+},
+"1321511": {
+"href": "/quartiers/la-viste/",
+"exact": true
+},
+"1321601": {
+"href": "/arrondissement/13016/",
+"exact": false
+},
+"1321602": {
+"href": "/arrondissement/13016/",
+"exact": false
+},
+"1321603": {
+"href": "/arrondissement/13016/",
+"exact": false
+},
+"1321604": {
+"href": "/quartiers/saint-henri/",
+"exact": true
+}
+}

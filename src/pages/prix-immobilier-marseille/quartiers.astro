@@ -1,0 +1,99 @@
+---
+// Observatoire V2, Quartiers tab (FABLE plan 02/12): name search, map of the 111 quartiers, A to Z list
+// grouped by arrondissement (complete without JavaScript). Figures unchanged from the observatoire data.
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PanelScript from '../../components/observatoire/PanelScript.astro';
+import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
+import ObsSearch from '../../components/observatoire/ObsSearch.astro';
+import { ARRONDISSEMENT_SHAPES, MAP_VIEWBOX } from '../../data/marseille-arrondissements-map';
+import { QUARTIERS_COVERAGE } from '../../data/observatoire-quartiers';
+import { NA, eur } from '../../data/observatoire';
+import { BASE, ESTIMATION, OPTIONS, byArr, panelData, qOpt, qPeriod, qStyle, quartiers } from '../../lib/observatoire-view';
+
+const title = 'Prix immobilier par quartier à Marseille : les 111 quartiers';
+const description = 'Prix médian au m² des appartements anciens dans les 111 quartiers de Marseille, par nombre de pièces. Analyse Immobilière Pujol.';
+---
+
+<BaseLayout title={`${title} – Immobilière Pujol`} description={description} breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: `${BASE}/` }, { label: 'Quartiers', href: null }]}>
+  <div class="mag prop obs">
+    <ObsSubNav active="quartiers" />
+
+    <section class="obs-hero obs-hero--compact">
+      <div class="mag-wrap">
+        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol · ventes de {qPeriod}</p>
+        <h1 class="mag-h1">Les prix par quartier</h1>
+        <p class="obs-lead">Marseille compte 111 quartiers. Tapez un nom, choisissez un quartier sur la carte, ou ouvrez un arrondissement dans la liste.</p>
+        <ObsSearch />
+        <p class="obs-coverage">Prix publiés pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> pour cette période ; les autres sont indiqués « {NA} ».</p>
+      </div>
+    </section>
+
+    <section class="prop-section" id="carte">
+      <div class="mag-wrap">
+        <fieldset class="obs-filter">
+          <legend>Nombre de pièces</legend>
+          {OPTIONS.map((o, i) => (
+            <label><input type="radio" name="obs-rooms" id={`obs-${o.key}`} value={o.key} checked={i === 0} /> <span>{o.label}</span></label>
+          ))}
+        </fieldset>
+        <div class="obs-explore obs-explore--wide">
+          <div class="obs-explore__map">
+            <svg class="obs-map obs-map--q" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 111 quartiers de Marseille">
+              {quartiers.map((x) => (
+                <a href={`#q${x.code}`} data-panel="q" data-code={x.code} aria-controls="obs-panel-q" aria-expanded="false" aria-label={`${x.name} (${x.arr}) : voir les prix du quartier`}>
+                  <path class="obs-area obs-area--q" style={qStyle(x.code)} d={x.d}><title>{x.name} ({x.arr})</title></path>
+                </a>
+              ))}
+              {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
+              {ARRONDISSEMENT_SHAPES.map((a) => <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>)}
+            </svg>
+            <ul class="obs-legend" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => <li><span class={`obs-sw obs-sw--${i}`}></span>{i === 0 ? 'moins cher' : i === 4 ? 'plus cher' : ''}</li>)}
+              <li><span class="obs-sw obs-sw--na"></span>{NA}</li>
+            </ul>
+          </div>
+          <div class="obs-explore__side">
+            <aside class="obs-panel" id="obs-panel-q" tabindex="-1" data-panel-box="q" aria-label="Détail du quartier" hidden></aside>
+            <p class="obs-explore__hint">Survolez ou touchez un quartier pour afficher ses prix.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="liste">
+      <div class="mag-wrap">
+        <h2 class="mag-h2 prop-center">Les quartiers par <em>arrondissement</em></h2>
+        <nav class="obs-arr-jump" aria-label="Aller à un arrondissement">
+          {byArr.map((a) => <a href={`#q-arr-${a.code}`}>{a.num === 1 ? '1er' : `${a.num}e`}</a>)}
+        </nav>
+        <div class="obs-qlist">
+          {byArr.map((a) => (
+            <details id={`q-arr-${a.code}`}>
+              <summary>{a.label} <span class="obs-cp">· {a.quartiers.filter((x) => x.q?.published).length} quartiers publiés sur {a.quartiers.length}</span></summary>
+              <div class="obs-table-wrap">
+                <table class="obs-table">
+                  <thead><tr><th scope="col">Quartier</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes <span class="obs-th-note">(part, par taille)</span></th></tr></thead>
+                  <tbody>
+                    {a.quartiers.map((x) => (
+                      <tr id={`q${x.code}`}>
+                        <th scope="row">{x.name}</th>
+                        <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianM2 ? eur(v.medianM2) : <span class="obs-na">{NA}</span>}</span>; })}</td>
+                        <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianPrice ? eur(v.medianPrice) : <span class="obs-na">{NA}</span>}</span>; })}</td>
+                        <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianSurface ? `${v.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>; })}</td>
+                        <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key) as any; return <span class={`obs-v obs-v--${o.key}`}>{o.key === 'all' ? (v?.sales ? v.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>) : (v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} % des ventes` : <span class="obs-na">{NA}</span>)}</span>; })}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="obs-qlist__more"><a href={`${BASE}/${a.code}/`}>Prix et quartiers du {a.num === 1 ? '1er' : `${a.num}e`}</a></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <PanelScript panelData={panelData({ q: true })} NA={NA} ESTIMATION={ESTIMATION} />
+</BaseLayout>

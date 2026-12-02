@@ -1,0 +1,22 @@
+---
+// Observatoire sub-navigation (FABLE plan 02/12): sticky under the site header, only on /prix-immobilier-marseille/*.
+// Évolution and Comparer get a tab only once they exist.
+import { TABS, ESTIMATION, type TabKey } from '../../lib/observatoire-view';
+interface Props { active: TabKey }
+const { active } = Astro.props;
+---
+<nav class="obs-subnav" aria-label="Observatoire des prix">
+  <div class="mag-wrap obs-subnav__inner">
+    <span class="obs-subnav__brand">Observatoire des prix</span>
+    <ul class="obs-subnav__tabs">
+      {TABS.map((t) => (
+        <li><a href={t.href} aria-current={t.key === active ? 'page' : undefined} class={t.key === active ? 'is-active' : undefined}>{t.label}</a></li>
+      ))}
+    </ul>
+    <a class="obs-subnav__cta" href={ESTIMATION}>Estimer<span class="obs-subnav__long"> mon bien</span></a>
+  </div>
+</nav>
+<script is:inline>
+  // Mobile scroll strip: keep the active tab in view.
+  (function () { var a = document.querySelector('.obs-subnav__tabs .is-active'); if (a && a.scrollIntoView) { var ul = a.closest('ul'); ul.scrollLeft = a.offsetLeft - 16; } })();
+</script>

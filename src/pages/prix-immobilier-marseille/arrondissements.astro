@@ -1,0 +1,126 @@
+---
+// Observatoire V2, Arrondissements tab (FABLE plan 02/12): sortable ranking of the 16 arrondissements + map.
+// Same figures as the other observatoire pages, nothing recomputed. Without JavaScript the table is complete,
+// ordered by median price per m² (most expensive first); the sort buttons only reorder it.
+export const prerender = true;
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PanelScript from '../../components/observatoire/PanelScript.astro';
+import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
+import { MAP_VIEWBOX } from '../../data/marseille-arrondissements-map';
+import { NA, eur } from '../../data/observatoire';
+import { BASE, ESTIMATION, OPTIONS, areaStyle, arrondissements, listingUrl, panelData, period, vsCity } from '../../lib/observatoire-view';
+
+const ranked = [...arrondissements].sort((x, y) => (y.flat?.medianM2 ?? -1) - (x.flat?.medianM2 ?? -1));
+const dataAttrs = (a: (typeof arrondissements)[number]) => Object.fromEntries([
+  ['data-num', a.num],
+  ['data-sales', a.flat?.sales ?? ''],
+  ...OPTIONS.flatMap((o) => [
+    [`data-m2-${o.key}`, a.byOpt[o.key]?.medianM2 ?? ''],
+    [`data-price-${o.key}`, a.byOpt[o.key]?.medianPrice ?? ''],
+    [`data-surf-${o.key}`, a.byOpt[o.key]?.medianSurface ?? ''],
+  ]),
+]);
+const title = 'Prix immobilier par arrondissement à Marseille : classement des 16 arrondissements';
+const description = 'Les 16 arrondissements de Marseille classés par prix médian au m², prix médian, surface médiane et nombre de ventes. Analyse Immobilière Pujol.';
+---
+
+<BaseLayout title={`${title} – Immobilière Pujol`} description={description} breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: `${BASE}/` }, { label: 'Arrondissements', href: null }]}>
+  <div class="mag prop obs">
+    <ObsSubNav active="arrondissements" />
+
+    <section class="obs-hero obs-hero--compact">
+      <div class="mag-wrap">
+        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol{period && <> · {period}</>}</p>
+        <h1 class="mag-h1">Les prix par arrondissement</h1>
+        <p class="obs-lead">Les 16 arrondissements de Marseille, classés par prix médian au m² des appartements anciens. Cliquez sur un titre de colonne pour changer le classement.</p>
+        <fieldset class="obs-filter">
+          <legend>Nombre de pièces</legend>
+          {OPTIONS.map((o, i) => (
+            <label><input type="radio" name="obs-rooms" id={`obs-${o.key}`} value={o.key} checked={i === 0} /> <span>{o.label}</span></label>
+          ))}
+        </fieldset>
+      </div>
+    </section>
+
+    <section class="prop-section" id="classement">
+      <div class="mag-wrap">
+        <div class="obs-table-wrap">
+          <table class="obs-table obs-rank" data-obs-sort>
+            <caption>Appartements anciens, {period ?? 'période en cours d’import'}. Analyse Immobilière Pujol.</caption>
+            <thead><tr>
+              <th scope="col">Rang</th>
+              <th scope="col"><button type="button" data-sort="num">Arrondissement</button></th>
+              <th scope="col" aria-sort="descending"><button type="button" data-sort="m2">Prix médian au m²</button></th>
+              <th scope="col"><button type="button" data-sort="price">Prix médian</button></th>
+              <th scope="col"><button type="button" data-sort="surf">Surface médiane</button></th>
+              <th scope="col"><button type="button" data-sort="sales">Ventes <span class="obs-th-note">(part, par taille)</span></button></th>
+              <th scope="col"><span class="sr-only">Biens</span></th>
+            </tr></thead>
+            <tbody>
+              {ranked.map((a, i) => (
+                <tr id={`a${a.code}`} {...dataAttrs(a)}>
+                  <td class="obs-rank__n">{i + 1}</td>
+                  <th scope="row"><a href={`${BASE}/${a.code}/`}>{a.label}</a> <span class="obs-cp">({a.code})</span>{vsCity(a.flat?.medianM2) && <span class="obs-rank__vs">{vsCity(a.flat?.medianM2)}</span>}</th>
+                  <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianM2 ? eur(a.byOpt[o.key]!.medianM2!) : <span class="obs-na">{NA}</span>}</span>)}</td>
+                  <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianPrice ? eur(a.byOpt[o.key]!.medianPrice!) : <span class="obs-na">{NA}</span>}</span>)}</td>
+                  <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianSurface ? `${a.byOpt[o.key]!.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>)}</td>
+                  <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{o.key === 'all' ? (a.flat?.sales ? a.flat.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>) : (a.byOpt[o.key]?.share !== undefined ? `${a.byOpt[o.key]!.share!.toLocaleString('fr-FR')} % des ventes` : <span class="obs-na">{NA}</span>)}</span>)}</td>
+                  <td><a href={listingUrl(a.code)}>Biens à vendre</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <p class="obs-intro">Les écarts avec Marseille comparent deux prix médians au m² publiés pour la même période (toutes tailles). <a href={`${BASE}/methodologie/`}>Méthodologie</a></p>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="carte">
+      <div class="mag-wrap">
+        <h2 class="mag-h2 prop-center">La carte des <em>arrondissements</em></h2>
+        <div class="obs-explore obs-explore--wide">
+          <div class="obs-explore__map">
+            <svg class="obs-map" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
+              {arrondissements.map((a) => (
+                <a href={`${BASE}/${a.code}/`} data-panel="a" data-code={a.code} aria-controls="obs-panel-a" aria-expanded="false" aria-label={`${a.label} : voir les prix de l'arrondissement`}>
+                  <path class="obs-area" style={areaStyle(a)} d={a.d}><title>{a.label}</title></path>
+                  <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>
+                </a>
+              ))}
+            </svg>
+            <ul class="obs-legend" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((i) => <li><span class={`obs-sw obs-sw--${i}`}></span>{i === 0 ? 'moins cher' : i === 4 ? 'plus cher' : ''}</li>)}
+            </ul>
+          </div>
+          <div class="obs-explore__side">
+            <aside class="obs-panel" id="obs-panel-a" tabindex="-1" data-panel-box="a" aria-label="Détail de l'arrondissement" hidden></aside>
+            <p class="obs-explore__hint">Survolez ou touchez un arrondissement pour afficher ses prix.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+  <PanelScript panelData={panelData({ a: true })} NA={NA} ESTIMATION={ESTIMATION} />
+  <script is:inline>
+  (function () {
+    var table = document.querySelector('[data-obs-sort]'); if (!table) return;
+    var tbody = table.tBodies[0], dir = { m2: -1 }, last = 'm2';
+    function filter() { var c = document.querySelector('input[name="obs-rooms"]:checked'); return c ? c.value : 'all'; }
+    function val(tr, key) {
+      var a = key === 'num' || key === 'sales' ? tr.getAttribute('data-' + key) : tr.getAttribute('data-' + key + '-' + filter());
+      return a === '' || a === null ? null : Number(a);
+    }
+    function sort(key, keepDir) {
+      if (!keepDir) dir[key] = key === last ? -(dir[key] || 1) : (key === 'num' ? 1 : -1);
+      last = key;
+      var rows = Array.prototype.slice.call(tbody.rows);
+      rows.sort(function (x, y) { var a = val(x, key), b = val(y, key); if (a === null) return 1; if (b === null) return -1; return (a - b) * dir[key]; });
+      rows.forEach(function (r, i) { r.querySelector('.obs-rank__n').textContent = i + 1; tbody.appendChild(r); });
+      table.querySelectorAll('th[scope="col"]').forEach(function (th) { var b = th.querySelector('button'); if (!b) return; if (b.getAttribute('data-sort') === key) th.setAttribute('aria-sort', dir[key] > 0 ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    }
+    table.querySelectorAll('button[data-sort]').forEach(function (b) { b.addEventListener('click', function () { sort(b.getAttribute('data-sort')); }); });
+    document.querySelectorAll('input[name="obs-rooms"]').forEach(function (r) { r.addEventListener('change', function () { sort(last, true); }); });
+  })();
+  </script>
+</BaseLayout>

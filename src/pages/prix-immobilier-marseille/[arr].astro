@@ -6,6 +6,8 @@
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import PanelScript from '../../components/observatoire/PanelScript.astro';
+import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
+import { BASE, listingUrl, quartierPanel, vsCity, city } from '../../lib/observatoire-view';
 import { ARRONDISSEMENT_SHAPES } from '../../data/marseille-arrondissements-map';
 import { QUARTIER_SHAPES } from '../../data/marseille-quartiers-map';
 import { QUARTIERS, QUARTIER_ROOMS, QUARTIERS_PERIOD } from '../../data/observatoire-quartiers';
@@ -57,26 +59,26 @@ const pad = 12;
 const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
 const viewBox = `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`;
 
-const pick = (r?: { medianM2?: number; medianPrice?: number; medianSurface?: number; share?: number; sales?: number }) =>
-  r ? { m2: r.medianM2, price: r.medianPrice, surf: r.medianSurface, share: r.share, sales: r.sales } : undefined;
 const panelData = {
   rooms: ROOM_KEYS.map((k) => [k, ROOM_LABELS[k]]),
-  q: Object.fromEntries(quartiers.map((x) => [x.code, {
-    name: x.name, sub: `${label} (${code})`, row: `q${x.code}`, period,
-    all: pick(qOpt(x.code, 'all') as any), byRoom: Object.fromEntries(ROOM_KEYS.map((k) => [k, pick(qOpt(x.code, k) as any)])),
-  }])),
+  q: Object.fromEntries(quartiers.map((x) => [x.code, { ...quartierPanel(x as any, `${label} (${code})`), page: undefined }])),
   a: {},
 };
 
 const others = ARRONDISSEMENT_SHAPES.filter((a) => a.code !== code);
+// Prev/next arrondissement (FABLE plan 02/12), 1er <-> 16e wrap around.
+const idx = ARRONDISSEMENT_SHAPES.findIndex((a) => a.code === code);
+const prev = ARRONDISSEMENT_SHAPES[(idx + ARRONDISSEMENT_SHAPES.length - 1) % ARRONDISSEMENT_SHAPES.length];
+const next = ARRONDISSEMENT_SHAPES[(idx + 1) % ARRONDISSEMENT_SHAPES.length];
+const position = vsCity(flat?.medianM2);
 const ESTIMATION = '/estimez-le-prix-de-vente-de-votre-bien-en-2mn/';
-const CONSEILLER = '/contact-immobiliere-pujol/';
 const title = `Prix immobilier ${label} (${code}) : prix au m² par quartier`;
 const description = `Prix médian au m² des appartements anciens à ${label} (${code}), par quartier et par nombre de pièces : ${period}. Analyse Immobilière Pujol.`;
 ---
 
 <BaseLayout title={`${title} – Immobilière Pujol`} description={description} breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: '/prix-immobilier-marseille/' }, { label, href: null }]}>
   <div class="mag prop obs">
+    <ObsSubNav active="arrondissements" />
 
     <section class="obs-hero">
       <div class="mag-wrap">
@@ -87,6 +89,7 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
             ? <>Le prix médian au m² d'un appartement ancien à {label} ({code}) est de <strong>{eur(flat.medianM2)}</strong> (ventes de {period}).</>
             : <>{NA} pour cette période.</>}
         </p>
+        {position && city?.medianM2 && <p class="obs-position">Prix médian au m² <strong>{position}</strong> ({eur(city.medianM2)}), même période.</p>}
         <p class="obs-coverage">Prix publiés pour <strong>{published} quartiers sur {quartiers.length}</strong> dans cet arrondissement ; les autres sont indiqués « {NA} ».</p>
         <ul class="obs-figures">
           <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{flat?.medianM2 ? eur(flat.medianM2) : NA}</span></li>
@@ -96,7 +99,7 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
         </ul>
         <div class="mag-actions">
           <a class="mag-btn" href={ESTIMATION}>Estimer mon bien</a>
-          <a class="mag-btn mag-btn--line" href={CONSEILLER}>Contacter un conseiller</a>
+          <a class="mag-btn mag-btn--line" href={listingUrl(code)}>Biens à vendre à {label}</a>
         </div>
       </div>
     </section>
@@ -167,12 +170,17 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
             </tbody>
           </table>
         </div>
-        <p class="obs-intro"><a href="/prix-immobilier-marseille/#methodologie">Méthodologie et limites de lecture</a> · <a href={`/arrondissement/${code}/`}>Biens à vendre à {label}</a></p>
+        <p class="obs-intro"><a href={`${BASE}/methodologie/`}>Méthodologie et limites de lecture</a> · <a href={`/arrondissement/${code}/`}>Biens à vendre à {label}</a></p>
       </div>
     </section>
 
     <section class="prop-section" id="autres">
       <div class="mag-wrap">
+        <nav class="obs-prevnext" aria-label="Arrondissement précédent et suivant">
+          <a href={`${BASE}/${prev.code}/`} rel="prev">← Marseille {ord(prev.num)}</a>
+          <a href={`${BASE}/arrondissements/`}>Classement des 16 arrondissements</a>
+          <a href={`${BASE}/${next.code}/`} rel="next">Marseille {ord(next.num)} →</a>
+        </nav>
         <h2 class="mag-h2 prop-center">Les autres <em>arrondissements</em></h2>
         <ul class="obs-arr-links">
           <li><a href="/prix-immobilier-marseille/">Tout Marseille</a></li>

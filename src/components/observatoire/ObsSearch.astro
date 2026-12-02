@@ -1,0 +1,80 @@
+---
+// Name search (FABLE plan 02/12): quartier or arrondissement, accents/case tolerated ("endoume", "St Barnabé", "7e").
+// Each result is a real link (works without the panel); when the zone is on the current page's map,
+// the panel opens in place instead (window.obsOpen from PanelScript). Hidden without JavaScript:
+// the A to Z list and the tables carry the same content.
+import { searchIndex } from '../../lib/observatoire-view';
+interface Props { kinds?: ('a' | 'q')[]; placeholder?: string }
+const { kinds = ['a', 'q'], placeholder = 'Tapez un quartier ou un arrondissement (ex. Endoume, 7e)' } = Astro.props;
+const items = searchIndex.filter((i) => kinds.includes(i.k as 'a' | 'q'));
+---
+<div class="obs-search" data-obs-search hidden>
+  <label class="obs-search__label" for="obs-search-input">Trouver un quartier ou un arrondissement</label>
+  <div class="obs-search__box">
+    <input id="obs-search-input" type="search" autocomplete="off" placeholder={placeholder} role="combobox" aria-expanded="false" aria-controls="obs-search-list" aria-autocomplete="list" />
+    <ul id="obs-search-list" class="obs-search__list" role="listbox" hidden></ul>
+  </div>
+</div>
+<script type="application/json" id="obs-search-data" set:html={JSON.stringify(items)} />
+<script is:inline>
+(function () {
+  var root = document.querySelector('[data-obs-search]'); if (!root) return;
+  var items = JSON.parse(document.getElementById('obs-search-data').textContent);
+  var input = root.querySelector('input'), list = root.querySelector('ul');
+  root.hidden = false;
+  function norm(s) {
+    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').replace(/\bste\b/g, 'sainte').replace(/\bst\b/g, 'saint').trim();
+  }
+  items.forEach(function (it) {
+    it.key = norm(it.n);
+    if (it.k === 'a') { var n = Number(it.c.slice(3)); it.alt = [String(n), n + 'e', n + 'eme', n === 1 ? '1er' : '', it.c].filter(Boolean); }
+  });
+  var cur = [], idx = -1;
+  function search(q) {
+    q = norm(q); if (!q) return [];
+    var num = q.replace(/\s*(er|e|eme|ieme)?\s*(arrondissement|arr)?$/, '');
+    var out = [];
+    items.forEach(function (it) {
+      var score = -1;
+      if (it.k === 'a' && (it.alt.indexOf(q) >= 0 || it.alt.indexOf(num) >= 0 || it.c === q)) score = 0;
+      else if (it.key.indexOf(q) === 0) score = 1;
+      else if ((' ' + it.key).indexOf(' ' + q) >= 0) score = 2;
+      else if (it.key.indexOf(q) >= 0) score = 3;
+      if (score >= 0) out.push({ it: it, s: score });
+    });
+    out.sort(function (a, b) { return a.s - b.s || a.it.n.localeCompare(b.it.n, 'fr'); });
+    return out.slice(0, 8).map(function (o) { return o.it; });
+  }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw() {
+    cur = search(input.value); idx = -1;
+    if (!input.value.trim()) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+    list.innerHTML = cur.length ? cur.map(function (it, i) {
+      return '<li role="option" id="obs-opt-' + i + '"><a href="' + it.u + '" data-k="' + it.k + '" data-c="' + it.c + '"><strong>' + esc(it.n) + '</strong><span>' + esc(it.s) + '</span></a></li>';
+    }).join('') : '<li class="obs-search__empty">Aucun quartier ni arrondissement ne correspond.</li>';
+    list.hidden = false; input.setAttribute('aria-expanded', 'true');
+  }
+  function go(a) {
+    list.hidden = true; input.setAttribute('aria-expanded', 'false');
+    input.value = a.querySelector('strong').textContent;
+    if (window.obsOpen && window.obsOpen(a.getAttribute('data-k'), a.getAttribute('data-c'))) return true;
+    return false;
+  }
+  input.addEventListener('input', draw);
+  input.addEventListener('keydown', function (e) {
+    var links = list.querySelectorAll('a');
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault(); if (!links.length) return;
+      idx = (idx + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+      links.forEach(function (l, i) { l.parentNode.classList.toggle('is-current', i === idx); });
+      input.setAttribute('aria-activedescendant', 'obs-opt-' + idx);
+    } else if (e.key === 'Enter') {
+      var a = links[idx >= 0 ? idx : 0]; if (!a) return; e.preventDefault();
+      if (!go(a)) location.href = a.href;
+    } else if (e.key === 'Escape') { list.hidden = true; }
+  });
+  list.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && go(a)) e.preventDefault(); });
+  document.addEventListener('click', function (e) { if (!root.contains(e.target)) list.hidden = true; });
+})();
+</script>

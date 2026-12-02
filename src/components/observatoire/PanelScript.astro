@@ -40,7 +40,12 @@ const { panelData, NA, ESTIMATION } = Astro.props;
         });
         h += '</tbody></table>';
       }
-      h += '<div class="obs-panel__actions"><a class="mag-btn" href="' + ESTIMATION + '">Estimer mon bien</a><a class="obs-panel__row" href="#' + it.row + '">Voir dans le tableau</a>' + (it.page ? '<a class="obs-panel__row" href="' + it.page + '">' + esc(it.pageLabel) + '</a>' : '') + '</div>';
+      // Every zone ends with the two actions (FABLE plan 02/12): listings here, estimate my property.
+      h += '<div class="obs-panel__actions">' + (it.listing ? '<a class="mag-btn" href="' + it.listing + '">' + esc(it.listingLabel) + '</a>' : '') + '<a class="mag-btn mag-btn--line" href="' + ESTIMATION + '">Estimer mon bien</a></div>';
+      var more = [];
+      if (document.getElementById(it.row)) more.push('<a class="obs-panel__row" href="#' + it.row + '">Voir dans le tableau</a>');
+      if (it.page && it.page !== location.pathname) more.push('<a class="obs-panel__row" href="' + it.page + '">' + esc(it.pageLabel) + '</a>');
+      if (more.length) h += '<p class="obs-panel__more">' + more.join(' · ') + '</p>';
       box.innerHTML = h;
       box.hidden = false;
       box.classList.toggle('is-pinned', st.pinned);
@@ -72,5 +77,22 @@ const { panelData, NA, ESTIMATION } = Astro.props;
       ['q', 'a'].forEach(function (k) { if (state[k].code) close(k, true); });
     });
     document.querySelectorAll('input[name="obs-rooms"]').forEach(function (r) { r.addEventListener('change', function () { render('q'); render('a'); }); });
+    // Single map with an Arrondissements / Quartiers toggle (Vue d'ensemble): switching level closes the panels.
+    document.querySelectorAll('input[name="obs-level"]').forEach(function (r) { r.addEventListener('change', function () { ['q', 'a'].forEach(function (k) { if (state[k].code) close(k, false); }); }); });
+    // Opened by the name search and by #q<code> / #a<code> links: returns false when the zone is not on this page.
+    window.obsOpen = function (kind, code) {
+      var link = document.querySelector('[data-panel="' + kind + '"][data-code="' + code + '"]');
+      if (!link || !D[kind][code]) return false;
+      var lvl = document.getElementById(kind === 'q' ? 'obs-lvl-q' : 'obs-lvl-a');
+      if (lvl && !lvl.checked) { lvl.checked = true; lvl.dispatchEvent(new Event('change', { bubbles: true })); }
+      state[kind].pinned = false; show(kind, link, true);
+      var svg = link.closest('svg'); if (svg) svg.scrollIntoView({ behavior: 'smooth', block: mobile.matches ? 'start' : 'center' });
+      return true;
+    };
+    var m = location.hash.match(/^#(q|a)(\d{5,7})$/);
+    if (m) {
+      var row = document.getElementById(m[1] + m[2]); var det = row && row.closest('details'); if (det) det.open = true;
+      window.obsOpen(m[1], m[2]);
+    }
   })();
   </script>
