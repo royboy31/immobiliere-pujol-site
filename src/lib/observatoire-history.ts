@@ -66,7 +66,7 @@ const t = (iso: string) => Date.parse(iso + 'T00:00:00Z');
 const xOf = (ms: number) => PAD_L + ((ms - X0) / (X1 - X0)) * (W - PAD_L - PAD_R);
 const mid = (p: Point) => (t(p.start) + t(p.end)) / 2;
 
-export const chart = (pts: Point[]) => {
+export const chart = (pts: Point[], opts: { leaders: boolean } = { leaders: true }) => {
   const vals = pts.map((p) => p.m2!);
   const lo = Math.floor((Math.min(...vals) - 100) / 250) * 250, hi = Math.ceil((Math.max(...vals) + 100) / 250) * 250;
   const yOf = (v: number) => TOP + PLOT_H - ((v - lo) / Math.max(1, hi - lo)) * PLOT_H;
@@ -74,32 +74,54 @@ export const chart = (pts: Point[]) => {
   const ticks: number[] = []; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
   const years: number[] = []; for (let y = Y0; y <= Y1; y++) years.push(y);
   const yearsWithData = new Set(pts.flatMap((p) => { const out: number[] = []; for (let y = ym(p.start).y; y <= ym(p.end).y; y++) out.push(y); return out; }));
-  // Period labels under the axis, stacked on rows so they never overlap; a leader line joins point and label.
-  const CH = 6.1, ROW_H = 16, AXIS_Y = TOP + PLOT_H + 22;
-  const rowsEnd: number[] = [];
-  const dots = pts.map((p) => {
-    const x = xOf(mid(p)), y = yOf(p.m2!);
-    const value = `${p.m2!.toLocaleString('fr-FR')}\u00a0€`;
-    const label = `${value} · ${shortPeriod(p)}`, w = label.length * CH;
-    const lx = Math.min(Math.max(x, PAD_L + w / 2), W - PAD_R - w / 2);
-    let row = rowsEnd.findIndex((end) => end < lx - w / 2 - 8);
-    if (row < 0) { row = rowsEnd.length; rowsEnd.push(0); }
-    rowsEnd[row] = lx + w / 2;
-    return { p, x, y, label, lx, ly: AXIS_Y + 14 + row * ROW_H, value, showValue: true };
-  });
-  // The value above a point is a reading aid only: hidden when it would collide with a neighbour's
-  // (it is always repeated in the period label under the axis).
+  const base = pts.map((p) => ({ p, x: xOf(mid(p)), y: yOf(p.m2!), value: `${p.m2!.toLocaleString('fr-FR')}\u00a0€`, showValue: true }));
+  // The value above a point is a reading aid: hidden when it would collide with a neighbour's, and then
+  // written in the period label under the axis instead.
   let lastEnd = -Infinity, lastY = 0;
-  for (const d of dots) {
+  for (const d of base) {
     const w = d.value.length * 7;
     if (d.x - w / 2 < lastEnd + 4 && Math.abs(d.y - lastY) < 18) d.showValue = false;
     else { lastEnd = d.x + w / 2; lastY = d.y; }
   }
+  // Period labels under the axis, plumb with their point, stacked on rows so they never overlap.
+  // "All periods" view: value + period in every label and a leader line from the point (FABLE review).
+  const CH = 6.1, ROW_H = 16, AXIS_Y = TOP + PLOT_H + 22;
+  const rowsEnd: number[] = [];
+  const dots = base.map((d) => {
+    const label = opts.leaders || !d.showValue ? `${d.value} · ${shortPeriod(d.p)}` : shortPeriod(d.p);
+    const w = label.length * CH;
+    const lx = Math.min(Math.max(d.x, PAD_L + w / 2), W - PAD_R - w / 2);
+    let row = rowsEnd.findIndex((end) => end < lx - w / 2 - 8);
+    if (row < 0) { row = rowsEnd.length; rowsEnd.push(0); }
+    rowsEnd[row] = lx + w / 2;
+    return { ...d, label, lx, ly: AXIS_Y + 14 + row * ROW_H, leader: opts.leaders };
+  });
   const height = AXIS_Y + 14 + rowsEnd.length * ROW_H + 6;
   return {
     W, height, PAD_L, PAD_R, TOP, PLOT_H, AXIS_Y,
-    ticks: ticks.map((v) => ({ v, y: yOf(v), label: `${v.toLocaleString('fr-FR')} €` })),
+    ticks: ticks.map((v) => ({ v, y: yOf(v), label: `${v.toLocaleString('fr-FR')}\u00a0€` })),
     years: years.map((y) => ({ y, x: xOf(Date.UTC(y, 0, 1)), xm: xOf(Date.UTC(y, 6, 1)), empty: y < Y1 && !yearsWithData.has(y) })),
     dots,
+    // Mobile vertical view: position of each value on the same scale (0 to 100 %).
+    rows: base.map((d) => ({ label: shortPeriod(d.p), value: d.value, pos: ((d.p.m2! - lo) / Math.max(1, hi - lo)) * 100 })),
+    lo: `${lo.toLocaleString('fr-FR')}\u00a0€`, hi: `${hi.toLocaleString('fr-FR')}\u00a0€`,
+  };
+};
+
+
+/** Gap ranking (FABLE + Codex rules 02/12): first and last calendar years available for Marseille, same two
+ *  periods for every arrondissement; zones missing either median are excluded and listed, never zero. */
+export const calendarGapRanking = (zones: { code: string; label: string }[]) => {
+  const cal = historyFor('13000').filter(isCalendar);
+  if (cal.length < 2) return undefined;
+  const from = cal[0], to = cal[cal.length - 1];
+  const at = (code: string, p: Point) => historyFor(code).find((x) => x.start === p.start && x.end === p.end)?.m2;
+  const rows = zones.map((z) => ({ ...z, a: at(z.code, from), b: at(z.code, to) }));
+  const ok = rows.filter((r) => typeof r.a === 'number' && typeof r.b === 'number').map((r) => ({ ...r, gap: r.b! - r.a! }));
+  return {
+    fromYear: from.start.slice(0, 4), toYear: to.start.slice(0, 4),
+    city: ok.find((r) => r.code === '13000'),
+    ranked: ok.filter((r) => r.code !== '13000').sort((x, y) => y.gap - x.gap),
+    excluded: rows.filter((r) => r.code !== '13000' && !(typeof r.a === 'number' && typeof r.b === 'number')).map((r) => r.label),
   };
 };

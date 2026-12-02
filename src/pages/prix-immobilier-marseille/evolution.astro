@@ -8,12 +8,13 @@ import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
 import EvoChart from '../../components/observatoire/EvoChart.astro';
 import { NA, eur } from '../../data/observatoire';
 import { BASE, ESTIMATION, arrondissements } from '../../lib/observatoire-view';
-import { defaultPoints, historyFor, longPeriod, salesOf, sameStartGaps } from '../../lib/observatoire-history';
+import { calendarGapRanking, defaultPoints, historyFor, longPeriod, salesOf, sameStartGaps } from '../../lib/observatoire-history';
 
 const zones = [{ code: '13000', label: 'Marseille' }, ...arrondissements.map((a) => ({ code: a.code, label: a.label }))].map((z) => {
   const all = historyFor(z.code);
   return { ...z, all, def: defaultPoints(all), gaps: sameStartGaps(all) };
 });
+const ranking = calendarGapRanking(zones);
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('fr-FR')} €`;
 const title = 'Évolution des prix immobiliers à Marseille depuis 2015';
 const description = 'Prix médian au m² des appartements anciens à Marseille et dans les 16 arrondissements, période par période depuis 2015. Analyse Immobilière Pujol.';
@@ -34,6 +35,32 @@ const description = 'Prix médian au m² des appartements anciens à Marseille e
       </div>
     </section>
 
+    {ranking && (
+      <section class="prop-section obs-section--tight" id="ecarts">
+        <div class="mag-wrap">
+          {ranking.city && (
+            <p class="evo-card">Marseille : <strong>{signed(ranking.city.gap)} le m²</strong> entre l'année {ranking.fromYear} et l'année {ranking.toYear}
+              <span>Écart entre deux médianes : {eur(ranking.city.a!)} en {ranking.fromYear}, {eur(ranking.city.b!)} en {ranking.toYear}. Appartements anciens, toutes tailles.</span></p>
+          )}
+          <h2 class="mag-h2">Écart entre les prix médians au m² de {ranking.fromYear} et {ranking.toYear}</h2>
+          <p class="obs-intro">Années civiles {ranking.fromYear} et {ranking.toYear}, appartements anciens, toutes tailles, mêmes deux périodes pour les 16 arrondissements.</p>
+          <div class="obs-table-wrap">
+            <table class="obs-table evo-rank">
+              <caption>Analyse Immobilière Pujol.</caption>
+              <thead><tr><th scope="col">Arrondissement</th><th scope="col">Prix médian au m² {ranking.fromYear}</th><th scope="col">Prix médian au m² {ranking.toYear}</th><th scope="col">Écart entre les deux médianes</th></tr></thead>
+              <tbody>
+                {ranking.ranked.map((r) => (
+                  <tr><th scope="row"><a href={`#evo-${r.code}`}>{r.label}</a></th><td>{eur(r.a!)}</td><td>{eur(r.b!)}</td><td><strong>{signed(r.gap)}</strong></td></tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p class="evo-note">Les biens vendus et la couverture des données peuvent différer entre ces périodes. Cet écart ne mesure pas l'évolution du prix d'un même bien.</p>
+          {ranking.excluded.length > 0 && <p class="evo-note">Non classés faute d'une des deux médianes : {ranking.excluded.join(', ')}.</p>}
+        </div>
+      </section>
+    )}
+
     <section class="prop-section obs-section--tight">
       <div class="mag-wrap">
         <label class="evo-all"><input type="checkbox" id="evo-all" /> <span>Afficher toutes les périodes ({zones[0].all.length})</span></label>
@@ -41,7 +68,7 @@ const description = 'Prix médian au m² des appartements anciens à Marseille e
           {zones.map((z) => (
             <article class="evo-zone" id={`evo-${z.code}`}>
               <h2 class="mag-h2">{z.code === '13000' ? <>Marseille, <em>toute la ville</em></> : <>{z.label} <em>({z.code})</em></>}</h2>
-              <div class="evo-view evo-view--def"><EvoChart points={z.def} title={`${z.label} : prix médian au m², ${z.def.length} périodes`} /></div>
+              <div class="evo-view evo-view--def"><EvoChart points={z.def} leaders={false} title={`${z.label} : prix médian au m², ${z.def.length} périodes`} /></div>
               <div class="evo-view evo-view--all"><EvoChart points={z.all} title={`${z.label} : prix médian au m², ${z.all.length} périodes`} /></div>
               {z.gaps.length > 0 && (
                 <ul class="evo-gaps">
@@ -49,13 +76,13 @@ const description = 'Prix médian au m² des appartements anciens à Marseille e
                 </ul>
               )}
               <div class="obs-table-wrap">
-                <table class="obs-table">
+                <table class="obs-table evo-table">
                   <caption>{z.label}, appartements anciens, toutes tailles. Analyse Immobilière Pujol.</caption>
                   <thead><tr><th scope="col">Période des ventes</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes analysées</th></tr></thead>
                   <tbody>
                     {z.all.map((p) => (
                       <tr>
-                        <th scope="row">{longPeriod(p)}</th>
+                        <th scope="row">{longPeriod(p)}<span class="evo-sub">{p.surf ? `${p.surf}\u00a0m²` : NA} · {p.sales ? `${p.sales.toLocaleString('fr-FR')} ventes` : `ventes : ${NA}`}</span></th>
                         <td>{p.m2 ? eur(p.m2) : <span class="obs-na">{NA}</span>}</td>
                         <td>{p.price ? eur(p.price) : <span class="obs-na">{NA}</span>}</td>
                         <td>{p.surf ? `${p.surf} m²` : <span class="obs-na">{NA}</span>}</td>

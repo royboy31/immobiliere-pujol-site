@@ -2,9 +2,9 @@
 // Dated, unconnected points (FABLE/Codex rule): each point at the middle of its period, value above it,
 // exact period written under the axis with a leader line. No line, no trend, no interpolation, no %.
 import { chart, type Point } from '../../lib/observatoire-history';
-interface Props { points: Point[]; title: string }
-const { points, title } = Astro.props;
-const c = chart(points);
+interface Props { points: Point[]; title: string; leaders?: boolean }
+const { points, title, leaders = true } = Astro.props;
+const c = chart(points, { leaders });
 ---
 <div class="evo-chart-wrap">
   <svg class="evo-chart" viewBox={`0 0 ${c.W} ${c.height}`} role="img" aria-label={title}>
@@ -21,7 +21,7 @@ const c = chart(points);
     ))}
     {c.dots.map((d) => (
       <g class="evo-dot">
-        <line class="evo-leader" x1={d.x} x2={d.lx} y1={d.y + 7} y2={d.ly - 11} />
+        {d.leader ? <line class="evo-leader" x1={d.x} x2={d.lx} y1={d.y + 7} y2={d.ly - 11} /> : <line class="evo-plumb" x1={d.x} x2={d.x} y1={c.TOP + c.PLOT_H} y2={c.TOP + c.PLOT_H + 6} />}
         <circle cx={d.x} cy={d.y} r="6" />
         {d.showValue && <text class="evo-dot__v" x={d.x} y={d.y - 12}>{d.value}</text>}
         <text class="evo-dot__p" x={d.lx} y={d.ly}>{d.label}</text>
@@ -29,3 +29,9 @@ const c = chart(points);
     ))}
   </svg>
 </div>
+<ol class="evo-rows" aria-label={title}>
+  {c.rows.map((r) => (
+    <li><span class="evo-rows__p">{r.label}</span><span class="evo-rows__track" aria-hidden="true"><span class="evo-rows__dot" style={`left: ${r.pos.toFixed(1)}%`}></span></span><strong>{r.value}</strong></li>
+  ))}
+  <li class="evo-rows__scale" aria-hidden="true"><span></span><span class="evo-rows__track evo-rows__track--scale"><span>{c.lo}</span><span>{c.hi}</span></span><span></span></li>
+</ol>

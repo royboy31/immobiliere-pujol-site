@@ -578,6 +578,24 @@ $p-slate-soft:  rgb(226, 232, 235);
   .evo-dot circle { fill: rgb(104, 120, 36); stroke: #fff; stroke-width: 2; }
   .evo-dot__v { text-anchor: middle; font-weight: 700; font-size: 12px; }
   .evo-dot__p { text-anchor: middle; } }
+  .evo-plumb { stroke: rgba($p-ink, .5); }
+// Mobile (< 640 px): vertical list instead of the SVG; table keeps 3 columns + a secondary line (FABLE review).
+.evo-rows { display: none; list-style: none; margin: 4px 0 14px; padding: 0;
+  li { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.8em; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid $p-paper; font-size: 14px; }
+  strong { text-align: right; } }
+.evo-rows__track { position: relative; height: 4px; background: rgba($p-ink, .1); border-radius: 2px; }
+.evo-rows__dot { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: rgb(104, 120, 36); }
+.evo-rows__scale { border-bottom: 0 !important; font-size: 11px !important; color: rgba($p-ink, .6); }
+.evo-rows__track--scale { background: none; display: flex; justify-content: space-between; height: auto; }
+.evo-sub { display: none; font-weight: 400; font-size: 13px; color: rgba($p-ink, .65); }
+@media (max-width: 640px) {
+  .evo-chart-wrap { display: none; } .evo-rows { display: block; }
+  .evo-table th:nth-child(4), .evo-table td:nth-child(4), .evo-table th:nth-child(5), .evo-table td:nth-child(5) { display: none; }
+  .evo-sub { display: block; margin-top: 2px; } }
+.evo-card { margin: 0 0 28px; padding: 22px 24px; border-radius: 12px; background: $p-green-soft; font-size: 20px; line-height: 1.35;
+  strong { font-size: 30px; } span { display: block; margin-top: 6px; font-size: 14px; color: rgba($p-ink, .75); } }
+.evo-rank { td:nth-child(4) { white-space: nowrap; }
+  @media (max-width: 640px) { font-size: 13px; th, td { padding: 8px 6px; } } }
 .evo-gaps { margin: 0 0 8px; padding-left: 1.2em; display: grid; gap: 6px; }
 .evo-note { font-size: 14px; color: rgba($p-ink, .75); margin: 10px 0 0; }
 .obs-hist { margin: 28px auto 0; max-width: 900px; background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: 0 6px 24px rgba($p-ink, .06);
