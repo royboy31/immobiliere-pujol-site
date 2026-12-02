@@ -8,6 +8,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import PanelScript from '../../components/observatoire/PanelScript.astro';
 import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
 import { BASE, listingUrl, quartierPanel, vsCity, city } from '../../lib/observatoire-view';
+import { defaultPoints, historyFor, shortPeriod } from '../../lib/observatoire-history';
 import { ARRONDISSEMENT_SHAPES } from '../../data/marseille-arrondissements-map';
 import { QUARTIER_SHAPES } from '../../data/marseille-quartiers-map';
 import { QUARTIERS, QUARTIER_ROOMS, QUARTIERS_PERIOD } from '../../data/observatoire-quartiers';
@@ -71,6 +72,7 @@ const idx = ARRONDISSEMENT_SHAPES.findIndex((a) => a.code === code);
 const prev = ARRONDISSEMENT_SHAPES[(idx + ARRONDISSEMENT_SHAPES.length - 1) % ARRONDISSEMENT_SHAPES.length];
 const next = ARRONDISSEMENT_SHAPES[(idx + 1) % ARRONDISSEMENT_SHAPES.length];
 const position = vsCity(flat?.medianM2);
+const hist = defaultPoints(historyFor(code));
 const ESTIMATION = '/estimez-le-prix-de-vente-de-votre-bien-en-2mn/';
 const title = `Prix immobilier ${label} (${code}) : prix au m² par quartier`;
 const description = `Prix médian au m² des appartements anciens à ${label} (${code}), par quartier et par nombre de pièces : ${period}. Analyse Immobilière Pujol.`;
@@ -124,6 +126,13 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
             </tbody>
           </table>
         </div>
+        {hist.length > 1 && (
+          <aside class="obs-hist" id="historique" aria-label={`Historique des prix à ${label}`}>
+            <h3 class="mag-h3">Historique</h3>
+            <ol>{hist.map((p) => <li><span>{shortPeriod(p)}</span><strong>{eur(p.m2!)}</strong></li>)}</ol>
+            <p class="obs-qlist__more">Prix médian au m², appartements anciens, toutes tailles. Les périodes ne se suivent pas toutes. <a href={`${BASE}/evolution/#evo-${code}`}>Voir l'évolution de {label}</a></p>
+          </aside>
+        )}
       </div>
     </section>
 

@@ -557,3 +557,29 @@ $p-slate-soft:  rgb(226, 232, 235);
   a:hover, a:focus-visible { background: $p-green-soft; } }
 .obs-qlist__more { margin: 10px 0 4px; font-size: 14px; }
 .obs [id] { scroll-margin-top: 70px; }
+
+// Évolution tab (FABLE spec 02/12): zone shown with :target (Marseille by default), all periods via checkbox.
+.evo-zones { display: flex; flex-wrap: wrap; gap: 6px;
+  a { padding: 6px 10px; border-radius: 8px; background: #fff; border: 1px solid rgba($p-ink, .15); color: $p-ink; text-decoration: none; font-weight: 600; font-size: 14px; }
+  a:hover, a:focus-visible { border-color: $p-green; } }
+.evo-zone { display: none; padding-top: 8px; h2 { margin-bottom: 8px; } }
+.evo-zone:target, .evo-list:not(:has(.evo-zone:target)) #evo-13000 { display: block; }
+.evo-all { display: inline-flex; gap: 8px; align-items: center; font-weight: 600; margin: 0 0 8px; cursor: pointer; }
+.evo-view--all { display: none; }
+.obs:has(#evo-all:checked) { .evo-view--all { display: block; } .evo-view--def { display: none; } }
+.evo-chart-wrap { overflow-x: auto; margin: 4px 0 12px; }
+.evo-chart { display: block; width: 100%; min-width: 720px; height: auto; font-family: inherit;
+  text { fill: $p-ink; font-size: 11px; }
+  .evo-tick line { stroke: rgba($p-ink, .1); } .evo-tick text { text-anchor: end; fill: rgba($p-ink, .6); }
+  .evo-axis, .evo-year line { stroke: rgba($p-ink, .5); }
+  .evo-year text { text-anchor: middle; fill: rgba($p-ink, .7); font-size: 12px; }
+  .evo-empty rect { fill: rgba($p-ink, .04); } .evo-empty text { text-anchor: middle; fill: rgba($p-ink, .45); font-style: italic; }
+  .evo-leader { stroke: rgba($p-ink, .25); stroke-dasharray: 2 3; }
+  .evo-dot circle { fill: rgb(104, 120, 36); stroke: #fff; stroke-width: 2; }
+  .evo-dot__v { text-anchor: middle; font-weight: 700; font-size: 12px; }
+  .evo-dot__p { text-anchor: middle; } }
+.evo-gaps { margin: 0 0 8px; padding-left: 1.2em; display: grid; gap: 6px; }
+.evo-note { font-size: 14px; color: rgba($p-ink, .75); margin: 10px 0 0; }
+.obs-hist { margin: 28px auto 0; max-width: 900px; background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: 0 6px 24px rgba($p-ink, .06);
+  h3 { margin: 0 0 10px; } ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
+  li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid $p-paper; padding: 4px 0; font-size: 14px; } }

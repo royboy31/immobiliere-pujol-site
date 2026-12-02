@@ -1,0 +1,31 @@
+---
+// Dated, unconnected points (FABLE/Codex rule): each point at the middle of its period, value above it,
+// exact period written under the axis with a leader line. No line, no trend, no interpolation, no %.
+import { chart, type Point } from '../../lib/observatoire-history';
+interface Props { points: Point[]; title: string }
+const { points, title } = Astro.props;
+const c = chart(points);
+---
+<div class="evo-chart-wrap">
+  <svg class="evo-chart" viewBox={`0 0 ${c.W} ${c.height}`} role="img" aria-label={title}>
+    <title>{title}</title>
+    {c.years.filter((y) => y.empty).map((y) => (
+      <g class="evo-empty"><rect x={y.x} y={c.TOP} width={c.years[1].x - c.years[0].x} height={c.PLOT_H} /><text x={y.xm} y={c.TOP + c.PLOT_H / 2}>pas de donnée</text></g>
+    ))}
+    {c.ticks.map((tk) => (
+      <g class="evo-tick"><line x1={c.PAD_L} x2={c.W - c.PAD_R} y1={tk.y} y2={tk.y} /><text x={c.PAD_L - 8} y={tk.y + 4}>{tk.label}</text></g>
+    ))}
+    <line class="evo-axis" x1={c.PAD_L} x2={c.W - c.PAD_R} y1={c.TOP + c.PLOT_H} y2={c.TOP + c.PLOT_H} />
+    {c.years.map((y) => (
+      <g class="evo-year"><line x1={y.x} x2={y.x} y1={c.TOP + c.PLOT_H} y2={c.TOP + c.PLOT_H + 5} />{y.y < c.years[c.years.length - 1].y && <text x={y.xm} y={c.TOP + c.PLOT_H + 17}>{y.y}</text>}</g>
+    ))}
+    {c.dots.map((d) => (
+      <g class="evo-dot">
+        <line class="evo-leader" x1={d.x} x2={d.lx} y1={d.y + 7} y2={d.ly - 11} />
+        <circle cx={d.x} cy={d.y} r="6" />
+        {d.showValue && <text class="evo-dot__v" x={d.x} y={d.y - 12}>{d.value}</text>}
+        <text class="evo-dot__p" x={d.lx} y={d.ly}>{d.label}</text>
+      </g>
+    ))}
+  </svg>
+</div>

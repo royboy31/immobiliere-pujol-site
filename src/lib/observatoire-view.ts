@@ -137,6 +137,7 @@ export const TABS = [
   { key: 'overview', label: "Vue d'ensemble", short: 'Aperçu', href: `${BASE}/` },
   { key: 'arrondissements', label: 'Arrondissements', short: 'Arrond.', href: `${BASE}/arrondissements/` },
   { key: 'quartiers', label: 'Quartiers', short: 'Quartiers', href: `${BASE}/quartiers/` },
+  { key: 'evolution', label: 'Évolution', short: 'Évolution', href: `${BASE}/evolution/` },
   { key: 'methode', label: 'Méthode', short: 'Méthode', href: `${BASE}/methodologie/` },
 ] as const;
 export type TabKey = (typeof TABS)[number]['key'];
