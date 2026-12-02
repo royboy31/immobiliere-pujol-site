@@ -6,6 +6,22 @@
   // The 2021 team photo has white borders baked into the file: crop them.
   .agc2-zoom { transform: scale(1.08); }
   .prop-hero, .prop-final { overflow: hidden; }
+
+  // Opening: short editorial intro beside an unobscured team photo (no text over faces).
+  .agc2-intro { padding: 56px 0 28px; background: $p-paper;
+    @media (max-width: $bp-tablet) { padding: 28px 0 20px; } }
+  .agc2-intro__grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 56px; align-items: center;
+    @media (max-width: $bp-tablet) { grid-template-columns: 1fr; gap: 24px; } }
+  .agc2-intro__text .mag-h1 { margin: 10px 0 18px; font-size: clamp(30px, 3.3vw, 46px); line-height: 1.12; }
+  .agc2-intro__photo { margin: 0; overflow: hidden; border-radius: 8px;
+    img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; display: block; transform: scale(1.08); }
+    @media (max-width: $bp-tablet) { order: -1; } }
+  .agc2-shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 28px;
+    a { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(38, 42, 44, .15); color: $p-ink; font-size: 14px; font-weight: 600; text-decoration: none;
+      &:hover { border-color: $p-orange; } }
+    &--sections { margin-top: 10px; a { background: transparent; font-weight: 500; } } }
+  .agc2-shortcuts__label { font-size: 14px; color: $p-slate; margin-right: 4px; }
+  [id] { scroll-margin-top: 90px; }
   .agc2-figures { grid-template-columns: repeat(4, 1fr);
     @media (max-width: $bp-tablet) { grid-template-columns: repeat(2, 1fr); } }
 

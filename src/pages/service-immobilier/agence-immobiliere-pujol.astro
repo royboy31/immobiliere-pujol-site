@@ -6,7 +6,6 @@ export const prerender = true;
 // truth); the team is read from the experts collection. Old story/team/English URLs would 301 here
 // (see PLANS/PUJOL_AGENCE_V2_PROPOSAL_2026_12_02.md); nothing is redirected in this branch yet.
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PropositionForm from '../../components/lp/PropositionForm.astro';
 import { getCollection, getEntry } from 'astro:content';
 import googleData from '../../data/google-stats.json';
 
@@ -61,6 +60,13 @@ const firstSentences = (paras: string[], max = 260) => {
   return t.length > max ? `${t.slice(0, t.lastIndexOf(' ', max))}…` : t;
 };
 
+// Highlighted line: verbatim from Stéphane's text, chosen for its positive tone (to confirm with Caroline).
+const STEPHANE_LINE = 'Mon équipe et moi trouvons en nous';
+const stephaneQuote = motStephane.paras.map(plain).find((t) => t.startsWith(STEPHANE_LINE));
+if (!stephaneQuote) throw new Error('agency page: Stéphane highlighted line not found');
+// General enquiry route (sale, purchase, rental, syndic), not the management-only form.
+const CONTACT = '/contact-immobiliere-pujol/';
+
 // ---- The team, from the experts collection (photo, role, own quote) ----
 const DEPTS = ['Direction', 'Gestion locative', 'Vente', 'Syndic', 'Comptabilité', 'Contentieux', 'Accueil'];
 const DEPT_LABEL: Record<string, string> = {
@@ -77,6 +83,7 @@ const ORDER_FIRST = ['stephane-pujol', 'caroline-pujol'];
 const teams = DEPTS.map((dep) => ({
   dep,
   label: DEPT_LABEL[dep] ?? dep,
+  id: `equipe-${dep.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`,
   people: experts
     .filter((e) => e.dept === dep)
     .sort((a, b) => (ORDER_FIRST.indexOf(b.slug) - ORDER_FIRST.indexOf(a.slug)) || a.name.localeCompare(b.name, 'fr')),
@@ -110,16 +117,28 @@ const related = [
 <BaseLayout title={seoTitle} description={seoDescription} preloadImage={teamPhoto} breadcrumbCrumbs={[{ label: "L'agence", href: null }]}>
   <div class="mag prop agc2">
 
-    <section class="prop-hero">
-      <img class="prop-hero__img agc2-zoom" src={teamPhoto} alt="L'équipe de l'Immobilière Pujol" loading="eager" fetchpriority="high" />
-      <div class="prop-hero__inner">
-        <h1 class="mag-eyebrow mag-eyebrow--light">L'agence Immobilière Pujol</h1>
-        <p class="mag-h1">Une maison marseillaise où l'humain est au cœur de chaque projet immobilier.</p>
-        <div class="mag-actions">
-          <a class="mag-btn" href="#equipe">Rencontrer l'équipe</a>
-          <a class="mag-btn mag-btn--ghost" href="#form">Contacter l'agence</a>
+    <section class="agc2-intro">
+      <div class="mag-wrap agc2-intro__grid">
+        <div class="agc2-intro__text">
+          <h1 class="mag-eyebrow">L'agence Immobilière Pujol</h1>
+          <p class="mag-h1">Une maison marseillaise où l'humain est au cœur de chaque projet immobilier.</p>
+          <p class="agc2-lead">{intro[0]} {intro[3]}</p>
+          <div class="mag-actions">
+            <a class="mag-btn" href="#equipe">Rencontrer l'équipe</a>
+            <a class="mag-btn mag-btn--line" href={CONTACT}>Contacter l'agence</a>
+          </div>
         </div>
+        <figure class="agc2-intro__photo">
+          <img src={teamPhoto} alt="L'équipe de l'Immobilière Pujol" loading="eager" fetchpriority="high" />
+        </figure>
       </div>
+      <nav class="mag-wrap agc2-shortcuts" aria-label="Sur cette page">
+        <span class="agc2-shortcuts__label">Votre interlocuteur :</span>
+        {teams.map((t) => <a href={`#${t.id}`}>{t.label}</a>)}
+      </nav>
+      <nav class="mag-wrap agc2-shortcuts agc2-shortcuts--sections" aria-label="Sections">
+        <a href="#histoire">Notre histoire</a><a href="#mot-de-stephane">Le mot de Stéphane</a><a href="#valeurs">Nos valeurs</a><a href="#vie-agence">Instagram</a><a href="#avis">Avis clients</a><a href="#candidature-immobilier-marseille">Nous rejoindre</a>
+      </nav>
     </section>
 
     <section class="prop-figures" aria-label="L'agence en chiffres">
@@ -147,10 +166,10 @@ const related = [
         </figure>
         <div>
           <h2 class="mag-h2">Notre <em>histoire</em></h2>
-          <div class="agc2-text" set:html={histoire.paras.slice(0, 2).join('')} />
+          <div class="agc2-text" set:html={histoire.paras.slice(0, 3).join('')} />
           <details class="agc2-more">
             <summary>Lire toute l'histoire</summary>
-            <div class="agc2-text" set:html={histoire.paras.slice(2).join('')} />
+            <div class="agc2-text" set:html={histoire.paras.slice(3).join('')} />
           </details>
         </div>
       </div>
@@ -161,7 +180,7 @@ const related = [
         <figure class="prop-proof__photo"><img src={motStephane.images[1] ?? motStephane.images[0] ?? '/images/experts/stephane-pujol.png'} alt="Stéphane Pujol" loading="lazy" /></figure>
         <div>
           <h2 class="mag-h2">Le mot de <em>Stéphane Pujol</em></h2>
-          <blockquote class="agc2-quote">{firstSentences(motStephane.paras, 320)}</blockquote>
+          <blockquote class="agc2-quote">{stephaneQuote}</blockquote>
           <details class="agc2-more agc2-more--light">
             <summary>Lire le mot de Stéphane en entier</summary>
             <div class="agc2-text" set:html={motStephane.paras.join('')} />
@@ -170,7 +189,7 @@ const related = [
       </div>
     </section>
 
-    <section class="prop-section">
+    <section class="prop-section" id="valeurs">
       <div class="mag-wrap">
         <h2 class="mag-h2 prop-center">Ce qui nous <em>anime</em></h2>
         <ul class="agc2-values">
@@ -196,7 +215,7 @@ const related = [
         <h2 class="mag-h2 prop-center">Rencontrez la <em>team Pujol</em></h2>
         <p class="prop-center agc2-sub">Derrière chaque dossier, une personne qui connaît votre bien et vous répond.</p>
         {teams.map((t) => (
-          <div class="agc2-team">
+          <div class="agc2-team" id={t.id}>
             <h3 class="agc2-team__title">{t.label}</h3>
             <ul class="agc2-people">
               {t.people.map((p) => (
@@ -225,15 +244,11 @@ const related = [
     </section>
 
     <section class="prop-section prop-section--green" id="avis">
-      <div class="mag-wrap agc2-split">
+      <div class="mag-wrap prop-center">
         <div>
           <h2 class="mag-h2">Ce que disent nos <em>clients</em></h2>
           <p class="prop-proof__figure"><b>{(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5</b> sur {(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés</p>
           <p class="mag-actions"><a class="mag-btn mag-btn--dark" href="/services/les-avis-clients-de-limmobiliere-pujol/">Lire les avis de nos clients</a></p>
-        </div>
-        <div id="presse" class="agc2-press">
-          <h3 class="mag-h3">Pujol dans la presse</h3>
-          <p>Stéphane Pujol sur France 3 : le reportage arrive bientôt sur cette page.</p>
         </div>
       </div>
     </section>
@@ -257,12 +272,11 @@ const related = [
       <div class="mag-wrap prop-final__inner">
         <h2 class="mag-h2">Un projet immobilier à Marseille ? <em>Parlons-en.</em></h2>
         <p class="mag-actions mag-actions--center">
-          <a class="mag-btn" href="#form">Contacter l'agence</a>
+          <a class="mag-btn" href={CONTACT}>Contacter l'agence</a>
           <a class="mag-btn mag-btn--ghost" href="#equipe">Trouver mon interlocuteur</a>
         </p>
       </div>
     </section>
   </div>
 
-  <PropositionForm />
 </BaseLayout>
