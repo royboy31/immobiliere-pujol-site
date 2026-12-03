@@ -70,14 +70,23 @@ const allQ = [...Object.values(qValues).flatMap((r) => Object.values(r).map((v) 
 // €/m² published, never derived), new apartments by €/m². Own scale per type and level (different metrics).
 const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [string, any]) => {
   const metric = t.metric === 'median_sale_price_eur' ? 'price' : 'm2';
-  const pick = (rows: Record<string, any>, skipCity: boolean) => Object.entries(rows).filter(([c, v]) => v && (!skipCity || c !== '13000')).map(([, v]) => v[metric]).filter((v: any) => typeof v === 'number');
+  // Values per level and period id. The current edition sits on the last period of each level; older validated
+  // editions (TYPES.history) sit on the period with the same exact dates, never on another one (FABLE 03/12).
+  const per: Record<'a' | 'q', Record<string, Record<string, any>>> = { a: { [aPeriods[aPeriods.length - 1].id]: t.a }, q: { [qPeriods[qPeriods.length - 1].id]: t.q } };
+  for (const h of ((TYPES as any).history ?? []) as any[]) {
+    const ht = h.types[k]; if (!ht) continue;
+    const id = pid(h);
+    if (aPeriods.some((x) => x.id === id)) per.a[id] = ht.a;
+    if (qPeriods.some((x) => x.id === id)) per.q[id] = ht.q;
+  }
+  const pick = (lv: 'a' | 'q') => Object.values(per[lv]).flatMap((rows) => Object.entries(rows).filter(([c, v]) => v && (lv === 'q' || c !== '13000')).map(([, v]: [string, any]) => v[metric])).filter((v: any) => typeof v === 'number');
   const sc = (vals: number[]) => {
     if (vals.length < 2) return vals.length ? [vals[0] - 1, vals[0] + 1] : [0, 1];
     const step = metric === 'price' ? 10000 : 50;
     const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
     return Array.from({ length: 8 }, (_, i) => Math.round((lo + ((hi - lo) * i) / 7) / step) * step);
   };
-  return [k, { metric, a: t.a, q: t.q, scale: { a: sc(pick(t.a, true)), q: sc(pick(t.q, false)) } }];
+  return [k, { metric, a: per.a, q: per.q, scale: { a: sc(pick('a')), q: sc(pick('q')) } }];
 }));
 const qLinks = QUARTIER_LINKS as Record<string, { href: string; exact: boolean }>;
 export const explorerData = () => ({

@@ -92,8 +92,8 @@ const fill = (scale: number[], v?: number | null) => {
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var na = '<span class="obs-na">' + NA + '</span>';
   var L = function () { return D[S.level]; };
-  // Other types: current edition only (Codex/FABLE); the year row shows only that period.
-  var PER = function (lv) { var ps = D[lv].periods; return S.type === 'old' ? ps : [ps[ps.length - 1]]; };
+  // Every type keeps the full year row: a year without validated figures for the type stays grey (FABLE 03/12).
+  var PER = function (lv) { return D[lv].periods; };
   var P = function () { var ps = PER(S.level); return ps.find(function (p) { return p.id === S.period[S.level]; }) || ps[ps.length - 1]; };
   var T = function () { return S.type === 'old' ? null : D.types[S.type]; };
   var isHouse = function () { return S.type === 'older_house'; };
@@ -104,7 +104,7 @@ const fill = (scale: number[], v?: number | null) => {
   var ROOMS_NA_TYPE = 'Détail par pièces non disponible dans l’observatoire pour ce type de bien';
   var roomLabel = function (k) { var r = D.rooms.find(function (x) { return x[0] === k; }); return r ? r[1] : ''; };
   function val(level, periodId, code, rooms) {
-    if (T()) { var last = D[level].periods[D[level].periods.length - 1]; return periodId === last.id ? (T()[level][code] || null) : null; }
+    if (T()) return ((T()[level][periodId] || {})[code]) || null;
     var lv = D[level], p = lv.periods.find(function (x) { return x.id === periodId; });
     if (rooms && rooms !== 'all') return p && p.rooms && lv.rooms[code] ? lv.rooms[code][rooms] : null;
     return (lv.values[periodId] || {})[code] || null;
@@ -132,7 +132,7 @@ const fill = (scale: number[], v?: number | null) => {
     box.innerHTML = PER(lv).map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
     // Quartier editions may cover other months than the arrondissement point of the same year (FABLE 03/12): say so.
     var aSame = lv === 'q' && !T() ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
-    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() ? ' · historique non disponible pour ce type' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
+    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() && !T()[lv][p.id] ? ' · donnée non disponible pour ce type sur cette période' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
     root.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === S.type ? 'true' : 'false'); });
     var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
     // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
@@ -153,7 +153,7 @@ const fill = (scale: number[], v?: number | null) => {
     return '<div class="exp__peek"><span class="exp__peek-n">' + esc(name) + '</span><span class="exp__peek-v">' + (m2 ? eur(m2) + unit() : NA) + '</span><button type="button" class="exp__peek-b" data-sheet aria-expanded="' + S.open + '">' + (S.open ? 'Réduire' : 'Voir le détail') + '</button></div>';
   }
   function cityPanel(p) {
-    var lv = S.level, c = (T() ? T().a['13000'] : (D.a.values[p.id] || {})['13000']) || {};
+    var lv = S.level, c = (T() ? (T().a[p.id] || {})['13000'] : (D.a.values[p.id] || {})['13000']) || {};
     var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique']].map(function (t) {
       return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((S.tab === 'hist') === (t[0] === 'hist')) + '">' + t[1] + '</button>'; }).join('') + '</div>';
     var h = peek('Marseille', M(c)) + '<div class="exp__body"><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">Toute la ville · ' + typeLabel[S.type] + '</p>' + tabs;
@@ -161,7 +161,7 @@ const fill = (scale: number[], v?: number | null) => {
     else {
       h += '<p class="exp__sub">' + esc(p.label) + '</p>' + bigBlock(c) + dlBlock(c);
       // Top 3 of the period at the current map level (published medians only).
-      var vals = T() ? T()[lv] : (D[lv].values[p.id] || {}), list = Object.keys(D[lv].names).map(function (k) { return [k, M(vals[k])]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
+      var vals = T() ? (T()[lv][p.id] || {}) : (D[lv].values[p.id] || {}), list = Object.keys(D[lv].names).map(function (k) { return [k, M(vals[k])]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
       if (list.length >= 2) {
         var li = function (x) { return '<li><button type="button" data-pick="' + x[0] + '">' + esc(D[lv].names[x[0]].n) + '</button><span>' + eur(x[1]) + '</span></li>'; };
         var k3 = Math.min(3, Math.floor(list.length / 2));
@@ -209,7 +209,7 @@ const fill = (scale: number[], v?: number | null) => {
     if (T()) {
       var tv = val(lv, p.id, S.zone, 'all'), th = '<p class="exp__sub">' + esc(p.label) + ' · ' + typeLabel[S.type] + '</p>';
       if (!M(tv)) return th + '<p class="exp__none">Donnée non disponible pour cette période.</p>' + actions(n);
-      return th + bigBlock(tv) + dlBlock(tv) + '<p class="exp__note">' + ROOMS_NA_TYPE + '. Historique non disponible pour ce type.</p>' + actions(n);
+      return th + bigBlock(tv) + dlBlock(tv) + '<p class="exp__note">' + ROOMS_NA_TYPE + '.</p>' + actions(n);
     }
     var rooms = p.rooms ? S.rooms : 'all', f = figures(lv, p.id, S.zone, rooms), all = f.all, v = f.v;
     var h = '<p class="exp__sub">' + esc(p.label) + '</p>';
@@ -234,13 +234,12 @@ const fill = (scale: number[], v?: number | null) => {
     return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a><a class="mag-btn mag-btn--line" href="' + D.estimation + '">Estimer mon bien</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
   }
   function tabHist(lv, p, city) {
-    if (T()) { var hv = val(lv, p.id, S.zone, 'all'); return '<p class="exp__sub">Historique non disponible pour ce type de bien : seule la période ' + esc(p.label.replace(/^ventes /, '')) + ' est publiée dans l’observatoire.</p>' + (M(hv) ? bigBlock(hv) : '<p class="exp__none">Donnée non disponible pour cette période.</p>'); }
-    var sc = D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
-    var h = '<p class="exp__sub">Prix médian au m², toutes tailles, une période par année. Points non reliés : les périodes ne se suivent pas toutes.</p><ol class="exp__hist">';
+    var sc = T() ? T().scale[lv] : D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
+    var h = '<p class="exp__sub">' + mLabel() + ', ' + typeLabel[S.type] + ', toutes tailles, une période par année. Points non reliés : les périodes ne se suivent pas toutes.</p><ol class="exp__hist">';
     D[lv].periods.forEach(function (x) {
       var v = val(lv, x.id, S.zone, 'all');
       h += '<li class="' + (x.id === p.id ? 'is-current' : '') + '"><button type="button" data-goto-period="' + x.id + '"><span class="exp__hist-y"><b>' + x.year + '</b><small>' + esc(x.label) + '</small></span>' +
-        (v && v.m2 ? '<span class="exp__hist-track"><i style="left:' + (((v.m2 - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(v.m2) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : 'ventes : ' + NA) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
+        (M(v) ? '<span class="exp__hist-track"><i style="left:' + (((M(v) - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(M(v)) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : 'ventes : ' + NA) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
     });
     return h + '</ol>';
   }
@@ -261,7 +260,7 @@ const fill = (scale: number[], v?: number | null) => {
     var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
     S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
   root.querySelector('[data-periods]').addEventListener('click', function (e) { var b = e.target.closest('[data-period]'); if (!b) return; S.period[S.level] = b.getAttribute('data-period'); paint(); });
-  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') { S.rooms = 'all'; ['a', 'q'].forEach(function (lv) { var ps = D[lv].periods; S.period[lv] = ps[ps.length - 1].id; }); } S.pin = null; if (S.tab === 'comp') S.tab = 'prix'; paint(); });
+  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; if (S.tab === 'comp') S.tab = 'prix'; paint(); });
   root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); });
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;

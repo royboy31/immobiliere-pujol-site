@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const qFiles = []; let cores = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--quartiers') qFiles.push(args[++i]);
-  else if (args[i] === '--types') i++;
+  else if (args[i] === '--types' || args[i] === '--types-history') i++;
   else cores.push(args[i]);
 }
 const qFile = qFiles[0];
@@ -52,10 +52,10 @@ if (qFile) {
 
 // --types <CURRENT_PROPERTY_TYPES_VALIDATED_PROJECTION.json>: current-edition old houses and new apartments
 // (all sizes only) -> src/lib/observatoire-types.json. Houses carry no price per m² (never derived).
-const ti = process.argv.indexOf('--types');
-if (ti >= 0) {
-  const f = process.argv[ti + 1];
-  if (!f || /PRIVATE/i.test(f)) { console.error('--types needs the validated projection (never a PRIVATE file)'); process.exit(1); }
+// --types-history <PROPERTY_TYPES_<year>_VALIDATED_PROJECTION.json> (repeatable): older editions of the same types,
+// written under "history" so the current edition above is never replaced (Codex/FABLE 03/12).
+const typesOf = (f) => {
+  if (!f || /PRIVATE/i.test(f)) { console.error('--types / --types-history need a validated projection (never a PRIVATE file)'); process.exit(1); }
   const d = JSON.parse(readFileSync(f, 'utf8'));
   if (d.category !== 'all') throw new Error('types: expected all sizes only');
   const row = (r) => (r.status === 'published' ? {
@@ -66,6 +66,14 @@ if (ti >= 0) {
     if (t.property_type === 'older_house' && [t.marseille, ...t.arrondissements, ...t.quartiers].some((r) => r.values.median_price_per_sqm_eur != null)) throw new Error('houses must not carry a price per m²');
     return [t.property_type, { metric: t.map_metric, a: Object.fromEntries([t.marseille, ...t.arrondissements].map((r) => [r.area_code, row(r)])), q: Object.fromEntries(t.quartiers.map((r) => [r.area_code, row(r)])) }];
   }));
-  writeFileSync('src/lib/observatoire-types.json', JSON.stringify({ note: 'Validated current-edition property types (Codex, FABLE cross-check). Public values only.', start: d.period_start, end: d.period_end, types }, null, 1) + '\n');
-  console.log(`${Object.keys(types).length} property types written`);
+  return { start: d.period_start, end: d.period_end, types };
+};
+const ti = process.argv.indexOf('--types');
+const thFiles = process.argv.flatMap((x, i, all) => (x === '--types-history' ? [all[i + 1]] : []));
+if (ti >= 0) {
+  const cur = typesOf(process.argv[ti + 1]);
+  const history = thFiles.map(typesOf).sort((x, y) => x.start.localeCompare(y.start));
+  if (history.some((h) => h.start === cur.start && h.end === cur.end)) throw new Error('types history must not repeat the current edition');
+  writeFileSync('src/lib/observatoire-types.json', JSON.stringify({ note: 'Validated property types (Codex, FABLE cross-check). Public values only. Current edition at the top level, older editions under history.', start: cur.start, end: cur.end, types: cur.types, ...(history.length ? { history } : {}) }, null, 1) + '\n');
+  console.log(`${Object.keys(cur.types).length} property types written, ${history.length} older type editions`);
 }
