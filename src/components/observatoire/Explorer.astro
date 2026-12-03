@@ -28,14 +28,21 @@ const fill = (scale: number[], v?: number | null) => {
           <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
           <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
         </div>
-        <label class="exp__rooms" hidden>
-          <span class="sr-only">Nombre de pièces</span>
-          <select data-rooms>
-            <option value="all">Toutes tailles</option>
-            {D.rooms.map(([k, l]) => <option value={k}>{l}</option>)}
-          </select>
-        </label>
         <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+      </div>
+      <div class="exp__row exp__row--filters">
+        <div class="exp__pills" role="group" aria-label="Type de bien">
+          <span class="exp__lbl">Type</span>
+          <button type="button" aria-pressed="true">Appartement</button>
+          <button type="button" disabled title="Bientôt disponible">Maison <small>bientôt</small></button>
+          <button type="button" disabled title="Bientôt disponible">Neuf <small>bientôt</small></button>
+        </div>
+        <div class="exp__pills" role="group" aria-label="Nombre de pièces" data-rooms>
+          <span class="exp__lbl">Pièces</span>
+          <button type="button" data-room="all" aria-pressed="true">Tous</button>
+          {D.rooms.map(([k]) => <button type="button" data-room={k} aria-pressed="false" aria-label={D.rooms.find((r) => r[0] === k)![1]}>{k === 'studio' ? 'Studio' : k === '5p' ? 'T5+' : `T${k[0]}`}</button>)}
+        </div>
+        <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non publié pour cette période</span>
       </div>
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
       <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
@@ -108,7 +115,9 @@ const fill = (scale: number[], v?: number | null) => {
     box.innerHTML = L().periods.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
     root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label;
     var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
-    var rl = root.querySelector('.exp__rooms'); rl.hidden = !p.rooms; root.querySelector('[data-rooms]').value = rooms;
+    // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
+    root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = !p.rooms && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
+    root.querySelector('[data-rooms-na]').hidden = !!p.rooms;
     // Legend (fixed scale)
     var sc = L().scale;
     root.querySelector('[data-legend]').innerHTML = D.colors.map(function (c, i) { return '<li><span style="background:' + c + '"></span>' + (i === 0 ? '< ' + eur(sc[1]) : i === D.colors.length - 1 ? '≥ ' + eur(sc[i]) : eur(sc[i])) + '</li>'; }).join('') + '<li><span class="exp__na"></span>donnée non disponible</li>';
@@ -213,7 +222,7 @@ const fill = (scale: number[], v?: number | null) => {
     var yr = P().year, other = D[lv].periods, match = other.find(function (x) { return x.year === yr; });
     S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
   root.querySelector('[data-periods]').addEventListener('click', function (e) { var b = e.target.closest('[data-period]'); if (!b) return; S.period[S.level] = b.getAttribute('data-period'); paint(); });
-  root.querySelector('[data-rooms]').addEventListener('change', function (e) { S.rooms = e.target.value; paint(); });
+  root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); });
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;
     if (kind !== S.level) { var yr = P().year, m = D[kind].periods.find(function (x) { return x.year === yr; }); S.level = kind; if (m) S.period[kind] = m.id; }

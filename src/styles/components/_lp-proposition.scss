@@ -700,3 +700,24 @@ $p-slate-soft:  rgb(226, 232, 235);
 }
 
 .exp__small { margin: -6px 0 10px; font-size: 12px; color: rgba($p-ink, .65); }
+
+// Toolbar on one grid (Roy/FABLE 03/12): every control 36 px high, left-aligned; rooms and type as pills.
+.exp__bar { gap: 8px; }
+.exp__row { gap: 10px; align-items: center; flex-wrap: wrap; }
+.exp__seg button, .exp__pills button, .exp__periods button { height: 36px; box-sizing: border-box; line-height: 1; display: inline-flex; align-items: center; }
+.exp__seg { height: 36px; box-sizing: border-box; }
+.exp__seg button { padding: 0 14px; }
+.exp__search { min-width: 220px; .obs-search input { height: 36px; box-sizing: border-box; padding: 0 16px; font-size: 14px; } }
+.exp__pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+  button { border: 1px solid rgba($p-ink, .18); background: #fff; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; gap: 4px; }
+  button[aria-pressed="true"] { background: $p-ink; border-color: $p-ink; color: #fff; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  small { font-size: 10px; font-weight: 500; } }
+.exp__lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .6); margin-right: 2px; }
+.exp__row--filters { gap: 8px 18px; }
+.exp__rooms-na { font-size: 12px; color: rgba($p-ink, .65); font-style: italic; &[hidden] { display: none; } }
+.exp__periods button { padding: 0 10px; }
+@media (max-width: 600px) {
+  .exp__row--filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
+    &::-webkit-scrollbar { display: none; } .exp__pills { flex-wrap: nowrap; flex: none; } .exp__rooms-na { flex: none; } }
+}
