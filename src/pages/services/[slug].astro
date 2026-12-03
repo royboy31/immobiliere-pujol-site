@@ -1269,6 +1269,7 @@ const pageSchemas = entry.data.jsonLd
           enctype="multipart/form-data"
           novalidate
           data-ajax-form
+          data-conversion-contact={contactExpert ? 'true' : undefined}
         >
       <input type="text" name="_hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden" />
       <div class="cf-turnstile" data-sitekey="0x4AAAAAADow4gNbXgTPXvdL" data-appearance="interaction-only"></div>
@@ -1339,6 +1340,7 @@ const pageSchemas = entry.data.jsonLd
   </div>
 
   <script>
+    import { contactSubject, trackConversion } from '../../lib/conversion-tracking';
     document.querySelectorAll<HTMLFormElement>('[data-ajax-form]').forEach((form) => {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1348,7 +1350,10 @@ const pageSchemas = entry.data.jsonLd
         try {
           const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
           const data = await res.json();
-          if (data.ok) {
+          if (res.ok && data.ok) {
+            if (form.dataset.conversionContact === 'true') {
+              trackConversion('contact_conseiller_submit', { objet: contactSubject(new FormData(form).get('input_10')) });
+            }
             try { ((window as any).dataLayer = (window as any).dataLayer || []).push({ event: 'form_submit', form_type: 'service' }); } catch (e) {}
             const customMsg = form.dataset.successMsg;
             const msg = customMsg || 'Votre message a bien été envoyé. Nous vous recontacterons dans les 24 heures.';
