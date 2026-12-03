@@ -92,7 +92,11 @@
   .agc2-band__track { display: flex; gap: 12px; width: max-content; animation: agc2-drift 60s linear infinite;
     img { height: 240px; width: auto; border-radius: 10px; object-fit: cover; display: block; }
     @media (max-width: $bp-tablet) { img { height: 160px; } } }
-  .agc2-band:hover .agc2-band__track { animation-play-state: paused; }
+  .agc2-band { position: relative; }
+  .agc2-band:hover .agc2-band__track, .agc2-band.is-paused .agc2-band__track { animation-play-state: paused; }
+  .agc2-band__toggle { position: absolute; z-index: 2; right: 16px; bottom: 18px; padding: 8px 14px; border: 0; border-radius: 999px;
+    background: rgba(38, 42, 44, .85); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer;
+    &:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } }
   @media (prefers-reduced-motion: reduce) { .agc2-band__track { animation: none; } .agc2-band { overflow-x: auto; } }
 }
 

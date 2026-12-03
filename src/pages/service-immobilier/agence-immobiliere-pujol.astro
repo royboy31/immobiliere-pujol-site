@@ -219,6 +219,7 @@ const related = [
     </section>
 
     <section class="agc2-band" aria-label="La team Pujol en images">
+      <button type="button" class="agc2-band__toggle" aria-pressed="false" hidden>Mettre en pause</button>
       <div class="agc2-band__track">
         {[...PHOTOS.band, ...PHOTOS.band].map((src, i) => <img src={src} alt="" loading="lazy" aria-hidden={i >= PHOTOS.band.length ? 'true' : undefined} />)}
       </div>
@@ -247,9 +248,6 @@ const related = [
           ))}
         </div>
         <p class="prop-center agc2-more-experts"><a class="mag-btn mag-btn--line" href="/experts/">Voir tous nos experts</a></p>
-            </ul>
-          </div>
-        ))}
       </div>
     </section>
 
@@ -302,7 +300,18 @@ const related = [
   // Light scroll effects (Roy 03/12): photos slide in, blocks fade up. Content is visible without JS
   // (the class is only added here) and nothing moves when the visitor prefers reduced motion (Codex).
   (function () {
-    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    // Photo band: keyboard and touch pause/resume control (Codex 03/12).
+    var band = document.querySelector('.agc2-band'), btn = band && band.querySelector('.agc2-band__toggle');
+    if (btn) {
+      btn.hidden = false;
+      btn.addEventListener('click', function () {
+        var paused = band.classList.toggle('is-paused');
+        btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+        btn.textContent = paused ? 'Reprendre le défilement' : 'Mettre en pause';
+      });
+    }
+    if (!('IntersectionObserver' in window)) return;
     var els = document.querySelectorAll('.agc2 [data-reveal]');
     document.documentElement.classList.add('agc2-anim');
     var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
