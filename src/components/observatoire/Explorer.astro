@@ -287,7 +287,9 @@ const fill = (scale: number[], v?: number | null) => {
     if (desk) {
       var bar = root.querySelector('.exp__bar'), leg = root.querySelector('.exp__legend');
       fy = bar.offsetTop + bar.offsetHeight + 8; fw = r.width - 408;
-      fh = r.height - fy - (leg ? leg.offsetHeight + 22 : 50); // islands of the 7e/8e stay above the legend
+      // Frame on the part visible on load (FABLE 03/12): the container is taller than the first screen.
+      var visH = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0);
+      fh = visH - fy - (leg ? leg.offsetHeight + 22 : 50); // islands of the 7e/8e stay above the legend
     }
     var sc = Math.max(B[2] / Math.max(1, fw), B[3] / Math.max(1, fh)) * 1.04; // 4 % margin
     w = r.width * sc; h = r.height * sc;
@@ -310,7 +312,7 @@ const fill = (scale: number[], v?: number | null) => {
     w = Math.min(w, vb0[2]); h = w / ar;
     vb = [bb.x + bb.width / 2 - w / 2, bb.y + bb.height / 2 - h / 2, w, h]; apply();
   }
-  mapEl.addEventListener('wheel', function (e) { e.preventDefault(); var p = toSvg(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.18 : 1 / 1.18, p[0], p[1]); }, { passive: false });
+  // No wheel/trackpad zoom (Roy 03/12): scrolling over the map scrolls the page; zoom only with + / −.
   var ptrs = {}, moved = 0, last = null, pinch = null;
   mapEl.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = [e.clientX, e.clientY]; moved = 0; last = [e.clientX, e.clientY]; pinch = null; });
   mapEl.addEventListener('pointermove', function (e) {
@@ -336,7 +338,12 @@ const fill = (scale: number[], v?: number | null) => {
   // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
   var fb = root.querySelector('[data-filters]');
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
-  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
+  // Legend, zoom controls and panel follow the bottom of the visible part of the explorer.
+  var hidTick = false;
+  function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
+  window.addEventListener('scroll', function () { if (!hidTick) { hidTick = true; requestAnimationFrame(hidden); } }, { passive: true });
+  window.addEventListener('resize', hidden);
+  fit(); hidden(); window.addEventListener('resize', fit); window.addEventListener('load', function () { fit(); hidden(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();
 })();

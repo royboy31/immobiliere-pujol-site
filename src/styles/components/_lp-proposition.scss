@@ -752,7 +752,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 // ── Explorer full screen (Roy/FABLE 03/12): the map fills the whole width and the rest of the screen;
 // toolbar, panel, legend and zoom controls float on it.
 .exp.exp--full { display: block; position: relative; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); padding: 0; height: calc(100dvh - 54px); min-height: 420px; overflow: hidden; background: rgb(233, 238, 240); box-sizing: border-box;
-  .exp__map { position: absolute; inset: 0; height: auto; touch-action: none; cursor: grab;
+  .exp__map { position: absolute; inset: 0; height: auto; touch-action: pan-y; cursor: grab; // vertical swipes scroll the page
     &.is-dragging { cursor: grabbing; }
     .exp__svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; } }
   .exp__area, .obs-arr-line { vector-effect: non-scaling-stroke; }
@@ -793,4 +793,11 @@ $p-slate-soft:  rgb(226, 232, 235);
     .exp__periods { order: 6; flex: 1 1 300px; min-width: 0; } .exp__period { order: 7; flex: 0 1 auto; margin: 0; }
     .exp__lbl { display: none; }
   }
+}
+
+// Floating elements anchored to the visible bottom of the explorer (--exp-hid = part below the screen).
+.exp.exp--full {
+  .exp__legend, .exp__ctrl { bottom: calc(14px + var(--exp-hid, 0px)); }
+  .exp__panel { bottom: calc(14px + var(--exp-hid, 0px)); }
+  @media (max-width: 900px) { .exp__panel { bottom: var(--exp-hid, 0px); } .exp__ctrl { top: auto; transform: none; bottom: calc(80px + var(--exp-hid, 0px)); } }
 }
