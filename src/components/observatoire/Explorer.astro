@@ -273,9 +273,10 @@ const fill = (scale: number[], v?: number | null) => {
   var mapEl = root.querySelector('[data-map]'), svgs = root.querySelectorAll('.exp__svg');
   var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vb = null, userMoved = false;
   function fit() {
+    // Height = screen minus the sticky sub-nav (FABLE 03/12): one short scroll gives a true full-screen map.
     if (!document.fullscreenElement) {
-      var top = root.getBoundingClientRect().top + window.scrollY;
-      root.style.height = Math.max(420, window.innerHeight - Math.min(top, window.innerHeight * 0.45)) + 'px';
+      var sub = document.querySelector('.obs-subnav'), subH = sub ? sub.offsetHeight : 0;
+      root.style.height = Math.max(420, window.innerHeight - subH) + 'px';
     } else root.style.height = '';
     var r = mapEl.getBoundingClientRect(), ar = r.width / Math.max(1, r.height), w = B[2], h = B[3];
     if (w / h < ar) w = h * ar; else h = w / ar;
@@ -283,8 +284,12 @@ const fill = (scale: number[], v?: number | null) => {
     // Desktop: fit the city into the area left free by the floating toolbar (top) and panel (right).
     var desk = !window.matchMedia('(max-width: 900px)').matches;
     var fx = 0, fy = 0, fw = r.width, fh = r.height;
-    if (desk) { var bar = root.querySelector('.exp__bar'); fy = bar.offsetTop + bar.offsetHeight + 8; fw = r.width - 408; fh = r.height - fy - 50; }
-    var sc = Math.max(B[2] / Math.max(1, fw), B[3] / Math.max(1, fh)) * 1.04;
+    if (desk) {
+      var bar = root.querySelector('.exp__bar'), leg = root.querySelector('.exp__legend');
+      fy = bar.offsetTop + bar.offsetHeight + 8; fw = r.width - 408;
+      fh = r.height - fy - (leg ? leg.offsetHeight + 22 : 50); // islands of the 7e/8e stay above the legend
+    }
+    var sc = Math.max(B[2] / Math.max(1, fw), B[3] / Math.max(1, fh)) * 1.04; // 4 % margin
     w = r.width * sc; h = r.height * sc;
     vb0 = [B[0] + B[2] / 2 - (fx + fw / 2) * sc, B[1] + B[3] / 2 - (fy + fh / 2) * sc, w, h];
     vb = keep ? [keep.cx - w * keep.z / 2, keep.cy - h * keep.z / 2, w * keep.z, h * keep.z] : vb0.slice();

@@ -751,7 +751,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 
 // ── Explorer full screen (Roy/FABLE 03/12): the map fills the whole width and the rest of the screen;
 // toolbar, panel, legend and zoom controls float on it.
-.exp.exp--full { display: block; position: relative; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); padding: 0; height: calc(100dvh - 120px); min-height: 420px; overflow: hidden; background: rgb(233, 238, 240); box-sizing: border-box;
+.exp.exp--full { display: block; position: relative; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); padding: 0; height: calc(100dvh - 54px); min-height: 420px; overflow: hidden; background: rgb(233, 238, 240); box-sizing: border-box;
   .exp__map { position: absolute; inset: 0; height: auto; touch-action: none; cursor: grab;
     &.is-dragging { cursor: grabbing; }
     .exp__svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; } }
@@ -787,9 +787,10 @@ $p-slate-soft:  rgb(226, 232, 235);
   .exp.exp--full {
     .exp__bar { left: 14px; right: 408px; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; }
     .exp__row, .exp__more, .exp__row--filters { display: contents; }
-    .exp__seg { order: 1; } .exp__pills[data-types] { order: 2; } .exp__pills[data-rooms] { order: 3; } .exp__rooms-na { order: 4; }
-    .exp__periods { order: 5; flex: 1 1 320px; min-width: 0; } .exp__period { order: 6; flex: 0 1 auto; margin: 0; }
-    .exp__search { order: 7; flex: 0 1 240px; min-width: 200px; }
+    // Two lines (FABLE 03/12): level · type · search / rooms · years · exact period.
+    .exp__seg { order: 1; } .exp__pills[data-types] { order: 2; } .exp__search { order: 3; flex: 1 1 200px; min-width: 180px; }
+    .exp__pills[data-rooms] { order: 4; } .exp__rooms-na { order: 5; }
+    .exp__periods { order: 6; flex: 1 1 300px; min-width: 0; } .exp__period { order: 7; flex: 0 1 auto; margin: 0; }
     .exp__lbl { display: none; }
   }
 }
