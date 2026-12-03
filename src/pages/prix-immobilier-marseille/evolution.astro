@@ -76,12 +76,12 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
               <button type="button" data-lv="a" aria-pressed="true">Arrondissements</button>
               <button type="button" data-lv="q" aria-pressed="false">Quartiers</button>
             </div>
-            <div class="evo-head__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+            <div class="evo-head__search"><ObsSearch placeholder="Rechercher par nom (ex. Endoume, La Plaine)" /></div>
           </div>
           <nav class="evo-zones" aria-label="Choisir un arrondissement" data-evo-arr>
             {zones.map((z) => <a href={`#evo-${z.code}`} data-code={z.code}>{z.code === '13000' ? 'Marseille' : z.label.replace('Marseille ', '')}</a>)}
           </nav>
-          <label class="evo-qpick" data-evo-q hidden><span class="sr-only">Choisir un quartier</span>
+          <label class="evo-qpick" data-evo-q hidden><span class="evo-qpick__l">Choisir un quartier</span>
             <select data-evo-qsel>
               <option value="">Choisir un quartier…</option>
               {qByArr.map((g) => <optgroup label={g.label}>{g.qs.map((q) => <option value={q.code}>{q.name}</option>)}</optgroup>)}
@@ -168,7 +168,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
       head.querySelector('[data-evo-q]').hidden = lv !== 'q';
       head.querySelector('[data-evo-allbox]').hidden = lv !== 'a';
     }
-    function select(code, scroll) {
+    function select(code, scroll, keepUrl) {
       var el = document.getElementById('evo-' + code); if (!el || !el.classList.contains('evo-zone')) return false;
       list.querySelectorAll('.evo-zone.is-current').forEach(function (z) { z.classList.remove('is-current'); });
       el.classList.add('is-current');
@@ -176,7 +176,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
       head.querySelector('[data-evo-name]').textContent = el.getAttribute('data-name');
       head.querySelectorAll('[data-evo-arr] a').forEach(function (a) { var on = a.getAttribute('data-code') === code; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       if (lv === 'q') qsel.value = code;
-      history.replaceState(null, '', '#evo-' + code);
+      if (!keepUrl) history.replaceState(null, '', '#evo-' + code);
       if (scroll) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
       return true;
     }
@@ -191,8 +191,10 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
     }); });
     qsel.addEventListener('change', function () { if (qsel.value) select(qsel.value, false); });
     window.obsOpen = function (kind, code) { return select(code, true); };
-    var m = location.hash.match(/^#evo-(\d{5,7})$/);
-    if (!(m && select(m[1], false))) select('13000', false);
+    // Default view leaves the URL alone (writing a hash before load made the browser jump to it: FABLE 03/12).
+    function fromHash() { var m = location.hash.match(/^#evo-(\d{5,7})$/); return m ? select(m[1], false, true) : false; }
+    if (!fromHash()) select('13000', false, true);
+    window.addEventListener('hashchange', function () { if (fromHash()) head.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   })();
   </script>
 </BaseLayout>

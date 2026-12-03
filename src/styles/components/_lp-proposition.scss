@@ -744,3 +744,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 .exp__bar { gap: 6px; padding-bottom: 4px; }
 .exp__row--periods { flex-wrap: nowrap; gap: 12px; .exp__periods { flex: 0 1 auto; min-width: 0; } .exp__period { flex: 1 1 auto; min-width: 160px; line-height: 1.3; } }
 @media (max-width: 900px) { .exp__row--periods { flex-wrap: wrap; } }
+
+.evo-qpick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; &[hidden] { display: none; } }
+.evo-qpick__l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .6); }
+.evo-chart { overflow: visible; }

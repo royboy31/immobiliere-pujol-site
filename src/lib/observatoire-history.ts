@@ -71,7 +71,7 @@ export const sameStartGaps = (pts: Point[]) => {
 };
 
 // ---- Chart geometry (server-rendered SVG, readable without JS) ----
-const W = 900, PAD_L = 64, PAD_R = 24, TOP = 34, PLOT_H = 220;
+const W = 900, PAD_L = 64, PAD_R = 24, TOP = 48, PLOT_H = 220; // TOP leaves room for the value above the highest point
 // Time axis follows the data (the projection grows as scans are validated): first start year to last end year.
 const Y0 = Number(periods[0]?.start.slice(0, 4) ?? 2015), Y1 = Number(periods[periods.length - 1]?.end.slice(0, 4) ?? 2026) + 1;
 const X0 = Date.UTC(Y0, 0, 1), X1 = Date.UTC(Y1, 0, 1);
