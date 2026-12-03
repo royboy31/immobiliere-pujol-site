@@ -22,6 +22,7 @@ const fill = (scale: number[], v?: number | null) => {
 <section class="exp" data-exp aria-label="Explorateur des prix au m² à Marseille">
   <div class="exp__main">
     <div class="exp__bar">
+      <h1 class="exp__h1">Prix immobilier à Marseille <span>Observatoire des prix · Analyse Immobilière Pujol</span></h1>
       <div class="exp__row">
         <div class="exp__seg" role="group" aria-label="Niveau de la carte">
           <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
@@ -72,7 +73,7 @@ const fill = (scale: number[], v?: number | null) => {
   var root = document.querySelector('[data-exp]'); if (!root) return;
   var D = JSON.parse(document.getElementById('exp-data').textContent);
   root.classList.add('is-js');
-  var S = { level: 'a', period: { a: D.a.periods[D.a.periods.length - 1].id, q: D.q.periods[D.q.periods.length - 1].id }, rooms: 'all', zone: null, tab: 'prix', pin: null };
+  var S = { open: false, level: 'a', period: { a: D.a.periods[D.a.periods.length - 1].id, q: D.q.periods[D.q.periods.length - 1].id }, rooms: 'all', zone: null, tab: 'prix', pin: null };
   var eur = function (n) { return Math.round(n).toLocaleString('fr-FR') + ' €'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var na = '<span class="obs-na">' + NA + '</span>';
@@ -106,6 +107,7 @@ const fill = (scale: number[], v?: number | null) => {
     var box = root.querySelector('[data-periods]'); box.hidden = false;
     box.innerHTML = L().periods.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
     root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label;
+    var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
     var rl = root.querySelector('.exp__rooms'); rl.hidden = !p.rooms; root.querySelector('[data-rooms]').value = rooms;
     // Legend (fixed scale)
     var sc = L().scale;
@@ -116,26 +118,49 @@ const fill = (scale: number[], v?: number | null) => {
     var v = val(lv, periodId, code, rooms), all = val(lv, periodId, code, 'all');
     return { v: v, all: all };
   }
+  function peek(name, m2) {
+    // Mobile bottom sheet: collapsed to one line by default (FABLE 03/12), opens on tap.
+    return '<div class="exp__peek"><span class="exp__peek-n">' + esc(name) + '</span><span class="exp__peek-v">' + (m2 ? eur(m2) + ' le m²' : NA) + '</span><button type="button" class="exp__peek-b" data-sheet aria-expanded="' + S.open + '">' + (S.open ? 'Réduire' : 'Voir le détail') + '</button></div>';
+  }
+  function cityPanel(p) {
+    var lv = S.level, c = (D.a.values[p.id] || {})['13000'] || {};
+    var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique']].map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((S.tab === 'hist') === (t[0] === 'hist')) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var h = peek('Marseille', c.m2) + '<div class="exp__body"><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">Toute la ville · appartements anciens</p>' + tabs;
+    if (S.tab === 'hist') { var keep = S.zone; S.zone = '13000'; h += tabHist('a', p, true); S.zone = keep; }
+    else {
+      h += '<p class="exp__sub">' + esc(p.label) + '</p><p class="exp__big"><span>Prix médian au m², toutes tailles</span><strong>' + (c.m2 ? eur(c.m2) : na) + '</strong></p>' +
+        '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (c.price ? eur(c.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (c.surf ? c.surf + ' m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (c.sales ? Math.round(c.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
+      // Top 3 of the period at the current map level (published medians only).
+      var vals = D[lv].values[p.id] || {}, list = Object.keys(D[lv].names).map(function (k) { return [k, vals[k] && vals[k].m2]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
+      if (list.length >= 6) {
+        var li = function (x) { return '<li><button type="button" data-pick="' + x[0] + '">' + esc(D[lv].names[x[0]].n) + '</button><span>' + eur(x[1]) + '</span></li>'; };
+        h += '<div class="exp__top"><div><h3>Les moins chers</h3><ol>' + list.slice(0, 3).map(li).join('') + '</ol></div><div><h3>Les plus chers</h3><ol>' + list.slice(-3).reverse().map(li).join('') + '</ol></div></div>';
+      }
+      h += '<p class="exp__hint">Cliquez ' + (lv === 'a' ? 'un arrondissement' : 'un quartier') + ' sur la carte pour voir son prix, son historique et le comparer.</p>';
+    }
+    return h + '</div>';
+  }
   function panel() {
     var box = root.querySelector('[data-panel]'), lv = S.level, p = P();
-    if (!S.zone) {
-      var c = D.city[p.id];
-      box.innerHTML = '<p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">' + esc(p.label) + '</p>' +
-        '<p class="exp__big"><span>Prix médian au m², appartements anciens</span><strong>' + (c ? eur(c) : na) + '</strong></p>' +
-        '<p class="exp__hint">Choisissez ' + (lv === 'a' ? 'un arrondissement' : 'un quartier') + ' sur la carte pour voir son prix, son historique et le comparer.</p>';
-      return;
-    }
-    var n = D[lv].names[S.zone];
+    box.classList.toggle('is-open', S.open);
+    if (!S.zone) { box.innerHTML = cityPanel(p); bindPanel(box, lv); return; }
+    var n = D[lv].names[S.zone], cur = val(lv, p.id, S.zone, 'all');
     var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique'], ['comp', 'Comparer']].map(function (t) {
       return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    var h = '<button type="button" class="exp__close" aria-label="Fermer le détail">×</button><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
+    var h = peek(n.n, cur && cur.m2) + '<div class="exp__body"><button type="button" class="exp__close" aria-label="Fermer le détail">×</button><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
     if (S.tab === 'prix') h += tabPrix(lv, p, n);
     else if (S.tab === 'hist') h += tabHist(lv, p);
     else h += tabComp(lv, p);
-    box.innerHTML = h;
-    box.querySelector('.exp__close').addEventListener('click', function () { S.zone = null; paint(); });
+    box.innerHTML = h + '</div>';
+    bindPanel(box, lv);
+  }
+  function bindPanel(box, lv) {
+    var cl = box.querySelector('.exp__close'); if (cl) cl.addEventListener('click', function () { S.zone = null; S.tab = 'prix'; paint(); });
     box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); panel(); }); });
-    box.querySelectorAll('[data-goto-period]').forEach(function (b) { b.addEventListener('click', function () { S.period[lv] = b.getAttribute('data-goto-period'); S.tab = 'prix'; paint(); }); });
+    box.querySelectorAll('[data-goto-period]').forEach(function (b) { b.addEventListener('click', function () { S.period[lv] = b.getAttribute('data-goto-period'); S.tab = S.zone ? 'prix' : 'prix'; paint(); }); });
+    box.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-pick')); }); });
+    var sh = box.querySelector('[data-sheet]'); if (sh) sh.addEventListener('click', function () { S.open = !S.open; panel(); });
     var pinB = box.querySelector('[data-pin]'); if (pinB) pinB.addEventListener('click', function () { S.pin = { level: lv, code: S.zone }; panel(); paint(); });
     var unB = box.querySelector('[data-unpin]'); if (unB) unB.addEventListener('click', function () { S.pin = null; paint(); });
   }
@@ -157,7 +182,7 @@ const fill = (scale: number[], v?: number | null) => {
   function actions(n) {
     return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a><a class="mag-btn mag-btn--line" href="' + D.estimation + '">Estimer mon bien</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
   }
-  function tabHist(lv, p) {
+  function tabHist(lv, p, city) {
     var sc = D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
     var h = '<p class="exp__sub">Prix médian au m², toutes tailles, une période par année. Points non reliés : les périodes ne se suivent pas toutes.</p><ol class="exp__hist">';
     D[lv].periods.forEach(function (x) {
@@ -176,7 +201,7 @@ const fill = (scale: number[], v?: number | null) => {
     h += a === b ? '<p>Choisissez une autre zone sur la carte pour la comparer à ' + esc(D[lv].names[a].n) + '.</p>' : '<div class="exp__cmp">' + col(a) + col(b) + '</div>';
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
   }
-  function select(code) { S.zone = code; if (S.pin && S.tab !== 'comp') S.tab = 'comp'; paint(); if (window.matchMedia('(max-width: 900px)').matches) root.querySelector('[data-panel]').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); }
   root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') === S.level) select(a.getAttribute('data-code')); }); });
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     var yr = P().year, other = D[lv].periods, match = other.find(function (x) { return x.year === yr; });

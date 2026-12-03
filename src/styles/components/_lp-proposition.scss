@@ -677,3 +677,24 @@ $p-slate-soft:  rgb(226, 232, 235);
 .exp__cmp-big { font-size: 24px; font-weight: 700; margin: 0 0 6px; small { font-size: 12px; font-weight: 400; margin-left: 4px; } }
 .exp__unpin { border: 0; background: none; text-decoration: underline; cursor: pointer; color: $p-ink; padding: 0; font-size: 14px; }
 .obs-hero--below { padding: 36px 0 24px; }
+
+// Explorer, FABLE review 03/12: compact title in the bar, bigger map, Marseille panel by default,
+// active year scrolled into view, mobile sheet collapsed to one line.
+.exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(104, 120, 36); margin-top: 2px; } }
+.exp__periods { position: relative; -webkit-mask-image: linear-gradient(to right, #000 92%, transparent); mask-image: linear-gradient(to right, #000 92%, transparent); padding-right: 24px; }
+.exp__peek { display: none; align-items: center; gap: 10px; font-size: 14px;
+  .exp__peek-n { font-weight: 700; } .exp__peek-v { flex: 1; color: rgba($p-ink, .8); }
+  .exp__peek-b { border: 0; background: $p-ink; color: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; } }
+.exp__top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 8px;
+  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .65); margin: 0 0 6px; }
+  ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; }
+  li { display: list-item; } li button { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: rgba($p-green, .6); text-underline-offset: 3px; }
+  li button:focus-visible { outline: 2px solid $p-green; } li span { float: right; font-weight: 700; } }
+.exp { height: calc(100svh - 80px); }
+@media (max-width: 900px) {
+  .exp__h1 { font-size: 18px; }
+  .exp__map { height: calc(100svh - 300px); min-height: 300px; }
+  .exp__peek { display: flex; }
+  .exp__panel { max-height: 70svh; }
+  .exp__panel:not(.is-open) { overflow: hidden; padding-top: 10px; padding-bottom: 10px; .exp__body { display: none; } }
+}
