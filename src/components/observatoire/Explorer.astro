@@ -38,7 +38,7 @@ const fill = (scale: number[], v?: number | null) => {
         <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
       </div>
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
-      <p class="exp__period" data-period-label>Ventes de {lastA.label.replace(/^ventes /, '')}</p>
+      <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
     </div>
     <div class="exp__map">
       <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
@@ -171,7 +171,12 @@ const fill = (scale: number[], v?: number | null) => {
     h += '<p class="exp__big"><span>Prix médian au m²' + (rooms !== 'all' ? ', ' + esc(roomLabel(rooms).toLowerCase()) : ', toutes tailles') + '</span><strong>' + (v && v.m2 ? eur(v.m2) : na) + '</strong></p>';
     var c = D.city[p.id];
     if (c && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + ' % ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
-    h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + ' m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
+    // Under a size filter, price and surface follow the chosen size; the sales count is only published for all
+    // sizes, so it stays global and says so (Codex 03/12: never derive a count from the shares).
+    var sz = rooms !== 'all' ? (v || {}) : all, szl = rooms !== 'all' ? ' (' + esc(roomLabel(rooms).toLowerCase()) + ')' : '';
+    var fmtSh = function (x) { return x != null ? String(x).replace('.', ',') + '\u00a0% des ventes' : NA; };
+    if (rooms !== 'all') h += '<dl class="exp__dl"><div><dt>Prix médian' + szl + '</dt><dd>' + (sz.price ? eur(sz.price) : na) + '</dd></div><div><dt>Surface médiane' + szl + '</dt><dd>' + (sz.surf ? sz.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Part' + szl + '</dt><dd>' + fmtSh(sz.share) + '</dd></div></dl><p class="exp__small">Ventes analysées, toutes tailles : ' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : NA) + '</p>';
+    else h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
     if (p.rooms) {
       h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
       D.rooms.forEach(function (r) { var x = (D[lv].rooms[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + ' %' : na) + '</td></tr>'; });
@@ -196,7 +201,8 @@ const fill = (scale: number[], v?: number | null) => {
     if (!S.pin || S.pin.level !== lv) return '<p class="exp__sub">' + esc(p.label) + '</p><p>Épinglez cette zone, puis choisissez-en une autre sur la carte : les deux s’affichent côte à côte pour la même période.</p><button type="button" class="mag-btn" data-pin>Épingler ' + esc(D[lv].names[S.zone].n) + '</button>';
     var a = S.pin.code, b = S.zone, rooms = p.rooms ? S.rooms : 'all';
     var col = function (code) { var v = val(lv, p.id, code, rooms), all = val(lv, p.id, code, 'all'), n = D[lv].names[code];
-      return '<div class="exp__cmp-col"><h3>' + esc(n.n) + '</h3><p class="exp__cmp-big">' + (v && v.m2 ? eur(v.m2) + '<small>le m²</small>' : na) + '</p><dl><dt>Prix médian</dt><dd>' + (all && all.price ? eur(all.price) : na) + '</dd><dt>Surface</dt><dd>' + (all && all.surf ? all.surf + ' m²' : na) + '</dd><dt>Ventes</dt><dd>' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></dl></div>'; };
+      var sz = rooms !== 'all' ? (v || {}) : (all || {}), szl = rooms !== 'all' ? ' (' + esc(roomLabel(rooms).toLowerCase()) + ')' : '';
+      return '<div class="exp__cmp-col"><h3>' + esc(n.n) + '</h3><p class="exp__cmp-big">' + (v && v.m2 ? eur(v.m2) + '<small>le m²</small>' : na) + '</p><dl><dt>Prix médian</dt><dd>' + (sz.price ? eur(sz.price) : na) + '</dd><dt>Surface</dt><dd>' + (sz.surf ? sz.surf + '\u00a0m²' : na) + '</dd>' + (rooms !== 'all' ? '<dt>Part</dt><dd>' + (sz.share != null ? String(sz.share).replace('.', ',') + '\u00a0%' : na) + '</dd></dl><p class="exp__small">Ventes, toutes tailles : ' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : NA) + '</p>' : '<dt>Ventes</dt><dd>' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></dl>') + '</div>'; };
     var h = '<p class="exp__sub">' + esc(p.label) + (rooms !== 'all' ? ' · ' + esc(roomLabel(rooms)) : '') + '</p>';
     h += a === b ? '<p>Choisissez une autre zone sur la carte pour la comparer à ' + esc(D[lv].names[a].n) + '.</p>' : '<div class="exp__cmp">' + col(a) + col(b) + '</div>';
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';

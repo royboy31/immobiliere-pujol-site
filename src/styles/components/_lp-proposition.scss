@@ -698,3 +698,5 @@ $p-slate-soft:  rgb(226, 232, 235);
   .exp__panel { max-height: 70svh; }
   .exp__panel:not(.is-open) { overflow: hidden; padding-top: 10px; padding-bottom: 10px; .exp__body { display: none; } }
 }
+
+.exp__small { margin: -6px 0 10px; font-size: 12px; color: rgba($p-ink, .65); }
