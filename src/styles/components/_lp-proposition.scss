@@ -748,3 +748,48 @@ $p-slate-soft:  rgb(226, 232, 235);
 .evo-qpick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; &[hidden] { display: none; } }
 .evo-qpick__l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .6); }
 .evo-chart { overflow: visible; }
+
+// ── Explorer full screen (Roy/FABLE 03/12): the map fills the whole width and the rest of the screen;
+// toolbar, panel, legend and zoom controls float on it.
+.exp.exp--full { display: block; position: relative; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); padding: 0; height: calc(100dvh - 120px); min-height: 420px; overflow: hidden; background: rgb(233, 238, 240); box-sizing: border-box;
+  .exp__map { position: absolute; inset: 0; height: auto; touch-action: none; cursor: grab;
+    &.is-dragging { cursor: grabbing; }
+    .exp__svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; } }
+  .exp__area, .obs-arr-line { vector-effect: non-scaling-stroke; }
+  .exp__float { position: absolute; z-index: 5; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px); border-radius: 14px; box-shadow: 0 8px 28px rgba($p-ink, .16); }
+  .exp__bar { top: 14px; left: 14px; max-width: min(620px, calc(100% - 430px)); padding: 10px 12px; display: grid; gap: 8px; }
+  .exp__more { display: grid; gap: 8px; }
+  .exp__filters-b { display: none; }
+  .exp__legend { left: 14px; bottom: 14px; margin: 0; padding: 8px 12px; max-width: min(620px, calc(100% - 430px)); }
+  .exp__ctrl { right: 410px; bottom: 14px; display: flex; flex-direction: column; overflow: hidden;
+    &[hidden] { display: none; }
+    button { width: 38px; height: 38px; border: 0; border-bottom: 1px solid rgba($p-ink, .1); background: transparent; font-size: 18px; font-weight: 700; color: $p-ink; cursor: pointer; }
+    button:last-child { border-bottom: 0; } button:hover, button:focus-visible { background: $p-green-soft; } button[hidden] { display: none; } }
+  .exp__panel { top: 14px; right: 14px; bottom: 14px; width: 380px; max-height: none; margin: 0; overflow-y: auto; border: 0; }
+  &.is-fullscreen { height: 100vh; margin: 0; width: 100vw; }
+  @media (max-width: 900px) {
+    height: calc(100dvh - 110px);
+    .exp__bar { top: 8px; left: 8px; right: 8px; max-width: none; padding: 8px; gap: 6px; }
+    .exp__row { flex-wrap: nowrap; }
+    .exp__search { display: none; }
+    .exp__filters-b { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-weight: 600; font-size: 14px; color: $p-ink; }
+    .exp__more { display: none; }
+    &.is-filters { .exp__more { display: grid; } .exp__search { display: block; } .exp__row:first-child { flex-wrap: wrap; } }
+    .exp__period { font-size: 12px; }
+    .exp__legend { display: none; }
+    .exp__ctrl { right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); }
+    .exp__panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; position: absolute; max-height: 62%; border-radius: 16px 16px 0 0; }
+  }
+}
+
+// Desktop toolbar: a compact strip across the top (left of the panel) so the map keeps the height.
+@media (min-width: 901px) {
+  .exp.exp--full {
+    .exp__bar { left: 14px; right: 408px; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; }
+    .exp__row, .exp__more, .exp__row--filters { display: contents; }
+    .exp__seg { order: 1; } .exp__pills[data-types] { order: 2; } .exp__pills[data-rooms] { order: 3; } .exp__rooms-na { order: 4; }
+    .exp__periods { order: 5; flex: 1 1 320px; min-width: 0; } .exp__period { order: 6; flex: 0 1 auto; margin: 0; }
+    .exp__search { order: 7; flex: 0 1 240px; min-width: 200px; }
+    .exp__lbl { display: none; }
+  }
+}

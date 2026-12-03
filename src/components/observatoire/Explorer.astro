@@ -19,17 +19,36 @@ const fill = (scale: number[], v?: number | null) => {
   return D.colors[Math.max(0, Math.min(D.colors.length - 1, i - 1))];
 };
 ---
-<section class="exp" data-exp aria-label="Explorateur des prix au m² à Marseille">
-  <div class="exp__main">
-    <div class="exp__bar">
-      <h1 class="exp__h1">Prix immobilier à Marseille <span>Observatoire des prix · Analyse Immobilière Pujol</span></h1>
-      <div class="exp__row">
-        <div class="exp__seg" role="group" aria-label="Niveau de la carte">
-          <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
-          <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
-        </div>
-        <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+<section class="exp exp--full" data-exp aria-label="Explorateur des prix au m² à Marseille">
+  <div class="exp__map" data-map>
+    <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
+      {ARRONDISSEMENT_SHAPES.map((a) => (
+        <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
+          <path class="exp__area" d={a.d} style={`fill: ${fill(D.a.scale, D.a.values[lastA.id]?.[a.code]?.m2)}`}><title>{D.a.names[a.code].n}</title></path>
+          <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>
+        </a>
+      ))}
+    </svg>
+    <svg class="obs-map obs-map--q exp__svg exp__svg--q" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 111 quartiers de Marseille" hidden>
+      {QUARTIER_SHAPES.map((s) => (
+        <a href={`${D.base}/quartiers/#q${s.code}`} data-zone="q" data-code={s.code} aria-label={`${s.name} (${s.arr}) : voir les prix`}>
+          <path class="exp__area exp__area--q" d={s.d} style={`fill: ${fill(D.q.scale, D.q.values[lastQ.id]?.[s.code]?.m2)}`}><title>{s.name} ({s.arr})</title></path>
+        </a>
+      ))}
+      {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
+    </svg>
+  </div>
+  <div class="exp__bar exp__float">
+    <h1 class="sr-only">Prix immobilier à Marseille, observatoire des prix, Analyse Immobilière Pujol</h1>
+    <div class="exp__row">
+      <div class="exp__seg" role="group" aria-label="Niveau de la carte">
+        <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
+        <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
       </div>
+      <button type="button" class="exp__filters-b" data-filters aria-expanded="false">Filtres</button>
+      <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+    </div>
+    <div class="exp__more" data-more>
       <div class="exp__row exp__row--filters">
         <div class="exp__pills" role="group" aria-label="Type de bien" data-types>
           <span class="exp__lbl">Type</span>
@@ -44,32 +63,18 @@ const fill = (scale: number[], v?: number | null) => {
         </div>
         <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non publié pour cette période</span>
       </div>
-      <div class="exp__row exp__row--periods">
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
-      <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
-      </div>
     </div>
-    <div class="exp__map">
-      <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
-        {ARRONDISSEMENT_SHAPES.map((a) => (
-          <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
-            <path class="exp__area" d={a.d} style={`fill: ${fill(D.a.scale, D.a.values[lastA.id]?.[a.code]?.m2)}`}><title>{D.a.names[a.code].n}</title></path>
-            <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>
-          </a>
-        ))}
-      </svg>
-      <svg class="obs-map obs-map--q exp__svg exp__svg--q" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 111 quartiers de Marseille" hidden>
-        {QUARTIER_SHAPES.map((s) => (
-          <a href={`${D.base}/quartiers/#q${s.code}`} data-zone="q" data-code={s.code} aria-label={`${s.name} (${s.arr}) : voir les prix`}>
-            <path class="exp__area exp__area--q" d={s.d} style={`fill: ${fill(D.q.scale, D.q.values[lastQ.id]?.[s.code]?.m2)}`}><title>{s.name} ({s.arr})</title></path>
-          </a>
-        ))}
-        {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
-      </svg>
-      <ul class="exp__legend" data-legend aria-label="Légende : prix médian au m²"></ul>
-    </div>
+    <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
   </div>
-  <aside class="exp__panel" data-panel aria-live="polite">
+  <ul class="exp__legend exp__float" data-legend aria-label="Légende : prix médian au m²"></ul>
+  <div class="exp__ctrl exp__float" role="group" aria-label="Zoom de la carte" data-ctrl hidden>
+    <button type="button" data-zoom="in" aria-label="Zoomer">+</button>
+    <button type="button" data-zoom="out" aria-label="Dézoomer">−</button>
+    <button type="button" data-zoom="reset" aria-label="Recentrer la carte">⟲</button>
+    <button type="button" data-fullscreen aria-label="Plein écran">⛶</button>
+  </div>
+  <aside class="exp__panel exp__float" data-panel aria-live="polite">
     <div class="exp__panel-static">
       <p class="exp__hint">Choisissez un arrondissement ou un quartier sur la carte pour voir son prix, son historique et le comparer.</p>
       <p class="exp__hint exp__hint--nojs">Les prix de chaque zone sont dans les pages <a href={`${D.base}/arrondissements/`}>Arrondissements</a> et <a href={`${D.base}/quartiers/`}>Quartiers</a>.</p>
@@ -249,7 +254,7 @@ const fill = (scale: number[], v?: number | null) => {
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
   }
   function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); }
-  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') === S.level) select(a.getAttribute('data-code')); }); });
+  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); if (S.level === 'a' && vb0) zoomTo(a.querySelector('path').getBBox()); }); });
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
     S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
@@ -262,13 +267,72 @@ const fill = (scale: number[], v?: number | null) => {
     S.tab = 'prix'; select(code); return true;
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) { S.zone = null; paint(); } });
-  // Desktop: the explorer fills what is left of the screen under the page header (no scrolling needed).
+  // Full-screen map (Roy/FABLE 03/12): the explorer fills the rest of the screen under the site header,
+  // the map fills it with no letterbox, and supports wheel/pinch zoom, drag to pan, + / − / recentrer,
+  // click-to-zoom on an arrondissement, and the Fullscreen API.
+  var mapEl = root.querySelector('[data-map]'), svgs = root.querySelectorAll('.exp__svg');
+  var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vb = null, userMoved = false;
   function fit() {
-    if (window.matchMedia('(max-width: 900px)').matches) { root.style.height = ''; return; }
-    var top = root.getBoundingClientRect().top + window.scrollY;
-    root.style.height = Math.max(480, window.innerHeight - Math.min(top, window.innerHeight * 0.4) - 8) + 'px';
+    if (!document.fullscreenElement) {
+      var top = root.getBoundingClientRect().top + window.scrollY;
+      root.style.height = Math.max(420, window.innerHeight - Math.min(top, window.innerHeight * 0.45)) + 'px';
+    } else root.style.height = '';
+    var r = mapEl.getBoundingClientRect(), ar = r.width / Math.max(1, r.height), w = B[2], h = B[3];
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    var keep = vb && vb0 && userMoved ? { cx: vb[0] + vb[2] / 2, cy: vb[1] + vb[3] / 2, z: vb[2] / vb0[2] } : null;
+    // Desktop: fit the city into the area left free by the floating toolbar (top) and panel (right).
+    var desk = !window.matchMedia('(max-width: 900px)').matches;
+    var fx = 0, fy = 0, fw = r.width, fh = r.height;
+    if (desk) { var bar = root.querySelector('.exp__bar'); fy = bar.offsetTop + bar.offsetHeight + 8; fw = r.width - 408; fh = r.height - fy - 50; }
+    var sc = Math.max(B[2] / Math.max(1, fw), B[3] / Math.max(1, fh)) * 1.04;
+    w = r.width * sc; h = r.height * sc;
+    vb0 = [B[0] + B[2] / 2 - (fx + fw / 2) * sc, B[1] + B[3] / 2 - (fy + fh / 2) * sc, w, h];
+    vb = keep ? [keep.cx - w * keep.z / 2, keep.cy - h * keep.z / 2, w * keep.z, h * keep.z] : vb0.slice();
+    apply();
   }
-  fit(); window.addEventListener('resize', fit);
+  function apply() { var v = vb.map(function (n) { return n.toFixed(2); }).join(' '); svgs.forEach(function (s) { s.setAttribute('viewBox', v); }); }
+  function toSvg(clientX, clientY) { var r = mapEl.getBoundingClientRect(); return [vb[0] + (clientX - r.left) / r.width * vb[2], vb[1] + (clientY - r.top) / r.height * vb[3]]; }
+  function zoom(f, px, py) {
+    userMoved = true;
+    var nw = Math.min(vb0[2], Math.max(vb0[2] / 14, vb[2] * f)), k = nw / vb[2];
+    if (px === undefined) { px = vb[0] + vb[2] / 2; py = vb[1] + vb[3] / 2; }
+    vb = [px - (px - vb[0]) * k, py - (py - vb[1]) * k, vb[2] * k, vb[3] * k]; apply();
+  }
+  function zoomTo(bb) {
+    userMoved = true;
+    var pad = 1.35, ar = vb0[2] / vb0[3], w = bb.width * pad, h = bb.height * pad;
+    if (w / h < ar) w = h * ar; else h = w / ar;
+    w = Math.min(w, vb0[2]); h = w / ar;
+    vb = [bb.x + bb.width / 2 - w / 2, bb.y + bb.height / 2 - h / 2, w, h]; apply();
+  }
+  mapEl.addEventListener('wheel', function (e) { e.preventDefault(); var p = toSvg(e.clientX, e.clientY); zoom(e.deltaY > 0 ? 1.18 : 1 / 1.18, p[0], p[1]); }, { passive: false });
+  var ptrs = {}, moved = 0, last = null, pinch = null;
+  mapEl.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = [e.clientX, e.clientY]; moved = 0; last = [e.clientX, e.clientY]; pinch = null; });
+  mapEl.addEventListener('pointermove', function (e) {
+    if (!ptrs[e.pointerId]) return; ptrs[e.pointerId] = [e.clientX, e.clientY];
+    var ids = Object.keys(ptrs), r = mapEl.getBoundingClientRect();
+    if (ids.length === 2) {
+      var a = ptrs[ids[0]], b = ptrs[ids[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = toSvg((a[0] + b[0]) / 2, (a[1] + b[1]) / 2);
+      if (pinch) zoom(pinch / d, m[0], m[1]); pinch = d; moved += 10; return;
+    }
+    var dx = e.clientX - last[0], dy = e.clientY - last[1]; last = [e.clientX, e.clientY]; moved += Math.abs(dx) + Math.abs(dy);
+    if (moved > 4) { userMoved = true; vb[0] -= dx / r.width * vb[2]; vb[1] -= dy / r.height * vb[3]; apply(); mapEl.classList.add('is-dragging'); }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (t) { mapEl.addEventListener(t, function (e) { delete ptrs[e.pointerId]; pinch = null; mapEl.classList.remove('is-dragging'); }); });
+  mapEl.addEventListener('click', function (e) { if (moved > 4) { e.preventDefault(); e.stopPropagation(); } }, true);
+  root.querySelector('[data-ctrl]').hidden = false;
+  root.querySelector('[data-zoom="in"]').addEventListener('click', function () { zoom(1 / 1.4); });
+  root.querySelector('[data-zoom="out"]').addEventListener('click', function () { zoom(1.4); });
+  root.querySelector('[data-zoom="reset"]').addEventListener('click', function () { userMoved = false; vb = vb0.slice(); apply(); });
+  var fsB = root.querySelector('[data-fullscreen]');
+  if (!root.requestFullscreen) fsB.hidden = true;
+  fsB.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () {}); });
+  document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
+  // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
+  var fb = root.querySelector('[data-filters]');
+  fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  fit(); window.addEventListener('resize', fit); window.addEventListener('load', fit);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();
 })();
 </script>
