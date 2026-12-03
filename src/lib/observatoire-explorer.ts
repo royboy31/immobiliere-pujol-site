@@ -9,6 +9,7 @@ import { EDITIONS, ROOM_LABELS, findRow, type RoomCategory } from '../data/obser
 import { ARRONDISSEMENT_SHAPES } from '../data/marseille-arrondissements-map';
 import { QUARTIER_SHAPES } from '../data/marseille-quartiers-map';
 import QUARTIER_LINKS from './observatoire-quartier-links.json';
+import TYPES from './observatoire-types.json';
 import { BASE, ESTIMATION, arrLabel, listingUrl, ord } from './observatoire-view';
 
 type V = { m2?: number | null; price?: number | null; surf?: number | null; sales?: number | null };
@@ -63,6 +64,19 @@ const allA = [...Object.values(aValues).flatMap((r) => Object.entries(r).filter(
 const allQ = [...Object.values(qValues).flatMap((r) => Object.values(r).map((v) => v?.m2)),
   ...Object.values(qRooms).flatMap((r) => Object.values(r).map((v) => v?.m2))].filter((v): v is number => typeof v === 'number');
 
+// Other property types (current edition only, all sizes): old houses coloured by median sale price (no
+// €/m² published, never derived), new apartments by €/m². Own scale per type and level (different metrics).
+const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [string, any]) => {
+  const metric = t.metric === 'median_sale_price_eur' ? 'price' : 'm2';
+  const pick = (rows: Record<string, any>, skipCity: boolean) => Object.entries(rows).filter(([c, v]) => v && (!skipCity || c !== '13000')).map(([, v]) => v[metric]).filter((v: any) => typeof v === 'number');
+  const sc = (vals: number[]) => {
+    if (vals.length < 2) return vals.length ? [vals[0] - 1, vals[0] + 1] : [0, 1];
+    const step = metric === 'price' ? 10000 : 250;
+    const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
+    return Array.from({ length: 8 }, (_, i) => Math.round((lo + ((hi - lo) * i) / 7) / 10) * 10);
+  };
+  return [k, { metric, a: t.a, q: t.q, scale: { a: sc(pick(t.a, true)), q: sc(pick(t.q, false)) } }];
+}));
 const qLinks = QUARTIER_LINKS as Record<string, { href: string; exact: boolean }>;
 export const explorerData = () => ({
   base: BASE, estimation: ESTIMATION,
@@ -79,5 +93,6 @@ export const explorerData = () => ({
       return [s.code, { n: s.name, s: `${arrLabel(s.arr)} (${s.arr})`, arr: s.arr, page: `${BASE}/${s.arr}/`, listing: l.href, listingLabel: l.exact ? 'Voir les biens à vendre ici' : `Biens à vendre dans le ${ord(Number(s.arr.slice(3)))}` }];
     })),
   },
+  types: typeData, typesPeriod: { start: TYPES.start, end: TYPES.end },
   city: Object.fromEntries([...aPeriods, ...qPeriods].map((p) => [p.id, cityPts.find((c) => pid(c) === p.id)?.m2 ?? null])),
 });

@@ -7,7 +7,8 @@ import { readFileSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
 const qi = args.indexOf('--quartiers');
 const qFile = qi >= 0 ? args[qi + 1] : undefined;
-const cores = (qi >= 0 ? args.slice(0, qi).concat(args.slice(qi + 2)) : args);
+let cores = (qi >= 0 ? args.slice(0, qi).concat(args.slice(qi + 2)) : args);
+const tIdx = cores.indexOf('--types'); if (tIdx >= 0) cores = cores.slice(0, tIdx).concat(cores.slice(tIdx + 2));
 if (!cores.length || [...cores, qFile].some((f) => f && /PRIVATE/i.test(f))) {
   console.error('usage: node scripts/sync-observatoire-history.mjs <core.json> [...] [--quartiers <quartiers.json>] (never a PRIVATE file)'); process.exit(1);
 }
@@ -38,4 +39,24 @@ if (qFile) {
   }).sort((a, b) => a.start.localeCompare(b.start));
   writeFileSync('src/lib/observatoire-quartier-history.json', JSON.stringify({ note: 'Validated quartier history (Codex, FABLE cross-check): 111 official quartiers, old apartments, all sizes. null = not published for that period. Public values only.', editions: q }, null, 1) + '\n');
   console.log(`${q.length} quartier periods written`);
+}
+
+// --types <CURRENT_PROPERTY_TYPES_VALIDATED_PROJECTION.json>: current-edition old houses and new apartments
+// (all sizes only) -> src/lib/observatoire-types.json. Houses carry no price per m² (never derived).
+const ti = process.argv.indexOf('--types');
+if (ti >= 0) {
+  const f = process.argv[ti + 1];
+  if (!f || /PRIVATE/i.test(f)) { console.error('--types needs the validated projection (never a PRIVATE file)'); process.exit(1); }
+  const d = JSON.parse(readFileSync(f, 'utf8'));
+  if (d.category !== 'all') throw new Error('types: expected all sizes only');
+  const row = (r) => (r.status === 'published' ? {
+    m2: num(r.values.median_price_per_sqm_eur), price: num(r.values.median_sale_price_eur), surf: num(r.values.median_living_area_sqm),
+    plot: num(r.values.median_plot_area_sqm), sales: num(r.values.sales_count),
+  } : null);
+  const types = Object.fromEntries(d.types.map((t) => {
+    if (t.property_type === 'older_house' && [t.marseille, ...t.arrondissements, ...t.quartiers].some((r) => r.values.median_price_per_sqm_eur != null)) throw new Error('houses must not carry a price per m²');
+    return [t.property_type, { metric: t.map_metric, a: Object.fromEntries([t.marseille, ...t.arrondissements].map((r) => [r.area_code, row(r)])), q: Object.fromEntries(t.quartiers.map((r) => [r.area_code, row(r)])) }];
+  }));
+  writeFileSync('src/lib/observatoire-types.json', JSON.stringify({ note: 'Validated current-edition property types (Codex, FABLE cross-check). Public values only.', start: d.period_start, end: d.period_end, types }, null, 1) + '\n');
+  console.log(`${Object.keys(types).length} property types written`);
 }

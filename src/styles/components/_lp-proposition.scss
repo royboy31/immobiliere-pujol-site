@@ -721,3 +721,5 @@ $p-slate-soft:  rgb(226, 232, 235);
   .exp__row--filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
     &::-webkit-scrollbar { display: none; } .exp__pills { flex-wrap: nowrap; flex: none; } .exp__rooms-na { flex: none; } }
 }
+.exp__big em { font-style: normal; font-size: 13px; color: rgba($p-ink, .75); margin-top: 2px; }
+.exp__legend-t { font-weight: 700; color: $p-ink; }
