@@ -88,8 +88,12 @@
   .agc2-more-experts { margin-top: 48px !important; }
 
   // Photo band: the team's best shots drifting slowly (paused on hover, static with reduced motion).
-  .agc2-band { overflow: hidden; padding: 8px 0; background: #fff; }
-  .agc2-band__track { display: flex; gap: 12px; width: max-content; animation: agc2-drift 60s linear infinite;
+  // Static and scrollable by hand by default; JS adds .is-animated only once the pause button is ready
+  // (Codex 03/12: never a moving band without a usable control).
+  .agc2-band { overflow-x: auto; padding: 8px 0; background: #fff; }
+  .agc2-band.is-animated { overflow: hidden; }
+  .agc2-band.is-animated .agc2-band__track { animation: agc2-drift 60s linear infinite; }
+  .agc2-band__track { display: flex; gap: 12px; width: max-content;
     img { height: 240px; width: auto; border-radius: 10px; object-fit: cover; display: block; }
     @media (max-width: $bp-tablet) { img { height: 160px; } } }
   .agc2-band { position: relative; }

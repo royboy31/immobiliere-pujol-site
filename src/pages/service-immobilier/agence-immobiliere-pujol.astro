@@ -305,6 +305,7 @@ const related = [
     var band = document.querySelector('.agc2-band'), btn = band && band.querySelector('.agc2-band__toggle');
     if (btn) {
       btn.hidden = false;
+      band.classList.add('is-animated');
       btn.addEventListener('click', function () {
         var paused = band.classList.toggle('is-paused');
         btn.setAttribute('aria-pressed', paused ? 'true' : 'false');
