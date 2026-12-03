@@ -4,14 +4,12 @@
 // through src/lib/observatoire-view.ts. Label: "Analyse Immobilière Pujol", never the source's name.
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import PanelScript from '../../components/observatoire/PanelScript.astro';
 import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
-import ObsSearch from '../../components/observatoire/ObsSearch.astro';
-import { ARRONDISSEMENT_SHAPES, MAP_VIEWBOX } from '../../data/marseille-arrondissements-map';
+import Explorer from '../../components/observatoire/Explorer.astro';
 import { QUARTIERS_COVERAGE } from '../../data/observatoire-quartiers';
 import { NA, eur } from '../../data/observatoire';
 import {
-  BASE, CONSEILLER, ESTIMATION, OPTIONS, areaStyle, arrondissements, arrLabel, city, extremes, panelData, period, qStyle, quartiers,
+  BASE, CONSEILLER, ESTIMATION, arrLabel, city, extremes, period,
 } from '../../lib/observatoire-view';
 
 const title = 'Prix immobilier à Marseille : prix au m² par arrondissement et quartier';
@@ -22,72 +20,26 @@ const description = 'Observatoire des prix au m² à Marseille, par arrondisseme
   <div class="mag prop obs">
     <ObsSubNav active="overview" />
 
-    <section class="obs-hero">
+    <header class="exp-head">
+      <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol</p>
+      <h1 class="exp-head__title">Prix immobilier à Marseille</h1>
+    </header>
+    <Explorer />
+
+    <section class="obs-hero obs-hero--below">
       <div class="mag-wrap">
-        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol{period && <> · {period}</>}</p>
-        <h1 class="mag-h1">Prix immobilier à Marseille</h1>
         <p class="obs-lead">
           {city?.medianM2 && period
             ? <>Le prix médian au m² d'un appartement ancien à Marseille est de <strong>{eur(city.medianM2)}</strong> ({period}).</>
-            : <>Le prix médian au m² par arrondissement, sur la dernière période de ventes disponible. <span class="obs-na">[chiffres en cours d'import]</span></>}
+            : <>Le prix médian au m² par arrondissement, sur la dernière période de ventes disponible.</>}
         </p>
-        <ObsSearch />
         <ul class="obs-figures">
           <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{city?.medianM2 ? eur(city.medianM2) : NA}</span></li>
           <li><span class="obs-figures__label">Appartement ancien, prix médian de vente</span><span class="obs-figures__value">{city?.medianPrice ? eur(city.medianPrice) : NA}</span></li>
-          <li><span class="obs-figures__label">Surface médiane</span><span class="obs-figures__value">{city?.medianSurface ? `${city.medianSurface} m²` : NA}</span></li>
+          <li><span class="obs-figures__label">Surface médiane</span><span class="obs-figures__value">{city?.medianSurface ? `${city.medianSurface}\u00a0m²` : NA}</span></li>
           <li><span class="obs-figures__label">Ventes analysées</span><span class="obs-figures__value">{city?.sales ? city.sales.toLocaleString('fr-FR') : NA}</span></li>
         </ul>
-        <p class="obs-coverage">Prix publiés pour les 16 arrondissements et pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> ; les autres sont indiqués « {NA} ».</p>
-      </div>
-    </section>
-
-    <section class="prop-section" id="carte">
-      <div class="mag-wrap">
-        <h2 class="mag-h2 prop-center">La carte des <em>prix au m²</em></h2>
-        <div class="obs-controls">
-          <fieldset class="obs-filter obs-level">
-            <legend>Afficher</legend>
-            <label><input type="radio" name="obs-level" id="obs-lvl-a" value="a" checked /> <span>Arrondissements</span></label>
-            <label><input type="radio" name="obs-level" id="obs-lvl-q" value="q" /> <span>Quartiers</span></label>
-          </fieldset>
-          <fieldset class="obs-filter">
-            <legend>Nombre de pièces</legend>
-            {OPTIONS.map((o, i) => (
-              <label><input type="radio" name="obs-rooms" id={`obs-${o.key}`} value={o.key} checked={i === 0} /> <span>{o.label}</span></label>
-            ))}
-          </fieldset>
-        </div>
-        <div class="obs-explore obs-explore--wide">
-          <div class="obs-explore__map">
-            <svg class="obs-map obs-lvl obs-lvl--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
-              {arrondissements.map((a) => (
-                <a href={`${BASE}/${a.code}/`} data-panel="a" data-code={a.code} aria-controls="obs-panel-a" aria-expanded="false" aria-label={`${a.label} : voir les prix de l'arrondissement`}>
-                  <path class="obs-area" style={areaStyle(a)} d={a.d}><title>{a.label}</title></path>
-                  <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>
-                </a>
-              ))}
-            </svg>
-            <svg class="obs-map obs-map--q obs-lvl obs-lvl--q" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 111 quartiers de Marseille">
-              {quartiers.map((x) => (
-                <a href={`${BASE}/quartiers/#q${x.code}`} data-panel="q" data-code={x.code} aria-controls="obs-panel-q" aria-expanded="false" aria-label={`${x.name} (${x.arr}) : voir les prix du quartier`}>
-                  <path class="obs-area obs-area--q" style={qStyle(x.code)} d={x.d}><title>{x.name} ({x.arr})</title></path>
-                </a>
-              ))}
-              {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
-              {ARRONDISSEMENT_SHAPES.map((a) => <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>)}
-            </svg>
-            <ul class="obs-legend" aria-hidden="true">
-              {[0, 1, 2, 3, 4].map((i) => <li><span class={`obs-sw obs-sw--${i}`}></span>{i === 0 ? 'moins cher' : i === 4 ? 'plus cher' : ''}</li>)}
-              <li><span class="obs-sw obs-sw--na"></span>{NA}</li>
-            </ul>
-          </div>
-          <div class="obs-explore__side">
-            <aside class="obs-panel" id="obs-panel-a" tabindex="-1" data-panel-box="a" aria-label="Détail de l'arrondissement" hidden></aside>
-            <aside class="obs-panel" id="obs-panel-q" tabindex="-1" data-panel-box="q" aria-label="Détail du quartier" hidden></aside>
-            <p class="obs-explore__hint">Survolez ou touchez une zone de la carte pour afficher ses prix, ou tapez son nom dans la recherche.</p>
-          </div>
-        </div>
+        <p class="obs-coverage">Prix publiés pour les 16 arrondissements et pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> sur la période la plus récente ; les autres sont indiqués « {NA} ».</p>
       </div>
     </section>
 
@@ -131,5 +83,4 @@ const description = 'Observatoire des prix au m² à Marseille, par arrondisseme
     </section>
 
   </div>
-  <PanelScript panelData={panelData({ q: true, a: true })} NA={NA} ESTIMATION={ESTIMATION} />
 </BaseLayout>

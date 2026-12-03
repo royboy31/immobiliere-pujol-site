@@ -601,3 +601,79 @@ $p-slate-soft:  rgb(226, 232, 235);
 .obs-hist { margin: 28px auto 0; max-width: 900px; background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: 0 6px 24px rgba($p-ink, .06);
   h3 { margin: 0 0 10px; } ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
   li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid $p-paper; padding: 4px 0; font-size: 14px; } }
+
+// ── Observatoire explorer (FABLE spec 03/12): one screen, map ~60 % + fixed panel ~40 %. On mobile: bar,
+// map, then the panel as a bottom sheet that leaves the map visible. Height = the screen under the sub-nav.
+.exp-head { padding: 14px 24px 6px; max-width: 1480px; box-sizing: border-box; margin: 0 auto; @media (max-width: 900px) { padding: 10px 12px 4px; } .mag-eyebrow { margin: 0 0 2px; font-size: 12px; } }
+.exp-head__title { margin: 0; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; }
+.exp { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 16px; box-sizing: border-box;
+  height: calc(100svh - 130px); min-height: 480px; max-width: 1480px; margin: 0 auto; padding: 6px 24px 16px;
+  @media (max-width: 900px) { display: block; height: auto; min-height: 0; padding: 4px 12px 0; } }
+.exp__main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+.exp__bar { display: grid; gap: 8px; padding-bottom: 6px; }
+.exp__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.exp__seg { display: inline-flex; border: 1.5px solid rgba($p-ink, .2); border-radius: 999px; overflow: hidden;
+  button { border: 0; background: #fff; padding: 8px 14px; font-weight: 600; font-size: 14px; color: $p-ink; cursor: pointer; }
+  button[aria-pressed="true"] { background: $p-ink; color: #fff; } }
+.exp__rooms select { padding: 8px 10px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); font-size: 14px; background: #fff; }
+.exp__rooms[hidden] { display: none; }
+.exp__search { flex: 1; min-width: 200px; @media (max-width: 600px) { flex-basis: 100%; order: 3; }
+  .obs-search { margin: 0; max-width: none; } .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .obs-search input { padding: 9px 14px; font-size: 15px; border-radius: 999px; } }
+.exp__periods { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin;
+  &[hidden] { display: none; }
+  button { flex: none; border: 1px solid rgba($p-ink, .18); background: #fff; border-radius: 8px; padding: 5px 9px; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; }
+  button[aria-pressed="true"] { background: rgb(104, 120, 36); border-color: rgb(104, 120, 36); color: #fff; } }
+.exp__period { margin: 0; font-size: 13px; color: rgba($p-ink, .75); }
+.exp__map { position: relative; min-height: 0; display: flex; flex-direction: column;
+  @media (max-width: 900px) { height: 56svh; }
+  .exp__svg { flex: 1; min-height: 0; width: 100%; height: 100%; max-height: none; }
+  .exp__svg[hidden] { display: none; } }
+.exp__area { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: fill .35s; }
+.exp__area--q { stroke-width: .8; vector-effect: non-scaling-stroke; }
+.exp__svg a.is-active .exp__area { stroke: $p-ink; stroke-width: 3; }
+.exp__svg a.is-pinned .exp__area { stroke: $p-orange; stroke-width: 3; }
+.exp__svg a:focus-visible .exp__area { stroke: $p-ink; stroke-width: 3; }
+.exp__legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: rgba($p-ink, .75);
+  li { display: inline-flex; align-items: center; gap: 4px; } span { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
+  .exp__na { background: rgb(226, 226, 222); } }
+.exp__panel { min-height: 0; overflow-y: auto; background: #fff; border: 1px solid rgba($p-ink, .1); border-radius: 14px; padding: 18px 20px; position: relative; box-shadow: 0 10px 30px rgba($p-ink, .08);
+  // Mobile bottom sheet: sticks to the bottom of the screen while the map is in view.
+  @media (max-width: 900px) { position: sticky; bottom: 0; z-index: 40; max-height: 44svh; margin: 8px -12px 0; border-radius: 16px 16px 0 0; padding: 12px 16px; box-shadow: 0 -8px 24px rgba($p-ink, .14); } }
+.exp:not(.is-js) .exp__bar .exp__periods, .exp:not(.is-js) .exp__seg { display: none; }
+.exp.is-js .exp__hint--nojs { display: none; }
+.exp__eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba($p-ink, .6); margin: 0 30px 4px 0; }
+.exp__title { font-size: 24px; line-height: 1.2; margin: 0; }
+.exp__sub { margin: 4px 0 10px; color: rgba($p-ink, .7); font-size: 14px; }
+.exp__close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 26px; cursor: pointer; color: $p-ink; padding: 4px 8px; }
+.exp__tabs { display: flex; gap: 2px; border-bottom: 1px solid rgba($p-ink, .12); margin: 6px 0 12px;
+  button { border: 0; background: none; padding: 8px 12px; font-weight: 600; font-size: 14px; color: rgba($p-ink, .65); border-bottom: 3px solid transparent; cursor: pointer; }
+  button[aria-selected="true"] { color: $p-ink; border-bottom-color: $p-green; } }
+.exp__big { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; padding: 12px 14px; background: $p-green-soft; border-radius: 10px;
+  span { font-size: 13px; } strong { font-size: 30px; line-height: 1.1; } }
+.exp__pos { margin: 0 0 10px; font-size: 14px; }
+.exp__dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px;
+  dt { font-size: 12px; color: rgba($p-ink, .65); } dd { margin: 2px 0 0; font-weight: 700; } }
+.exp__rooms-t { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px;
+  caption { text-align: left; font-weight: 600; padding-bottom: 4px; } th, td { padding: 5px 4px; border-bottom: 1px solid $p-paper; text-align: right; }
+  th:first-child { text-align: left; } thead th { font-size: 11px; text-transform: uppercase; color: rgba($p-ink, .6); } tr.is-current { background: $p-orange-soft; font-weight: 700; } }
+.exp__note, .exp__none { font-size: 13px; color: rgba($p-ink, .7); font-style: italic; }
+.exp__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; .mag-btn { font-size: 14px; padding: 10px 16px; } }
+.exp__more { font-size: 14px; margin: 10px 0 0; }
+.exp__hint { color: rgba($p-ink, .7); font-size: 15px; }
+.exp__hist { list-style: none; margin: 0; padding: 0;
+  li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 4.6em; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid $p-paper; }
+  li.is-current button { background: $p-green-soft; border-radius: 6px; }
+  li button:focus-visible { outline: 2px solid $p-green; }
+  strong { text-align: right; font-size: 14px; } }
+.exp__hist-y { grid-row: span 2; display: flex; flex-direction: column; b { font-size: 14px; } small { font-size: 11px; color: rgba($p-ink, .6); line-height: 1.25; } }
+.exp__hist-track { position: relative; height: 4px; background: rgba($p-ink, .1); border-radius: 2px;
+  i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: rgb(104, 120, 36); } }
+.exp__hist-s { grid-column: 2 / 4; font-size: 11px; color: rgba($p-ink, .6); }
+.exp__hist-na { grid-column: 2 / 4; font-size: 12px; font-style: italic; color: rgba($p-ink, .6); }
+.exp__cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.exp__cmp-col { background: $p-paper; border-radius: 10px; padding: 10px 12px; h3 { font-size: 16px; margin: 0 0 6px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; margin: 0; } dt { color: rgba($p-ink, .65); } dd { margin: 0; font-weight: 700; text-align: right; } }
+.exp__cmp-big { font-size: 24px; font-weight: 700; margin: 0 0 6px; small { font-size: 12px; font-weight: 400; margin-left: 4px; } }
+.exp__unpin { border: 0; background: none; text-decoration: underline; cursor: pointer; color: $p-ink; padding: 0; font-size: 14px; }
+.obs-hero--below { padding: 36px 0 24px; }

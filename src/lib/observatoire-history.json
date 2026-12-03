@@ -1,12 +1,5 @@
 {
  "note": "Validated history (Codex): Marseille + 16 arrondissements, old apartments, all sizes. Public values only. Regenerate with scripts/sync-observatoire-history.mjs.",
- "display_rules": {
-  "connect_points": false,
-  "interpolate": false,
-  "display_temporal_percentages": false,
-  "compare_sales_counts_across_periods": false,
-  "show_exact_period": true
- },
  "editions": [
   {
    "start": "2014-01-01",
@@ -1949,6 +1942,114 @@
      "price": 159500,
      "surf": 62,
      "sales": 114
+    }
+   }
+  },
+  {
+   "start": "2021-12-01",
+   "end": "2022-11-30",
+   "rows": {
+    "13000": {
+     "m2": 3000,
+     "price": 166000,
+     "surf": 61,
+     "sales": 12719
+    },
+    "13001": {
+     "m2": 2970,
+     "price": 165000,
+     "surf": 59,
+     "sales": 896
+    },
+    "13002": {
+     "m2": 3190,
+     "price": 145000,
+     "surf": 50,
+     "sales": 566
+    },
+    "13003": {
+     "m2": 1770,
+     "price": 81700,
+     "surf": 50,
+     "sales": 627
+    },
+    "13004": {
+     "m2": 2750,
+     "price": 150000,
+     "surf": 60,
+     "sales": 1066
+    },
+    "13005": {
+     "m2": 3230,
+     "price": 163000,
+     "surf": 53,
+     "sales": 1095
+    },
+    "13006": {
+     "m2": 3620,
+     "price": 209300,
+     "surf": 59,
+     "sales": 1094
+    },
+    "13007": {
+     "m2": 4520,
+     "price": 235000,
+     "surf": 57,
+     "sales": 670
+    },
+    "13008": {
+     "m2": 3980,
+     "price": 260000,
+     "surf": 67,
+     "sales": 1369
+    },
+    "13009": {
+     "m2": 2980,
+     "price": 182400,
+     "surf": 66,
+     "sales": 1144
+    },
+    "13010": {
+     "m2": 2590,
+     "price": 147500,
+     "surf": 60,
+     "sales": 925
+    },
+    "13011": {
+     "m2": 2450,
+     "price": 160800,
+     "surf": 67,
+     "sales": 544
+    },
+    "13012": {
+     "m2": 3100,
+     "price": 193000,
+     "surf": 66,
+     "sales": 784
+    },
+    "13013": {
+     "m2": 2350,
+     "price": 146000,
+     "surf": 64,
+     "sales": 848
+    },
+    "13014": {
+     "m2": 1650,
+     "price": 94900,
+     "surf": 61,
+     "sales": 519
+    },
+    "13015": {
+     "m2": 1560,
+     "price": 87600,
+     "surf": 60,
+     "sales": 452
+    },
+    "13016": {
+     "m2": 2740,
+     "price": 165500,
+     "surf": 60,
+     "sales": 120
     }
    }
   },

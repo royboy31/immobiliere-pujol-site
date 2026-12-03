@@ -1,0 +1,201 @@
+---
+// Observatoire explorer (FABLE spec 03/12, Codex rules): one screen, map ~60 % + fixed panel ~40 %.
+// Bar: level (arrondissements / quartiers) · available periods (one per year, exact dates written) ·
+// rooms (only for the period that has validated rooms) · name search. Panel tabs: Prix · Historique · Comparer.
+// Without JavaScript the map is coloured for the current period and every zone links to its page; the
+// tables below the explorer and on the tab pages carry all figures.
+import { ARRONDISSEMENT_SHAPES, MAP_VIEWBOX } from '../../data/marseille-arrondissements-map';
+import { QUARTIER_SHAPES } from '../../data/marseille-quartiers-map';
+import { explorerData } from '../../lib/observatoire-explorer';
+import ObsSearch from './ObsSearch.astro';
+import { NA } from '../../data/observatoire';
+
+const D = explorerData();
+const lastA = D.a.periods[D.a.periods.length - 1];
+const lastQ = D.q.periods[D.q.periods.length - 1];
+const fill = (scale: number[], v?: number | null) => {
+  if (typeof v !== 'number') return 'rgb(226, 226, 222)';
+  let i = scale.findIndex((t, k) => k > 0 && v < t); if (i < 0) i = scale.length - 1;
+  return D.colors[Math.max(0, Math.min(D.colors.length - 1, i - 1))];
+};
+---
+<section class="exp" data-exp aria-label="Explorateur des prix au m² à Marseille">
+  <div class="exp__main">
+    <div class="exp__bar">
+      <div class="exp__row">
+        <div class="exp__seg" role="group" aria-label="Niveau de la carte">
+          <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
+          <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
+        </div>
+        <label class="exp__rooms" hidden>
+          <span class="sr-only">Nombre de pièces</span>
+          <select data-rooms>
+            <option value="all">Toutes tailles</option>
+            {D.rooms.map(([k, l]) => <option value={k}>{l}</option>)}
+          </select>
+        </label>
+        <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+      </div>
+      <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
+      <p class="exp__period" data-period-label>Ventes de {lastA.label.replace(/^ventes /, '')}</p>
+    </div>
+    <div class="exp__map">
+      <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
+        {ARRONDISSEMENT_SHAPES.map((a) => (
+          <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
+            <path class="exp__area" d={a.d} style={`fill: ${fill(D.a.scale, D.a.values[lastA.id]?.[a.code]?.m2)}`}><title>{D.a.names[a.code].n}</title></path>
+            <text class="obs-map__num" x={a.cx} y={a.cy}>{a.num}</text>
+          </a>
+        ))}
+      </svg>
+      <svg class="obs-map obs-map--q exp__svg exp__svg--q" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 111 quartiers de Marseille" hidden>
+        {QUARTIER_SHAPES.map((s) => (
+          <a href={`${D.base}/quartiers/#q${s.code}`} data-zone="q" data-code={s.code} aria-label={`${s.name} (${s.arr}) : voir les prix`}>
+            <path class="exp__area exp__area--q" d={s.d} style={`fill: ${fill(D.q.scale, D.q.values[lastQ.id]?.[s.code]?.m2)}`}><title>{s.name} ({s.arr})</title></path>
+          </a>
+        ))}
+        {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
+      </svg>
+      <ul class="exp__legend" data-legend aria-label="Légende : prix médian au m²"></ul>
+    </div>
+  </div>
+  <aside class="exp__panel" data-panel aria-live="polite">
+    <div class="exp__panel-static">
+      <p class="exp__hint">Choisissez un arrondissement ou un quartier sur la carte pour voir son prix, son historique et le comparer.</p>
+      <p class="exp__hint exp__hint--nojs">Les prix de chaque zone sont dans les pages <a href={`${D.base}/arrondissements/`}>Arrondissements</a> et <a href={`${D.base}/quartiers/`}>Quartiers</a>.</p>
+    </div>
+  </aside>
+</section>
+<script type="application/json" id="exp-data" set:html={JSON.stringify(D)} />
+<script is:inline define:vars={{ NA }}>
+(function () {
+  var root = document.querySelector('[data-exp]'); if (!root) return;
+  var D = JSON.parse(document.getElementById('exp-data').textContent);
+  root.classList.add('is-js');
+  var S = { level: 'a', period: { a: D.a.periods[D.a.periods.length - 1].id, q: D.q.periods[D.q.periods.length - 1].id }, rooms: 'all', zone: null, tab: 'prix', pin: null };
+  var eur = function (n) { return Math.round(n).toLocaleString('fr-FR') + ' €'; };
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var na = '<span class="obs-na">' + NA + '</span>';
+  var L = function () { return D[S.level]; };
+  var P = function () { return L().periods.find(function (p) { return p.id === S.period[S.level]; }); };
+  var roomLabel = function (k) { var r = D.rooms.find(function (x) { return x[0] === k; }); return r ? r[1] : ''; };
+  function val(level, periodId, code, rooms) {
+    var lv = D[level], p = lv.periods.find(function (x) { return x.id === periodId; });
+    if (rooms && rooms !== 'all') return p && p.rooms && lv.rooms[code] ? lv.rooms[code][rooms] : null;
+    return (lv.values[periodId] || {})[code] || null;
+  }
+  function color(level, v) {
+    if (typeof v !== 'number') return 'rgb(226, 226, 222)';
+    var sc = D[level].scale, i = 0;
+    while (i < D.colors.length - 1 && v >= sc[i + 1]) i++;
+    return D.colors[i];
+  }
+  function paint() {
+    var lv = S.level, p = P(), rooms = p.rooms ? S.rooms : 'all';
+    // SVG elements have no .hidden property: toggle the attribute.
+    root.querySelector('.exp__svg--a').toggleAttribute('hidden', lv !== 'a');
+    root.querySelector('.exp__svg--q').toggleAttribute('hidden', lv !== 'q');
+    root.querySelectorAll('[data-zone="' + lv + '"]').forEach(function (a) {
+      var code = a.getAttribute('data-code'), v = val(lv, p.id, code, rooms);
+      var path = a.querySelector('path'); path.style.fill = color(lv, v && v.m2);
+      a.querySelector('title').textContent = D[lv].names[code].n + ' : ' + (v && v.m2 ? eur(v.m2) + ' le m²' : 'donnée non disponible pour cette période');
+      a.classList.toggle('is-active', code === S.zone); a.classList.toggle('is-pinned', S.pin && S.pin.level === lv && S.pin.code === code);
+    });
+    // Bar
+    root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
+    var box = root.querySelector('[data-periods]'); box.hidden = false;
+    box.innerHTML = L().periods.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
+    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label;
+    var rl = root.querySelector('.exp__rooms'); rl.hidden = !p.rooms; root.querySelector('[data-rooms]').value = rooms;
+    // Legend (fixed scale)
+    var sc = L().scale;
+    root.querySelector('[data-legend]').innerHTML = D.colors.map(function (c, i) { return '<li><span style="background:' + c + '"></span>' + (i === 0 ? '< ' + eur(sc[1]) : i === D.colors.length - 1 ? '≥ ' + eur(sc[i]) : eur(sc[i])) + '</li>'; }).join('') + '<li><span class="exp__na"></span>donnée non disponible</li>';
+    panel();
+  }
+  function figures(lv, periodId, code, rooms) {
+    var v = val(lv, periodId, code, rooms), all = val(lv, periodId, code, 'all');
+    return { v: v, all: all };
+  }
+  function panel() {
+    var box = root.querySelector('[data-panel]'), lv = S.level, p = P();
+    if (!S.zone) {
+      var c = D.city[p.id];
+      box.innerHTML = '<p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">' + esc(p.label) + '</p>' +
+        '<p class="exp__big"><span>Prix médian au m², appartements anciens</span><strong>' + (c ? eur(c) : na) + '</strong></p>' +
+        '<p class="exp__hint">Choisissez ' + (lv === 'a' ? 'un arrondissement' : 'un quartier') + ' sur la carte pour voir son prix, son historique et le comparer.</p>';
+      return;
+    }
+    var n = D[lv].names[S.zone];
+    var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique'], ['comp', 'Comparer']].map(function (t) {
+      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var h = '<button type="button" class="exp__close" aria-label="Fermer le détail">×</button><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
+    if (S.tab === 'prix') h += tabPrix(lv, p, n);
+    else if (S.tab === 'hist') h += tabHist(lv, p);
+    else h += tabComp(lv, p);
+    box.innerHTML = h;
+    box.querySelector('.exp__close').addEventListener('click', function () { S.zone = null; paint(); });
+    box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); panel(); }); });
+    box.querySelectorAll('[data-goto-period]').forEach(function (b) { b.addEventListener('click', function () { S.period[lv] = b.getAttribute('data-goto-period'); S.tab = 'prix'; paint(); }); });
+    var pinB = box.querySelector('[data-pin]'); if (pinB) pinB.addEventListener('click', function () { S.pin = { level: lv, code: S.zone }; panel(); paint(); });
+    var unB = box.querySelector('[data-unpin]'); if (unB) unB.addEventListener('click', function () { S.pin = null; paint(); });
+  }
+  function tabPrix(lv, p, n) {
+    var rooms = p.rooms ? S.rooms : 'all', f = figures(lv, p.id, S.zone, rooms), all = f.all, v = f.v;
+    var h = '<p class="exp__sub">' + esc(p.label) + '</p>';
+    if (!all || !all.m2) return h + '<p class="exp__none">Donnée non disponible pour cette période.</p>' + actions(n);
+    h += '<p class="exp__big"><span>Prix médian au m²' + (rooms !== 'all' ? ', ' + esc(roomLabel(rooms).toLowerCase()) : ', toutes tailles') + '</span><strong>' + (v && v.m2 ? eur(v.m2) : na) + '</strong></p>';
+    var c = D.city[p.id];
+    if (c && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + ' % ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
+    h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + ' m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
+    if (p.rooms) {
+      h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
+      D.rooms.forEach(function (r) { var x = (D[lv].rooms[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + ' %' : na) + '</td></tr>'; });
+      h += '</tbody></table>';
+    } else h += '<p class="exp__note">Détail par nombre de pièces publié pour la période la plus récente uniquement.</p>';
+    return h + actions(n);
+  }
+  function actions(n) {
+    return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a><a class="mag-btn mag-btn--line" href="' + D.estimation + '">Estimer mon bien</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
+  }
+  function tabHist(lv, p) {
+    var sc = D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
+    var h = '<p class="exp__sub">Prix médian au m², toutes tailles, une période par année. Points non reliés : les périodes ne se suivent pas toutes.</p><ol class="exp__hist">';
+    D[lv].periods.forEach(function (x) {
+      var v = val(lv, x.id, S.zone, 'all');
+      h += '<li class="' + (x.id === p.id ? 'is-current' : '') + '"><button type="button" data-goto-period="' + x.id + '"><span class="exp__hist-y"><b>' + x.year + '</b><small>' + esc(x.label) + '</small></span>' +
+        (v && v.m2 ? '<span class="exp__hist-track"><i style="left:' + (((v.m2 - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(v.m2) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : 'ventes : ' + NA) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
+    });
+    return h + '</ol>';
+  }
+  function tabComp(lv, p) {
+    if (!S.pin || S.pin.level !== lv) return '<p class="exp__sub">' + esc(p.label) + '</p><p>Épinglez cette zone, puis choisissez-en une autre sur la carte : les deux s’affichent côte à côte pour la même période.</p><button type="button" class="mag-btn" data-pin>Épingler ' + esc(D[lv].names[S.zone].n) + '</button>';
+    var a = S.pin.code, b = S.zone, rooms = p.rooms ? S.rooms : 'all';
+    var col = function (code) { var v = val(lv, p.id, code, rooms), all = val(lv, p.id, code, 'all'), n = D[lv].names[code];
+      return '<div class="exp__cmp-col"><h3>' + esc(n.n) + '</h3><p class="exp__cmp-big">' + (v && v.m2 ? eur(v.m2) + '<small>le m²</small>' : na) + '</p><dl><dt>Prix médian</dt><dd>' + (all && all.price ? eur(all.price) : na) + '</dd><dt>Surface</dt><dd>' + (all && all.surf ? all.surf + ' m²' : na) + '</dd><dt>Ventes</dt><dd>' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></dl></div>'; };
+    var h = '<p class="exp__sub">' + esc(p.label) + (rooms !== 'all' ? ' · ' + esc(roomLabel(rooms)) : '') + '</p>';
+    h += a === b ? '<p>Choisissez une autre zone sur la carte pour la comparer à ' + esc(D[lv].names[a].n) + '.</p>' : '<div class="exp__cmp">' + col(a) + col(b) + '</div>';
+    return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
+  }
+  function select(code) { S.zone = code; if (S.pin && S.tab !== 'comp') S.tab = 'comp'; paint(); if (window.matchMedia('(max-width: 900px)').matches) root.querySelector('[data-panel]').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }
+  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') === S.level) select(a.getAttribute('data-code')); }); });
+  root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
+    var yr = P().year, other = D[lv].periods, match = other.find(function (x) { return x.year === yr; });
+    S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
+  root.querySelector('[data-periods]').addEventListener('click', function (e) { var b = e.target.closest('[data-period]'); if (!b) return; S.period[S.level] = b.getAttribute('data-period'); paint(); });
+  root.querySelector('[data-rooms]').addEventListener('change', function (e) { S.rooms = e.target.value; paint(); });
+  window.obsOpen = function (kind, code) {
+    if (!D[kind] || !D[kind].names[code]) return false;
+    if (kind !== S.level) { var yr = P().year, m = D[kind].periods.find(function (x) { return x.year === yr; }); S.level = kind; if (m) S.period[kind] = m.id; }
+    S.tab = 'prix'; select(code); return true;
+  };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) { S.zone = null; paint(); } });
+  // Desktop: the explorer fills what is left of the screen under the page header (no scrolling needed).
+  function fit() {
+    if (window.matchMedia('(max-width: 900px)').matches) { root.style.height = ''; return; }
+    var top = root.getBoundingClientRect().top + window.scrollY;
+    root.style.height = Math.max(480, window.innerHeight - Math.min(top, window.innerHeight * 0.4) - 8) + 'px';
+  }
+  fit(); window.addEventListener('resize', fit);
+  paint();
+})();
+</script>
