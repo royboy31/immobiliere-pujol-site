@@ -12,7 +12,9 @@ export function contactSubject(value: unknown): string {
 export function agendaDestination(href: string): string | null {
   try {
     const url = new URL(href);
-    if (url.protocol !== 'https:' || url.hostname !== 'calendar.google.com') return null;
+    if (url.protocol !== 'https:') return null;
+    if (url.hostname === 'calendar.app.google' && /^\/[A-Za-z0-9]+\/?$/.test(url.pathname)) return url.origin + url.pathname;
+    if (url.hostname !== 'calendar.google.com') return null;
     if (!/^\/calendar\/(?:u\/\d+\/)?appointments\/schedules\/[^/]+\/?$/.test(url.pathname)) return null;
     return url.origin + url.pathname;
   } catch { return null; }

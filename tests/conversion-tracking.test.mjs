@@ -14,6 +14,8 @@ test('only fixed subject categories are collected, never free text', () => {
 });
 
 test('agenda matching is restricted to Google appointment pages and strips queries', () => {
+  assert.equal(agendaDestination('https://calendar.app.google/AQNCAq3LfwSz3Zux9?email=private@example.com'), 'https://calendar.app.google/AQNCAq3LfwSz3Zux9');
+  assert.equal(agendaDestination('https://calendar.app.google.evil.test/abc'), null);
   assert.equal(agendaDestination('https://calendar.google.com/calendar/appointments/schedules/abc?email=private@example.com'), 'https://calendar.google.com/calendar/appointments/schedules/abc');
   assert.equal(agendaDestination('https://calendar.google.com/calendar/u/0/appointments/schedules/abc'), 'https://calendar.google.com/calendar/u/0/appointments/schedules/abc');
   for (const href of ['javascript:alert(1)', 'https://calendar.google.com.evil.test/calendar/appointments/schedules/x', 'https://calendar.google.com/calendar/', 'http://calendar.google.com/calendar/appointments/schedules/x']) assert.equal(agendaDestination(href), null);
