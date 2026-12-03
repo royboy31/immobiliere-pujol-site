@@ -57,7 +57,7 @@ const qRooms = Object.fromEntries(QUARTIERS.map((q) => [q.code, Object.fromEntri
 // Fixed colour scale per level: same euro thresholds for every period and every size (FABLE/Codex).
 const scale = (vals: number[], steps = 7) => {
   const lo = Math.floor(Math.min(...vals) / 250) * 250, hi = Math.ceil(Math.max(...vals) / 250) * 250;
-  return Array.from({ length: steps + 1 }, (_, i) => Math.round((lo + ((hi - lo) * i) / steps) / 10) * 10);
+  return Array.from({ length: steps + 1 }, (_, i) => Math.round((lo + ((hi - lo) * i) / steps) / 50) * 50);
 };
 const allA = [...Object.values(aValues).flatMap((r) => Object.entries(r).filter(([c]) => c !== '13000').map(([, v]) => v?.m2)),
   ...Object.entries(aRooms).filter(([c]) => c !== '13000').flatMap(([, r]) => Object.values(r).map((v) => v?.m2))].filter((v): v is number => typeof v === 'number');
@@ -71,9 +71,9 @@ const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [st
   const pick = (rows: Record<string, any>, skipCity: boolean) => Object.entries(rows).filter(([c, v]) => v && (!skipCity || c !== '13000')).map(([, v]) => v[metric]).filter((v: any) => typeof v === 'number');
   const sc = (vals: number[]) => {
     if (vals.length < 2) return vals.length ? [vals[0] - 1, vals[0] + 1] : [0, 1];
-    const step = metric === 'price' ? 10000 : 250;
+    const step = metric === 'price' ? 10000 : 50;
     const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
-    return Array.from({ length: 8 }, (_, i) => Math.round((lo + ((hi - lo) * i) / 7) / 10) * 10);
+    return Array.from({ length: 8 }, (_, i) => Math.round((lo + ((hi - lo) * i) / 7) / step) * step);
   };
   return [k, { metric, a: t.a, q: t.q, scale: { a: sc(pick(t.a, true)), q: sc(pick(t.q, false)) } }];
 }));

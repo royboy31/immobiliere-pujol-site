@@ -7,14 +7,22 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
 import EvoChart from '../../components/observatoire/EvoChart.astro';
 import { NA, eur } from '../../data/observatoire';
-import { BASE, ESTIMATION, arrondissements } from '../../lib/observatoire-view';
-import { calendarGapRanking, defaultPoints, historyFor, longPeriod, salesOf, sameStartGaps } from '../../lib/observatoire-history';
+import { BASE, ESTIMATION, arrLabel, arrondissements } from '../../lib/observatoire-view';
+import { calendarGapRanking, defaultPoints, historyFor, longPeriod, quartierPeriods, salesOf, sameStartGaps } from '../../lib/observatoire-history';
+import { QUARTIER_SHAPES } from '../../data/marseille-quartiers-map';
+import ObsSearch from '../../components/observatoire/ObsSearch.astro';
 
 const zones = [{ code: '13000', label: 'Marseille' }, ...arrondissements.map((a) => ({ code: a.code, label: a.label }))].map((z) => {
   const all = historyFor(z.code);
   return { ...z, all, def: defaultPoints(all), gaps: sameStartGaps(all) };
 });
 const ranking = calendarGapRanking(zones);
+// Quartiers (FABLE 03/12): validated editions + current one; unpublished periods stay « donnée non disponible ».
+const qzones = QUARTIER_SHAPES.map((x) => ({ code: x.code, name: x.name, arr: x.arr, rows: quartierPeriods(x.code) }))
+  .map((z) => ({ ...z, pts: z.rows.filter((r) => r.published) }))
+  .sort((a, b) => a.arr.localeCompare(b.arr) || a.name.localeCompare(b.name, 'fr'));
+const qByArr = arrondissements.map((a) => ({ code: a.code, label: a.label, qs: qzones.filter((z) => z.arr === a.code) }));
+const qFirst = qzones.flatMap((z) => z.rows).map((r) => r.start.slice(0, 4)).sort()[0];
 const firstYear = zones[0].all[0]?.start.slice(0, 4) ?? '';
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toLocaleString('fr-FR')} €`;
 const title = `Évolution des prix immobiliers à Marseille depuis ${firstYear}`;
@@ -61,13 +69,29 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
 
     <section class="prop-section obs-section--tight">
       <div class="mag-wrap">
-        <nav class="evo-zones" aria-label="Choisir une zone">
-          {zones.map((z) => <a href={`#evo-${z.code}`}>{z.code === '13000' ? 'Marseille' : z.label.replace('Marseille ', '')}</a>)}
-        </nav>
-        <label class="evo-all"><input type="checkbox" id="evo-all" /> <span>Afficher toutes les périodes ({zones[0].all.length})</span></label>
-        <div class="evo-list">
+        <div class="evo-head" data-evo-head>
+          <p class="evo-head__title">Évolution : <strong data-evo-name>Marseille</strong></p>
+          <div class="evo-head__row">
+            <div class="exp__seg" role="group" aria-label="Niveau" data-evo-level hidden>
+              <button type="button" data-lv="a" aria-pressed="true">Arrondissements</button>
+              <button type="button" data-lv="q" aria-pressed="false">Quartiers</button>
+            </div>
+            <div class="evo-head__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+          </div>
+          <nav class="evo-zones" aria-label="Choisir un arrondissement" data-evo-arr>
+            {zones.map((z) => <a href={`#evo-${z.code}`} data-code={z.code}>{z.code === '13000' ? 'Marseille' : z.label.replace('Marseille ', '')}</a>)}
+          </nav>
+          <label class="evo-qpick" data-evo-q hidden><span class="sr-only">Choisir un quartier</span>
+            <select data-evo-qsel>
+              <option value="">Choisir un quartier…</option>
+              {qByArr.map((g) => <optgroup label={g.label}>{g.qs.map((q) => <option value={q.code}>{q.name}</option>)}</optgroup>)}
+            </select>
+          </label>
+          <label class="evo-all" data-evo-allbox><input type="checkbox" id="evo-all" /> <span>Afficher toutes les périodes ({zones[0].all.length})</span></label>
+        </div>
+        <div class="evo-list" data-evo-list>
           {zones.map((z) => (
-            <article class="evo-zone" id={`evo-${z.code}`}>
+            <article class="evo-zone" id={`evo-${z.code}`} data-lv="a" data-name={z.code === '13000' ? 'Marseille' : z.label}>
               <h2 class="mag-h2">{z.code === '13000' ? <>Marseille, <em>toute la ville</em></> : <>{z.label} <em>({z.code})</em></>}</h2>
               <div class="evo-view evo-view--def"><EvoChart points={z.def} leaders={false} title={`${z.label} : prix médian au m², ${z.def.length} périodes`} /></div>
               <div class="evo-view evo-view--all"><EvoChart points={z.all} title={`${z.label} : prix médian au m², ${z.all.length} périodes`} /></div>
@@ -97,10 +121,78 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
               {z.code !== '13000' && <p class="obs-qlist__more"><a href={`${BASE}/${z.code}/`}>Prix et quartiers de {z.label}</a></p>}
             </article>
           ))}
+          {qzones.map((z) => (
+            <article class="evo-zone" id={`evo-${z.code}`} data-lv="q" data-name={z.name}>
+              <h2 class="mag-h2">{z.name} <em>({arrLabel(z.arr)})</em></h2>
+              {z.pts.length > 0
+                ? <div class="evo-view evo-view--only"><EvoChart points={z.pts} leaders={false} sales title={`${z.name} : prix médian au m², ${z.pts.length} périodes`} /></div>
+                : <p class="obs-na">Aucune période publiée pour ce quartier.</p>}
+              <div class="obs-table-wrap">
+                <table class="obs-table evo-table">
+                  <caption>{z.name}, appartements anciens, toutes tailles. Analyse Immobilière Pujol.</caption>
+                  <thead><tr><th scope="col">Période des ventes</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes analysées</th></tr></thead>
+                  <tbody>
+                    {z.rows.map((p) => (
+                      <tr>
+                        <th scope="row">{longPeriod(p)}<span class="evo-sub">{p.published ? <>{p.surf ? `${p.surf}\u00a0m²` : NA} · {p.sales ? `${p.sales.toLocaleString('fr-FR')} ventes` : `ventes : ${NA}`}</> : NA}</span></th>
+                        {p.published
+                          ? <><td>{eur(p.m2!)}</td><td>{p.price ? eur(p.price) : <span class="obs-na">{NA}</span>}</td><td>{p.surf ? `${p.surf} m²` : <span class="obs-na">{NA}</span>}</td><td>{p.sales ? p.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>}</td></>
+                          : <td colspan="4"><span class="obs-na">{NA}</span></td>}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p class="evo-note">Quartiers publiés de {qFirst} à aujourd'hui ; les années antérieures s'ajoutent au fur et à mesure de leur vérification. Un quartier compte souvent peu de ventes : lisez le nombre de ventes sous chaque point.</p>
+              <p class="obs-qlist__more"><a href={`${BASE}/quartiers/#q${z.code}`}>Prix du quartier</a> · <a href={`${BASE}/${z.arr}/`}>Prix et quartiers de {arrLabel(z.arr)}</a></p>
+            </article>
+          ))}
         </div>
         <p class="obs-intro">Les écarts comparent uniquement deux périodes qui commencent le même mois. Aucun pourcentage d'évolution n'est calculé. <a href={`${BASE}/methodologie/`}>Méthodologie</a></p>
         <div class="mag-actions"><a class="mag-btn" href={ESTIMATION}>Estimer mon bien</a></div>
       </div>
     </section>
   </div>
+  <script is:inline>
+  // In-place zone choice (FABLE 03/12): no jump, sticky header with the zone name, arrondissements/quartiers,
+  // shareable #evo-<code> kept on reload. Without JS the :target links still work.
+  (function () {
+    var list = document.querySelector('[data-evo-list]'); if (!list) return;
+    var head = document.querySelector('[data-evo-head]');
+    list.classList.add('is-js');
+    head.querySelector('[data-evo-level]').hidden = false;
+    var qsel = head.querySelector('[data-evo-qsel]');
+    function level(lv) {
+      head.querySelectorAll('[data-lv]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-lv') === lv ? 'true' : 'false'); });
+      head.querySelector('[data-evo-arr]').hidden = lv !== 'a';
+      head.querySelector('[data-evo-q]').hidden = lv !== 'q';
+      head.querySelector('[data-evo-allbox]').hidden = lv !== 'a';
+    }
+    function select(code, scroll) {
+      var el = document.getElementById('evo-' + code); if (!el || !el.classList.contains('evo-zone')) return false;
+      list.querySelectorAll('.evo-zone.is-current').forEach(function (z) { z.classList.remove('is-current'); });
+      el.classList.add('is-current');
+      var lv = el.getAttribute('data-lv'); level(lv);
+      head.querySelector('[data-evo-name]').textContent = el.getAttribute('data-name');
+      head.querySelectorAll('[data-evo-arr] a').forEach(function (a) { var on = a.getAttribute('data-code') === code; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+      if (lv === 'q') qsel.value = code;
+      history.replaceState(null, '', '#evo-' + code);
+      if (scroll) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return true;
+    }
+    document.addEventListener('click', function (e) {
+      var a = e.target.closest('a[href^="#evo-"]'); if (!a) return;
+      var code = a.getAttribute('href').slice(5);
+      if (select(code, !!a.closest('#ecarts'))) e.preventDefault();
+    });
+    head.querySelectorAll('[data-lv]').forEach(function (b) { b.addEventListener('click', function () {
+      var lv = b.getAttribute('data-lv'); level(lv);
+      if (lv === 'a') select('13000', false); else if (qsel.value) select(qsel.value, false);
+    }); });
+    qsel.addEventListener('change', function () { if (qsel.value) select(qsel.value, false); });
+    window.obsOpen = function (kind, code) { return select(code, true); };
+    var m = location.hash.match(/^#evo-(\d{5,7})$/);
+    if (!(m && select(m[1], false))) select('13000', false);
+  })();
+  </script>
 </BaseLayout>

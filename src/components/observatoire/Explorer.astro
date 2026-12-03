@@ -44,8 +44,10 @@ const fill = (scale: number[], v?: number | null) => {
         </div>
         <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non publié pour cette période</span>
       </div>
+      <div class="exp__row exp__row--periods">
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
       <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
+      </div>
     </div>
     <div class="exp__map">
       <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">

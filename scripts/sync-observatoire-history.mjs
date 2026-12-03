@@ -5,11 +5,15 @@
 // Never point it at a PRIVATE file or at the PDFs.
 import { readFileSync, writeFileSync } from 'node:fs';
 const args = process.argv.slice(2);
-const qi = args.indexOf('--quartiers');
-const qFile = qi >= 0 ? args[qi + 1] : undefined;
-let cores = (qi >= 0 ? args.slice(0, qi).concat(args.slice(qi + 2)) : args);
-const tIdx = cores.indexOf('--types'); if (tIdx >= 0) cores = cores.slice(0, tIdx).concat(cores.slice(tIdx + 2));
-if (!cores.length || [...cores, qFile].some((f) => f && /PRIVATE/i.test(f))) {
+// --quartiers may be repeated (one validated quartier projection per batch of years).
+const qFiles = []; let cores = [];
+for (let i = 0; i < args.length; i++) {
+  if (args[i] === '--quartiers') qFiles.push(args[++i]);
+  else if (args[i] === '--types') i++;
+  else cores.push(args[i]);
+}
+const qFile = qFiles[0];
+if (!cores.length || [...cores, ...qFiles].some((f) => f && /PRIVATE/i.test(f))) {
   console.error('usage: node scripts/sync-observatoire-history.mjs <core.json> [...] [--quartiers <quartiers.json>] (never a PRIVATE file)'); process.exit(1);
 }
 const num = (v) => (v === null || v === undefined ? null : Math.round(Number(v) * 100) / 100);
@@ -30,8 +34,9 @@ const editions = [...byPeriod.values()].sort((a, b) => a.start.localeCompare(b.s
 writeFileSync('src/lib/observatoire-history.json', JSON.stringify({ note: 'Validated history (Codex): Marseille + 16 arrondissements, old apartments, all sizes. Public values only. Regenerate with scripts/sync-observatoire-history.mjs.', editions }, null, 1) + '\n');
 console.log(`${editions.length} arrondissement periods written`);
 if (qFile) {
-  const d = JSON.parse(readFileSync(qFile, 'utf8'));
-  const q = d.editions.map((e) => {
+  const seen = new Set();
+  const q = qFiles.flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).editions).map((e) => {
+    const key = `${e.period_start}_${e.period_end}`; if (seen.has(key)) throw new Error(`duplicate quartier period ${key}`); seen.add(key);
     if (e.category !== 'all' || e.property_type !== 'older_apartment') throw new Error(`unexpected quartier edition ${e.edition_id}`);
     return { start: e.period_start, end: e.period_end, rows: Object.fromEntries(e.quartiers.map((r) => [r.official_code, r.status === 'published' ? {
       m2: num(r.values.median_price_per_sqm_eur), price: num(r.values.median_sale_price_eur), surf: num(r.values.median_living_area_sqm), sales: num(r.values.sales_count),

@@ -3,6 +3,8 @@
 // never connected, no interpolation, no temporal %, sales counts never compared across periods, exact period
 // always written. The only computed figure is the euro gap between two medians of periods with the same start month.
 import HISTORY from './observatoire-history.json';
+import QHISTORY from './observatoire-quartier-history.json';
+import { QUARTIERS, QUARTIERS_PERIOD } from '../data/observatoire-quartiers';
 import { EDITIONS, findRow } from '../data/observatoire';
 
 export type Point = { start: string; end: string; m2?: number; price?: number; surf?: number; sales?: number };
@@ -15,6 +17,17 @@ const periods: { start: string; end: string; get: (area: string) => Omit<Point, 
     return r && { m2: r.medianM2, price: r.medianPrice, surf: r.medianSurface, sales: r.sales };
   } }] : []),
 ].sort((a, b) => a.start.localeCompare(b.start));
+
+/** Quartier history (validated editions + current one), one row per period; null = not published that period
+ *  (shown as « donnée non disponible », never filled with the arrondissement's figure). */
+export const quartierPeriods = (code: string): (Point & { published: boolean })[] => {
+  const cur = QUARTIERS.find((q) => q.code === code);
+  const rows = [
+    ...QHISTORY.editions.map((e) => ({ start: e.start, end: e.end, v: (e.rows as Record<string, any>)[code] })),
+    { start: QUARTIERS_PERIOD.start, end: QUARTIERS_PERIOD.end, v: cur?.published ? { m2: cur.medianM2, price: cur.medianPrice, surf: cur.medianSurface, sales: cur.sales } : null },
+  ].sort((a, b) => a.start.localeCompare(b.start));
+  return rows.map((r) => ({ start: r.start, end: r.end, published: !!(r.v && typeof r.v.m2 === 'number'), ...(r.v ?? {}) }));
+};
 
 export const historyFor = (area: string): Point[] =>
   periods.map((p) => ({ start: p.start, end: p.end, ...(p.get(area) ?? {}) })).filter((p) => typeof p.m2 === 'number');
@@ -66,7 +79,7 @@ const t = (iso: string) => Date.parse(iso + 'T00:00:00Z');
 const xOf = (ms: number) => PAD_L + ((ms - X0) / (X1 - X0)) * (W - PAD_L - PAD_R);
 const mid = (p: Point) => (t(p.start) + t(p.end)) / 2;
 
-export const chart = (pts: Point[], opts: { leaders: boolean } = { leaders: true }) => {
+export const chart = (pts: Point[], opts: { leaders: boolean; sales?: boolean } = { leaders: true }) => {
   const vals = pts.map((p) => p.m2!);
   const lo = Math.floor((Math.min(...vals) - 100) / 250) * 250, hi = Math.ceil((Math.max(...vals) + 100) / 250) * 250;
   const yOf = (v: number) => TOP + PLOT_H - ((v - lo) / Math.max(1, hi - lo)) * PLOT_H;
@@ -88,7 +101,8 @@ export const chart = (pts: Point[], opts: { leaders: boolean } = { leaders: true
   const CH = 6.1, ROW_H = 16, AXIS_Y = TOP + PLOT_H + 22;
   const rowsEnd: number[] = [];
   const dots = base.map((d) => {
-    const label = opts.leaders || !d.showValue ? `${d.value} · ${shortPeriod(d.p)}` : shortPeriod(d.p);
+    const salesTxt = opts.sales ? ` · ${d.p.sales ? `${Math.round(d.p.sales).toLocaleString('fr-FR')} ventes` : 'ventes n.d.'}` : '';
+    const label = (opts.leaders || !d.showValue ? `${d.value} · ${shortPeriod(d.p)}` : shortPeriod(d.p)) + salesTxt;
     const w = label.length * CH;
     const lx = Math.min(Math.max(d.x, PAD_L + w / 2), W - PAD_R - w / 2);
     let row = rowsEnd.findIndex((end) => end < lx - w / 2 - 8);
@@ -103,7 +117,7 @@ export const chart = (pts: Point[], opts: { leaders: boolean } = { leaders: true
     years: years.map((y) => ({ y, x: xOf(Date.UTC(y, 0, 1)), xm: xOf(Date.UTC(y, 6, 1)), empty: y < Y1 && !yearsWithData.has(y) })),
     dots,
     // Mobile vertical view: position of each value on the same scale (0 to 100 %).
-    rows: base.map((d) => ({ label: shortPeriod(d.p), value: d.value, pos: ((d.p.m2! - lo) / Math.max(1, hi - lo)) * 100 })),
+    rows: base.map((d) => ({ label: shortPeriod(d.p), sales: d.p.sales ? `${Math.round(d.p.sales).toLocaleString('fr-FR')} ventes` : 'ventes n.d.', value: d.value, pos: ((d.p.m2! - lo) / Math.max(1, hi - lo)) * 100 })),
     lo: `${lo.toLocaleString('fr-FR')}\u00a0€`, hi: `${hi.toLocaleString('fr-FR')}\u00a0€`,
   };
 };
