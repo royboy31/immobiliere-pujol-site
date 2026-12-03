@@ -255,6 +255,10 @@ for (const s of pageSchemas) {
     </main>
     <Footer />
     <CookieConsent />
+    <script>
+      import { installConversionClicks } from '../lib/conversion-tracking';
+      installConversionClicks();
+    </script>
     {/* When any form replaces its content with a success message, scroll it into
         view + move focus there — so the "Merci" confirmation is seen (esp. mobile). */}
     <script is:inline>

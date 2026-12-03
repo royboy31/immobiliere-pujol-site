@@ -40,6 +40,7 @@ const CONSENT = "J'accepte de recevoir gratuitement ce guide ainsi que d'autres 
 </section>
 
 <script>
+  import { trackConversion } from '../../lib/conversion-tracking';
   document.querySelectorAll<HTMLFormElement>('[data-guide-form]').forEach((form) => {
     const msg = form.querySelector<HTMLElement>('.prop-guidedl__msg')!;
     const guide = form.querySelector<HTMLInputElement>('input[name="guide"]')!.value;
@@ -57,6 +58,7 @@ const CONSENT = "J'accepte de recevoir gratuitement ce guide ainsi que d'autres 
         const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.ok) {
+          trackConversion('guide_download', { guide });
           try { ((window as any).dataLayer = (window as any).dataLayer || []).push({ event: 'guide_request', guide }); } catch {}
           msg.textContent = `Merci ${prenom.value.trim()} ! Le guide vient d’être envoyé à ${email.value.trim()}. Pensez à regarder dans vos courriers indésirables s’il n’arrive pas.`;
           form.querySelectorAll('input, button').forEach((el) => ((el as HTMLInputElement).disabled = true));
