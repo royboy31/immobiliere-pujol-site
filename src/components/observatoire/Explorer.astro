@@ -254,7 +254,7 @@ const fill = (scale: number[], v?: number | null) => {
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
   }
   function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); }
-  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); if (S.level === 'a' && vb0) zoomTo(a.querySelector('path').getBBox()); }); });
+  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); }); }); // no zoom on click (Roy 03/12): the map keeps its framing
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
     S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
