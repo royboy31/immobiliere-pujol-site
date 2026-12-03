@@ -38,7 +38,11 @@ if (qFile) {
   const q = qFiles.flatMap((f) => JSON.parse(readFileSync(f, 'utf8')).editions).map((e) => {
     const key = `${e.period_start}_${e.period_end}`; if (seen.has(key)) throw new Error(`duplicate quartier period ${key}`); seen.add(key);
     if (e.category !== 'all' || e.property_type !== 'older_apartment') throw new Error(`unexpected quartier edition ${e.edition_id}`);
-    return { start: e.period_start, end: e.period_end, rows: Object.fromEntries(e.quartiers.map((r) => [r.official_code, r.status === 'published' ? {
+    // Archive gaps (FABLE 03/12): a quartier lost on a blank scanned page stays « donnée non disponible » like an
+    // unpublished one; the edition is flagged so the methodology can say so for that period only.
+    const isGap = (r) => [r.status, r.cause, r.missing_reason, r.unavailable_reason, r.reason].some((x) => x === 'page_missing_in_archive' || x === 'archive_completeness_uncertain');
+    const archiveGaps = e.quartiers.filter(isGap).length;
+    return { start: e.period_start, end: e.period_end, archiveGaps, rows: Object.fromEntries(e.quartiers.map((r) => [r.official_code, r.status === 'published' ? {
       m2: num(r.values.median_price_per_sqm_eur), price: num(r.values.median_sale_price_eur), surf: num(r.values.median_living_area_sqm), sales: num(r.values.sales_count),
     } : null])) };
   }).sort((a, b) => a.start.localeCompare(b.start));

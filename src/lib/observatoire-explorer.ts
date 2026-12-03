@@ -38,10 +38,12 @@ for (const code of aCodes) for (const p of historyFor(code)) {
 
 // Quartiers: the validated editions + the current one.
 const qEditions = [
-  ...QHIST.editions.map((e) => ({ start: e.start, end: e.end, rows: e.rows as Record<string, V | null> })),
+  ...QHIST.editions.map((e: any) => ({ start: e.start, end: e.end, gaps: (e.archiveGaps ?? 0) > 0, rows: e.rows as Record<string, V | null> })),
   { start: QUARTIERS_PERIOD.start, end: QUARTIERS_PERIOD.end, rows: Object.fromEntries(QUARTIERS.map((q) => [q.code, q.published ? { m2: q.medianM2, price: q.medianPrice, surf: q.medianSurface, sales: q.sales } : null])) },
 ].sort((a, b) => a.start.localeCompare(b.start));
-const qPeriods = qEditions.map(mk);
+// Editions with blank scanned pages carry Codex's sentence under their period (FABLE 03/12).
+const ARCHIVE_NOTE = 'Cette archive comporte des pages blanches ; les données non vérifiables ne sont pas affichées.';
+const qPeriods = qEditions.map((e: any) => ({ ...mk(e), note: e.gaps ? ARCHIVE_NOTE : undefined }));
 const qValues: Record<string, Record<string, V | null>> = Object.fromEntries(qEditions.map((e) => [pid(e), e.rows]));
 
 // Room breakdowns, current edition only.
