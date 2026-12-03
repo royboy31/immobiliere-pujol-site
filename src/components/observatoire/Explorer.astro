@@ -64,6 +64,7 @@ const fill = (scale: number[], v?: number | null) => {
         <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non publié pour cette période</span>
       </div>
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
+      <button type="button" class="exp__allyears" data-allyears aria-expanded="false" hidden>Voir toutes les années</button>
     </div>
     <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
   </div>
@@ -129,7 +130,11 @@ const fill = (scale: number[], v?: number | null) => {
     // Bar
     root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
     var box = root.querySelector('[data-periods]'); box.hidden = false;
-    box.innerHTML = PER(lv).map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
+    // Compact row = the 5 latest years (+ the selected one); « Voir toutes les années » unfolds them all (Roy/Codex 03/12).
+    var all = PER(lv), shown = S.allYears || all.length <= 6 ? all : all.filter(function (x, i) { return i >= all.length - 5 || x.id === p.id; });
+    box.classList.toggle('is-all', !!S.allYears);
+    var ab = root.querySelector('[data-allyears]'); ab.hidden = all.length <= 6; ab.setAttribute('aria-expanded', S.allYears ? 'true' : 'false'); ab.textContent = S.allYears ? 'Réduire' : 'Voir toutes les années (' + all.length + ')';
+    box.innerHTML = shown.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
     // Quartier editions may cover other months than the arrondissement point of the same year (FABLE 03/12): say so.
     var aSame = lv === 'q' && !T() ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
     root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() && !T()[lv][p.id] ? ' · donnée non disponible pour ce type sur cette période' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
@@ -259,6 +264,7 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
     S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
+  root.querySelector('[data-allyears]').addEventListener('click', function () { S.allYears = !S.allYears; paint(); });
   root.querySelector('[data-periods]').addEventListener('click', function (e) { var b = e.target.closest('[data-period]'); if (!b) return; S.period[S.level] = b.getAttribute('data-period'); paint(); });
   root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; if (S.tab === 'comp') S.tab = 'prix'; paint(); });
   root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); });

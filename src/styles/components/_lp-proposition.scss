@@ -801,3 +801,21 @@ $p-slate-soft:  rgb(226, 232, 235);
   .exp__panel { bottom: calc(14px + var(--exp-hid, 0px)); }
   @media (max-width: 900px) { .exp__panel { bottom: var(--exp-hid, 0px); } .exp__ctrl { top: auto; transform: none; bottom: calc(80px + var(--exp-hid, 0px)); } }
 }
+
+// Year pills (Roy/Codex 03/12): compact row of the latest years, no hidden horizontal scroll; an explicit
+// « Voir toutes les années » button unfolds every year on several lines, « Réduire » folds them back.
+.exp .exp__periods { overflow: visible; flex-wrap: nowrap; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
+.exp .exp__periods.is-all { flex-wrap: wrap; }
+.exp__allyears { flex: none; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px dashed rgba($p-ink, .35); background: #fff; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; white-space: nowrap;
+  &[hidden] { display: none; } &:hover, &:focus-visible { background: $p-green-soft; } }
+@media (min-width: 901px) { .exp.exp--full .exp__allyears { order: 6; } .exp.exp--full .exp__periods { flex: 0 1 auto; } .exp.exp--full .exp__periods.is-all { flex: 1 1 100%; } }
+@media (max-width: 900px) { .exp .exp__row--periods { flex-wrap: wrap; } .exp .exp__periods { flex-wrap: wrap; } }
+// Mobile filters (03/12): the panel never grows wider than the screen; rows and pills wrap instead of
+// running off the right edge, so « Voir toutes les années » and every type/room pill stay reachable.
+@media (max-width: 900px) {
+  .exp.exp--full {
+    .exp__bar, .exp__more { grid-template-columns: minmax(0, 1fr); }
+    &.is-filters { .exp__bar > .exp__row, .exp__row, .exp__pills { flex-wrap: wrap; } .exp__row--filters { overflow: visible; } .exp__pills { flex: 1 1 100%; min-width: 0; } }
+    .exp__allyears { justify-self: start; }
+  }
+}
