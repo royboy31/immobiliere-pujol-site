@@ -5,6 +5,8 @@ export const prerender = true;
 // photo cards, final CTA). Caroline's texts are read verbatim from their markdown (one source of
 // truth); the team is read from the experts collection. Old story/team/English URLs would 301 here
 // (see PLANS/PUJOL_AGENCE_V2_PROPOSAL_2026_12_02.md); nothing is redirected in this branch yet.
+import { getExpertType } from '../../lib/experts';
+import { cfImg } from '../../lib/img';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, getEntry } from 'astro:content';
 import googleData from '../../data/google-stats.json';
@@ -67,17 +69,24 @@ if (!stephaneQuote) throw new Error('agency page: Stéphane highlighted line not
 // General enquiry route (sale, purchase, rental, syndic), not the management-only form.
 const CONTACT = '/contact-immobiliere-pujol/';
 
-// ---- The team, from the experts collection (photo, role, own quote) ----
+// Photos (Roy 03/12: brighter, more recent team shots from the site's archive).
+const PHOTOS = {
+  qui: `${R2}/2021/01/PUJ-5357-copie-800x500.jpg`,
+  histoire: [`${R2}/2017/10/P-3152-051218-1200x750.jpg`, `${R2}/2021/01/collaborateur-immobiliere-pujol-800x533.jpg`],
+  band: ['2021/01/PUJ-2934-031219-1-800x527.jpg', '2021/01/equipe-salaries-pujol-marseille-533x800.jpg', '2021/01/P-3303-051218-1-1200x800.jpg', '2021/01/P-3337-051218-1-533x800.jpg', '2021/01/20210628_192718-1200x900.jpg', '2017/10/P-3313-051218-Copie-800x533.jpg'].map((u) => `${R2}/${u}`),
+};
+
+// ---- The team, from the experts collection (portrait, name, role: same tiles as /experts/) ----
 const DEPTS = ['Direction', 'Gestion locative', 'Vente', 'Syndic', 'Comptabilité', 'Contentieux', 'Accueil'];
 const DEPT_LABEL: Record<string, string> = {
   Direction: 'La direction', 'Gestion locative': 'Gestion locative', Vente: 'Transaction', Syndic: 'Syndic de copropriété',
   Comptabilité: 'Comptabilité', Contentieux: 'Contentieux', Accueil: 'Accueil',
 };
-const experts = (await getCollection('experts')).map((x: any) => {
+const experts = (await getCollection('experts')).filter((x: any) => !x.data.hidden).map((x: any) => {
   const d = x.data;
-  const quote = (String(d.description || '').match(/expert-bio-quote">([\s\S]*?)<\/p>/)?.[1] ?? '').replace(/<[^>]+>/g, '').trim();
   const name = String(d.title || '').split(/\s[–-]\s/)[0].trim();
-  return { slug: d.slug, name, role: d.fonction && d.fonction !== d.department ? d.fonction : '', photo: d.photo || '', dept: d.department || 'Accueil', quote };
+  const parts = name.split(/\s+/);
+  return { type: getExpertType(d), first: parts[0] ?? name, last: parts.slice(1).join(' '), slug: d.slug, name, role: d.fonction && d.fonction !== d.department ? d.fonction : '', photo: d.photo || '', dept: d.department || 'Accueil' };
 });
 const ORDER_FIRST = ['stephane-pujol', 'caroline-pujol'];
 const teams = DEPTS.map((dep) => ({
@@ -88,11 +97,10 @@ const teams = DEPTS.map((dep) => ({
     .filter((e) => e.dept === dep)
     .sort((a, b) => (ORDER_FIRST.indexOf(b.slug) - ORDER_FIRST.indexOf(a.slug)) || a.name.localeCompare(b.name, 'fr')),
 })).filter((t) => t.people.length);
-const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 
 const figures = [
   { value: '2002', label: 'Une entreprise indépendante, marseillaise depuis sa création' },
-  { value: String(experts.length), label: 'Collaborateurs à votre écoute, à Marseille et à Nice' },
+  { value: String(experts.length), label: 'Experts à votre écoute, à Marseille et à Nice' },
   { value: `${(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5`, label: `${(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés` },
   { value: '4', label: 'Métiers sous un même toit : gestion, location, vente, syndic' },
 ];
@@ -151,18 +159,18 @@ const related = [
 
     <section class="prop-section" id="une-relation-personnalisee">
       <div class="mag-wrap agc2-split">
-        <div>
+        <div data-reveal>
           <h2 class="mag-h2">Qui sommes-<em>nous</em> ?</h2>
           {intro.map((p) => <p class="agc2-lead">{p}</p>)}
         </div>
-        <figure class="agc2-photo"><img src={histoire.images[0] ?? teamPhoto} alt="" loading="lazy" /></figure>
+        <figure class="agc2-photo" data-reveal><img src={PHOTOS.qui} alt="L'équipe de l'Immobilière Pujol" loading="lazy" /></figure>
       </div>
     </section>
 
     <section class="prop-section prop-section--paper" id="histoire">
-      <div class="mag-wrap agc2-split agc2-split--rev">
-        <figure class="agc2-photo agc2-photo--stack">
-          {histoire.images.slice(1, 3).map((src) => <img src={src} alt="" loading="lazy" />)}
+      <div class="mag-wrap agc2-split agc2-split--rev agc2-split--read">
+        <figure class="agc2-photo agc2-photo--stack agc2-sticky" data-reveal>
+          {PHOTOS.histoire.map((src) => <img src={src} alt="" loading="lazy" />)}
         </figure>
         <div>
           <h2 class="mag-h2">Notre <em>histoire</em></h2>
@@ -176,8 +184,8 @@ const related = [
     </section>
 
     <section class="prop-section prop-section--green" id="mot-de-stephane">
-      <div class="mag-wrap prop-proof">
-        <figure class="prop-proof__photo"><img src={motStephane.images[1] ?? motStephane.images[0] ?? '/images/experts/stephane-pujol.png'} alt="Stéphane Pujol" loading="lazy" /></figure>
+      <div class="mag-wrap prop-proof agc2-split--read">
+        <figure class="prop-proof__photo agc2-sticky" data-reveal><img src={motStephane.images[1] ?? motStephane.images[0] ?? '/images/experts/stephane-pujol.png'} alt="Stéphane Pujol" loading="lazy" /></figure>
         <div>
           <h2 class="mag-h2">Le mot de <em>Stéphane Pujol</em></h2>
           <blockquote class="agc2-quote">{stephaneQuote}</blockquote>
@@ -194,7 +202,7 @@ const related = [
         <h2 class="mag-h2 prop-center">Ce qui nous <em>anime</em></h2>
         <ul class="agc2-values">
           {values.map((v) => (
-            <li id={v.id} class="agc2-value">
+            <li id={v.id} class="agc2-value" data-reveal>
               {v.img && <img src={v.img} alt="" loading="lazy" />}
               <div class="agc2-value__body">
                 <h3 class="mag-h3">{v.title}</h3>
@@ -210,24 +218,35 @@ const related = [
       </div>
     </section>
 
+    <section class="agc2-band" aria-label="La team Pujol en images">
+      <div class="agc2-band__track">
+        {[...PHOTOS.band, ...PHOTOS.band].map((src, i) => <img src={src} alt="" loading="lazy" aria-hidden={i >= PHOTOS.band.length ? 'true' : undefined} />)}
+      </div>
+    </section>
+
     <section class="prop-section prop-section--paper" id="equipe">
       <div class="mag-wrap">
         <h2 class="mag-h2 prop-center">Rencontrez la <em>team Pujol</em></h2>
         <p class="prop-center agc2-sub">Derrière chaque dossier, une personne qui connaît votre bien et vous répond.</p>
-        {teams.map((t) => (
-          <div class="agc2-team" id={t.id}>
-            <h3 class="agc2-team__title">{t.label}</h3>
-            <ul class="agc2-people">
-              {t.people.map((p) => (
-                <li>
-                  <a class="agc2-person" href={`/experts/${p.slug}/`}>
-                    {p.photo ? <img src={p.photo} alt={p.name} loading="lazy" /> : <span class="agc2-person__initials" aria-hidden="true">{initials(p.name)}</span>}
-                    <span class="agc2-person__name">{p.name}</span>
-                    {p.role && <span class="agc2-person__role">{p.role}</span>}
-                    {p.quote && <span class="agc2-person__quote">{p.quote}</span>}
+        <div class="experts-archive agc2-team-archive">
+          {teams.map((t) => (
+            <section class="experts-archive__dept" id={t.id}>
+              <header class="experts-archive__dept-head"><h3 class="experts-archive__dept-title">{t.label}</h3></header>
+              <div class="experts-archive__grid">
+                {t.people.map((p) => (
+                  <a href={`/experts/${p.slug}/`} class={`expert-tile expert-tile--${p.type} expert-tile--${p.slug}`} data-reveal>
+                    <div class="expert-tile__ph">
+                      {p.photo ? <img src={cfImg(p.photo, 360)} alt={p.name} loading="lazy" /> : <span class="expert-tile__ph-empty" aria-hidden="true">{p.first.charAt(0)}</span>}
+                    </div>
+                    <div class="expert-tile__name">{p.first}{p.last && <> <b>{p.last}</b></>}</div>
+                    {p.role && <div class="expert-tile__role">{p.role}</div>}
                   </a>
-                </li>
-              ))}
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+        <p class="prop-center agc2-more-experts"><a class="mag-btn mag-btn--line" href="/experts/">Voir tous nos experts</a></p>
             </ul>
           </div>
         ))}
@@ -279,4 +298,15 @@ const related = [
     </section>
   </div>
 
+  <script is:inline>
+  // Light scroll effects (Roy 03/12): photos slide in, blocks fade up. Content is visible without JS
+  // (the class is only added here) and nothing moves when the visitor prefers reduced motion (Codex).
+  (function () {
+    if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var els = document.querySelectorAll('.agc2 [data-reveal]');
+    document.documentElement.classList.add('agc2-anim');
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }); }, { rootMargin: '0px 0px -10% 0px' });
+    els.forEach(function (el) { io.observe(el); });
+  })();
+  </script>
 </BaseLayout>

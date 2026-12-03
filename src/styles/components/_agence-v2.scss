@@ -73,4 +73,34 @@
   .agc2-press { background: #fff; border-radius: 8px; padding: 28px; box-shadow: 0 6px 24px rgba(38, 42, 44, .08); }
   .agc2-links { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; }
   #vie-agence .elfsight-app-7a372321-1e2d-4254-a618-8df57b9f1c71 { min-height: 200px; }
+
+  // Roy 03/12: when a text opens, the photos follow the reading (sticky) instead of floating
+  // vertically centred with empty space above and below.
+  .agc2-split--read { align-items: start; }
+  .agc2-sticky { position: sticky; top: 100px; align-self: start;
+    @media (max-width: $bp-tablet) { position: static; } }
+
+  // Team in the /experts/ tile layout: portrait, name, role, no variable-length quotes.
+  .agc2-team-archive { padding: 0; background: transparent;
+    .experts-archive__dept { margin-top: 36px; scroll-margin-top: 90px; }
+    .experts-archive__dept-title { text-align: left; } }
+
+  .agc2-more-experts { margin-top: 48px !important; }
+
+  // Photo band: the team's best shots drifting slowly (paused on hover, static with reduced motion).
+  .agc2-band { overflow: hidden; padding: 8px 0; background: #fff; }
+  .agc2-band__track { display: flex; gap: 12px; width: max-content; animation: agc2-drift 60s linear infinite;
+    img { height: 240px; width: auto; border-radius: 10px; object-fit: cover; display: block; }
+    @media (max-width: $bp-tablet) { img { height: 160px; } } }
+  .agc2-band:hover .agc2-band__track { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) { .agc2-band__track { animation: none; } .agc2-band { overflow-x: auto; } }
 }
+
+@keyframes agc2-drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+// Scroll reveal (JS adds .agc2-anim only when motion is allowed): opacity + a short slide, never the
+// width or size of text, so reading never jumps (Codex 03/12).
+.agc2-anim .agc2 [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.agc2-anim .agc2 .agc2-photo[data-reveal], .agc2-anim .agc2 .prop-proof__photo[data-reveal] { transform: translateX(-28px); }
+.agc2-anim .agc2 [data-reveal].is-in { opacity: 1; transform: none; }
+.agc2-anim .agc2 .agc2-sticky.is-in { transform: none; }
