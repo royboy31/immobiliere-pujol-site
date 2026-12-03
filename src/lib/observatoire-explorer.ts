@@ -21,7 +21,7 @@ const pid = (p: { start: string; end: string }) => `${p.start}_${p.end}`;
 const isCurrent = (p: { start: string; end: string }) => !!current && p.start === current.periodStart && p.end === current.periodEnd;
 const mk = (p: { start: string; end: string }): Period => ({
   id: pid(p), start: p.start, end: p.end, year: Number(p.end.slice(0, 4)),
-  label: `ventes ${p.start.slice(5) === '01-01' && p.end.slice(5) === '12-31' && p.start.slice(0, 4) === p.end.slice(0, 4) ? `de l'année ${p.start.slice(0, 4)}` : `de ${longPeriod(p as Point)}`}`,
+  label: `ventes ${p.start.slice(5) === '01-01' && p.end.slice(5) === '12-31' && p.start.slice(0, 4) === p.end.slice(0, 4) ? `de l'année ${p.start.slice(0, 4)}` : `${/^[aeiouâéè]/i.test(longPeriod(p as Point)) ? 'd’' : 'de '}${longPeriod(p as Point)}`}`,
   rooms: isCurrent(p),
 });
 

@@ -130,7 +130,9 @@ const fill = (scale: number[], v?: number | null) => {
     root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
     var box = root.querySelector('[data-periods]'); box.hidden = false;
     box.innerHTML = PER(lv).map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
-    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() ? ' · historique non disponible pour ce type' : '') + (p.note && !T() ? ' · ' + p.note : '');
+    // Quartier editions may cover other months than the arrondissement point of the same year (FABLE 03/12): say so.
+    var aSame = lv === 'q' && !T() ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
+    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() ? ' · historique non disponible pour ce type' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
     root.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === S.type ? 'true' : 'false'); });
     var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
     // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
