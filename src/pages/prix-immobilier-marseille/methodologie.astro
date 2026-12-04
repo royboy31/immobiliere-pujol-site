@@ -39,6 +39,7 @@ const description = 'Ce que mesurent les prix médians de l’observatoire des p
           <li><strong>Quartiers</strong> : des prix sont publiés pour {QUARTIERS_COVERAGE.published} des {QUARTIERS_COVERAGE.official} quartiers. Pour les {QUARTIERS_COVERAGE.official - QUARTIERS_COVERAGE.published} autres quartiers, aucun chiffre n'est publié pour cette période : nous affichons « {NA} ».</li>
           <li><strong>Donnée non disponible</strong> : un chiffre non publié n'est jamais remplacé par zéro, ni emprunté à l'arrondissement ou à un quartier voisin. Il ne signifie pas qu'aucune vente n'a eu lieu.</li>
           {gapPeriods.map((p) => <li><strong>Données incomplètes</strong> (quartiers, ventes de {p}) : une partie des quartiers n'a pas de chiffre vérifiable pour cette période. Ils sont indiqués « {NA} ».</li>)}
+          <li><strong>Par nombre de pièces</strong> : aucune statistique par nombre de pièces n'est publiée lorsqu'une catégorie compte moins de 5 ventes. La taille concernée est alors indiquée « non publié pour cette taille » ; rien n'est estimé à sa place.</li>
           <li><strong>Pas d'addition</strong> : les effectifs publiés par quartier ne permettent pas de reconstituer ceux des arrondissements. Nous ne les additionnons pas pour produire un total, et nous ne moyennons pas les médianes.</li>
         </ul>
 

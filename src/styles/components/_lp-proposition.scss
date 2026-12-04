@@ -825,3 +825,13 @@ $p-slate-soft:  rgb(226, 232, 235);
   &[hidden] { display: none; } &:hover, &:focus-visible { background: rgb(104, 120, 36); } }
 @media (min-width: 901px) { .exp.exp--full .exp__fs { order: 8; margin-left: auto; } }
 @media (max-width: 900px) { .exp.exp--full .exp__fs { justify-self: start; height: 32px; padding: 0 12px; font-size: 13px; } }
+
+// Simulated full screen where the Fullscreen API is missing (iPhone Safari, FABLE 04/12).
+html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none; }
+.exp.exp--full.is-pseudofs { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100dvh !important; margin: 0; }
+
+// Panel breadcrumb back to the whole city (Roy/FABLE 04/12).
+.exp__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 28px 6px 0; font-size: 13px; color: rgba($p-ink, .6);
+  button { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 700; color: rgb(104, 120, 36); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  [aria-current] { color: $p-ink; font-weight: 600; } }
+.exp__peek-back { flex: none; width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-size: 16px; font-weight: 700; color: $p-ink; cursor: pointer; }

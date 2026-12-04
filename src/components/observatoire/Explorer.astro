@@ -161,20 +161,23 @@ const fill = (scale: number[], v?: number | null) => {
     var v = val(lv, periodId, code, rooms), all = val(lv, periodId, code, 'all');
     return { v: v, all: all };
   }
-  function peek(name, m2) {
-    // Mobile bottom sheet: collapsed to one line by default (FABLE 03/12), opens on tap.
-    return '<div class="exp__peek"><span class="exp__peek-n">' + esc(name) + '</span><span class="exp__peek-v">' + (m2 ? eur(m2) + unit() : NA) + '</span><button type="button" class="exp__peek-b" data-sheet aria-expanded="' + S.open + '">' + (S.open ? 'Réduire' : 'Voir le détail') + '</button></div>';
+  function peek(name, m2, back) {
+    // Mobile bottom sheet: collapsed to one line by default (FABLE 03/12), opens on tap; « ← » returns to Marseille.
+    return '<div class="exp__peek">' + (back ? '<button type="button" class="exp__peek-back" data-crumb="city" aria-label="Revenir à tout Marseille">←</button>' : '') + '<span class="exp__peek-n">' + esc(name) + '</span><span class="exp__peek-v">' + (m2 ? eur(m2) + unit() : NA) + '</span><button type="button" class="exp__peek-b" data-sheet aria-expanded="' + S.open + '">' + (S.open ? 'Réduire' : 'Voir le détail') + '</button></div>';
   }
   function cityPanel(p) {
     var lv = S.level, c = (T() ? (T().a[p.id] || {})['13000'] : (D.a.values[p.id] || {})['13000']) || {};
+    // Under a room filter the Marseille summary shows that size too (Codex 04/12), so pills and panel always agree.
+    var rk = roomsOn() ? S.rooms : null, rc = rk ? (((D.a.rooms[p.id] || {})['13000'] || {})[rk] || null) : null;
     var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique']].map(function (t) {
       return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((S.tab === 'hist') === (t[0] === 'hist')) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    var h = peek('Marseille', M(c)) + '<div class="exp__body"><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">Toute la ville · ' + typeLabel[S.type] + '</p>' + tabs;
+    var h = peek('Marseille', rk ? (rc && rc.m2) : M(c)) + '<div class="exp__body"><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">Toute la ville · ' + typeLabel[S.type] + (rk ? ' · ' + esc(roomLabel(rk).toLowerCase()) : '') + '</p>' + tabs;
     if (S.tab === 'hist') { var keep = S.zone; S.zone = '13000'; h += tabHist('a', p, true); S.zone = keep; }
     else {
-      h += '<p class="exp__sub">' + esc(p.label) + '</p>' + bigBlock(c) + dlBlock(c);
+      if (rk) h += '<p class="exp__sub">' + esc(p.label) + '</p><p class="exp__big"><span>Prix médian au m², ' + esc(roomLabel(rk).toLowerCase()) + '</span><strong>' + (rc && rc.m2 ? eur(rc.m2) : cellNa(rc)) + '</strong></p><dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (rc && rc.price ? eur(rc.price) : cellNa(rc)) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (rc && rc.surf ? rc.surf + '\u00a0m²' : cellNa(rc)) + '</dd></div><div><dt>Part</dt><dd>' + (rc && rc.share != null ? String(rc.share).replace('.', ',') + '\u00a0% des ventes' : na) + '</dd></div></dl>';
+      else h += '<p class="exp__sub">' + esc(p.label) + '</p>' + bigBlock(c) + dlBlock(c);
       // Top 3 of the period at the current map level (published medians only).
-      var vals = T() ? (T()[lv][p.id] || {}) : (D[lv].values[p.id] || {}), list = Object.keys(D[lv].names).map(function (k) { return [k, M(vals[k])]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
+      var vals = T() ? (T()[lv][p.id] || {}) : (D[lv].values[p.id] || {}), list = Object.keys(D[lv].names).map(function (k) { return [k, rk ? (val(lv, p.id, k, rk) || {}).m2 : M(vals[k])]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
       if (list.length >= 2) {
         var li = function (x) { return '<li><button type="button" data-pick="' + x[0] + '">' + esc(D[lv].names[x[0]].n) + '</button><span>' + eur(x[1]) + '</span></li>'; };
         var k3 = Math.min(3, Math.floor(list.length / 2));
@@ -191,15 +194,29 @@ const fill = (scale: number[], v?: number | null) => {
     var n = D[lv].names[S.zone], cur = val(lv, p.id, S.zone, 'all');
     var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique'], ['comp', 'Comparer']].map(function (t) {
       return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    var h = peek(n.n, M(cur)) + '<div class="exp__body"><button type="button" class="exp__close" aria-label="Fermer le détail">×</button><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
+    // Breadcrumb (Roy/FABLE 04/12): « ← Tout Marseille › Marseille 9e › Sormiou », every level clickable.
+    var crumbs = '<nav class="exp__crumbs" aria-label="Niveau"><button type="button" data-crumb="city">← Tout Marseille</button>' + (lv === 'q' && n.arr && D.a.names[n.arr] ? '<span aria-hidden="true">›</span><button type="button" data-crumb="arr" data-code="' + n.arr + '">' + esc(D.a.names[n.arr].n) + '</button>' : '') + '<span aria-hidden="true">›</span><span aria-current="page">' + esc(n.n) + '</span></nav>';
+    var h = peek(n.n, M(cur), true) + '<div class="exp__body"><button type="button" class="exp__close" aria-label="Revenir à tout Marseille">×</button>' + crumbs + '<p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
     if (S.tab === 'prix') h += tabPrix(lv, p, n);
     else if (S.tab === 'hist') h += tabHist(lv, p);
     else h += tabComp(lv, p);
     box.innerHTML = h + '</div>';
     bindPanel(box, lv);
   }
+  // Back to the whole city. The Marseille summary shows all sizes, so a room filter goes back to « Tous » too
+  // (Codex 04/12): no pill stays active without effect on the summary.
+  function toCity() { S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
+  // Selected zone in the URL (?zone=a:13009 or q:1320905), so Back/Forward and shared links work (Roy 04/12).
+  // Other query parameters are kept; year, type and rooms are not touched.
+  function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
+  function fromUrl() { var z = new URL(location.href).searchParams.get('zone'), m = z && z.match(/^(a|q):(\w+)$/);
+    if (m && D[m[1]].names[m[2]]) { if (m[1] !== S.level) { var yr = P().year, pp = D[m[1]].periods.find(function (x) { return x.year === yr; }); S.level = m[1]; if (pp) S.period[m[1]] = pp.id; } S.zone = m[2]; } else S.zone = null;
+    S.pin = null; S.tab = 'prix'; paint(); }
+  window.addEventListener('popstate', fromUrl);
   function bindPanel(box, lv) {
-    var cl = box.querySelector('.exp__close'); if (cl) cl.addEventListener('click', function () { S.zone = null; S.tab = 'prix'; paint(); });
+    var cl = box.querySelector('.exp__close'); if (cl) cl.addEventListener('click', toCity);
+    box.querySelectorAll('[data-crumb="city"]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); toCity(); }); });
+    box.querySelectorAll('[data-crumb="arr"]').forEach(function (b) { b.addEventListener('click', function () { window.obsOpen('a', b.getAttribute('data-code')); }); });
     box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); panel(); }); });
     box.querySelectorAll('[data-goto-period]').forEach(function (b) { b.addEventListener('click', function () { S.period[lv] = b.getAttribute('data-goto-period'); S.tab = S.zone ? 'prix' : 'prix'; paint(); }); });
     box.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-pick')); }); });
@@ -269,7 +286,7 @@ const fill = (scale: number[], v?: number | null) => {
     h += a === b ? '<p>Choisissez une autre zone sur la carte pour la comparer à ' + esc(D[lv].names[a].n) + '.</p>' : '<div class="exp__cmp">' + col(a) + col(b) + '</div>';
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
   }
-  function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); }
+  function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); syncUrl(true); }
   root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); }); }); // no zoom on click (Roy 03/12): the map keeps its framing
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
@@ -283,15 +300,16 @@ const fill = (scale: number[], v?: number | null) => {
     if (kind !== S.level) { var yr = P().year, m = D[kind].periods.find(function (x) { return x.year === yr; }); S.level = kind; if (m) S.period[kind] = m.id; }
     S.tab = 'prix'; select(code); return true;
   };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) { S.zone = null; paint(); } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) toCity(); });
   // Full-screen map (Roy/FABLE 03/12): the explorer fills the rest of the screen under the site header,
   // the map fills it with no letterbox, and supports wheel/pinch zoom, drag to pan, + / − / recentrer,
   // click-to-zoom on an arrondissement, and the Fullscreen API.
   var mapEl = root.querySelector('[data-map]'), svgs = root.querySelectorAll('.exp__svg');
   var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vb = null, userMoved = false;
+  var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
   function fit() {
     // Height = screen minus the sticky sub-nav (FABLE 03/12): one short scroll gives a true full-screen map.
-    if (!document.fullscreenElement) {
+    if (!document.fullscreenElement && !pseudoFs) {
       var sub = document.querySelector('.obs-subnav'), subH = sub ? sub.offsetHeight : 0;
       root.style.height = Math.max(420, window.innerHeight - subH) + 'px';
     } else root.style.height = '';
@@ -351,8 +369,21 @@ const fill = (scale: number[], v?: number | null) => {
   // Full screen: the icon in the zoom controls plus a labelled button in the toolbar (Roy 04/12: more obvious).
   var fsB = root.querySelector('[data-fullscreen]'), fsBar = root.querySelector('[data-fullscreen-bar]');
   var fsOk = !!(root.requestFullscreen && document.fullscreenEnabled);
-  fsB.hidden = !fsOk; fsBar.hidden = !fsOk;
-  var fsToggle = function () { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () {}); };
+  fsB.hidden = false; fsBar.hidden = false;
+  var fsLabel = function (on) { fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; };
+  // Without the API: the explorer is fixed over the whole viewport and the page behind stops scrolling.
+  // The page is pinned with position:fixed at its current offset (iOS ignores overflow:hidden for touch scrolling),
+  // then restored to the exact same scroll position on exit; year, zone and filters are untouched.
+  var savedY = 0;
+  var setPseudo = function (on) {
+    if (on === pseudoFs) return;
+    var bs = document.body.style;
+    if (on) { savedY = window.scrollY; bs.position = 'fixed'; bs.top = -savedY + 'px'; bs.left = '0'; bs.right = '0'; bs.width = '100%'; }
+    else { bs.position = ''; bs.top = ''; bs.left = ''; bs.right = ''; bs.width = ''; window.scrollTo(0, savedY); }
+    pseudoFs = on; root.classList.toggle('is-pseudofs', on); document.documentElement.classList.toggle('exp-lock', on); fsLabel(on); setTimeout(function () { fit(); hidden(); }, 50);
+  };
+  var fsToggle = function () { if (!fsOk) { setPseudo(!pseudoFs); return; } if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () { setPseudo(true); }); };
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pseudoFs) setPseudo(false); });
   fsB.addEventListener('click', fsToggle); fsBar.addEventListener('click', fsToggle);
   document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
   // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
@@ -360,9 +391,10 @@ const fill = (scale: number[], v?: number | null) => {
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
   // Legend, zoom controls and panel follow the bottom of the visible part of the explorer.
   var hidTick = false;
-  function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
+  function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement || pseudoFs ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
   window.addEventListener('scroll', function () { if (!hidTick) { hidTick = true; requestAnimationFrame(hidden); } }, { passive: true });
   window.addEventListener('resize', hidden);
+  if (new URL(location.href).searchParams.get('zone')) fromUrl();
   fit(); hidden(); window.addEventListener('resize', fit); window.addEventListener('load', function () { fit(); hidden(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();
