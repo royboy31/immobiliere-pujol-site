@@ -86,7 +86,13 @@ const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [st
     const lo = Math.floor(Math.min(...vals) / step) * step, hi = Math.ceil(Math.max(...vals) / step) * step;
     return Array.from({ length: 8 }, (_, i) => Math.round((lo + ((hi - lo) * i) / 7) / step) * step);
   };
-  return [k, { metric, a: per.a, q: per.q, scale: { a: sc(pick('a')), q: sc(pick('q')) } }];
+  // Editions whose source prints no sales count at all for this type (checked on the pages, FABLE 04/12):
+  // the panel says « non publié », never 0 and never the generic « non disponible ».
+  const noSales = [...new Set((['a', 'q'] as const).flatMap((lv) => Object.entries(per[lv]).filter(([, rows]) => {
+    const pub = Object.values(rows).filter(Boolean) as any[];
+    return pub.length > 0 && pub.every((v) => v.sales == null);
+  }).map(([id]) => id)))];
+  return [k, { metric, a: per.a, q: per.q, noSales, scale: { a: sc(pick('a')), q: sc(pick('q')) } }];
 }));
 const qLinks = QUARTIER_LINKS as Record<string, { href: string; exact: boolean }>;
 export const explorerData = () => ({

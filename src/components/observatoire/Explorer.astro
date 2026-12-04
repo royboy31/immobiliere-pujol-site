@@ -201,12 +201,14 @@ const fill = (scale: number[], v?: number | null) => {
   }
   function bigBlock(v) {
     // New apartments: the surface always sits next to the €/m² (a small median surface changes how it reads).
-    var extra = S.type === 'new_apartment' && v ? '<em>Surface médiane ' + (v.surf ? v.surf + '\u00a0m²' : NA) + ' · ' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : 'ventes : ' + NA) + '</em>' : '';
+    var extra = S.type === 'new_apartment' && v ? '<em>Surface médiane ' + (v.surf ? v.surf + '\u00a0m²' : NA) + ' · ' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : (salesNa() === NA ? 'ventes : ' + NA : salesNa())) + '</em>' : '';
     return '<p class="exp__big"><span>' + mLabel() + ', toutes tailles</span><strong>' + (M(v) ? eur(M(v)) : na) + '</strong>' + extra + '</p>';
   }
+  var SALES_UNPUB = 'Nombre de ventes non publié pour cette période';
+  var salesNa = function (pid) { return T() && T().noSales.indexOf(pid || P().id) >= 0 ? SALES_UNPUB : NA; };
   function dlBlock(v) {
     v = v || {};
-    var sales = '<div><dt>Ventes analysées</dt><dd>' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') : na) + '</dd></div>';
+    var sales = '<div><dt>Ventes analysées</dt><dd>' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') : '<span class="obs-na">' + salesNa() + '</span>') + '</dd></div>';
     if (isHouse()) return '<dl class="exp__dl"><div><dt>Surface habitable</dt><dd>' + (v.surf ? v.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Terrain</dt><dd>' + (v.plot ? v.plot + '\u00a0m²' : na) + '</dd></div>' + sales + '</dl>';
     return '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (v.price ? eur(v.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (v.surf ? v.surf + '\u00a0m²' : na) + '</dd></div>' + sales + '</dl>';
   }
@@ -244,7 +246,7 @@ const fill = (scale: number[], v?: number | null) => {
     D[lv].periods.forEach(function (x) {
       var v = val(lv, x.id, S.zone, 'all');
       h += '<li class="' + (x.id === p.id ? 'is-current' : '') + '"><button type="button" data-goto-period="' + x.id + '"><span class="exp__hist-y"><b>' + x.year + '</b><small>' + esc(x.label) + '</small></span>' +
-        (M(v) ? '<span class="exp__hist-track"><i style="left:' + (((M(v) - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(M(v)) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : 'ventes : ' + NA) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
+        (M(v) ? '<span class="exp__hist-track"><i style="left:' + (((M(v) - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(M(v)) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : (salesNa(x.id) === NA ? 'ventes : ' + NA : salesNa(x.id))) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
     });
     return h + '</ol>';
   }
