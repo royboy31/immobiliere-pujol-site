@@ -110,9 +110,12 @@ const fill = (scale: number[], v?: number | null) => {
     if (rooms && rooms !== 'all') { var rb = (lv.rooms[periodId] || {})[code]; return p && p.rooms && rb ? rb[rooms] || null : null; }
     return (lv.values[periodId] || {})[code] || null;
   }
+  // Active colour scale: per type for houses/new, otherwise « toutes tailles » or the rooms scale (FABLE 04/12).
+  var roomsOn = function () { return !T() && S.rooms !== 'all' && P().rooms; };
+  var scaleOf = function (level) { return T() ? T().scale[level] : roomsOn() ? D[level].roomScale : D[level].scale; };
   function color(level, v) {
     if (typeof v !== 'number') return 'rgb(226, 226, 222)';
-    var sc = T() ? T().scale[level] : D[level].scale, i = 0;
+    var sc = scaleOf(level), i = 0;
     while (i < D.colors.length - 1 && v >= sc[i + 1]) i++;
     return D.colors[i];
   }
@@ -144,9 +147,9 @@ const fill = (scale: number[], v?: number | null) => {
     root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = (!p.rooms || !!T()) && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
     var rn = root.querySelector('[data-rooms-na]'); rn.hidden = !!p.rooms && !T(); rn.textContent = T() ? ROOMS_NA_TYPE : 'Détail par pièces non disponible pour cette période';
     // Legend (fixed scale)
-    var sc = T() ? T().scale[lv] : L().scale;
+    var sc = scaleOf(lv);
     root.querySelector('[data-legend]').setAttribute('aria-label', 'Légende : ' + mLabel().toLowerCase());
-    root.querySelector('[data-legend]').innerHTML = '<li class="exp__legend-t">' + mLabel() + ', ' + typeLabel[S.type] + ' :</li>' + D.colors.map(function (c, i) { return '<li><span style="background:' + c + '"></span>' + (i === 0 ? '< ' + eur(sc[1]) : i === D.colors.length - 1 ? '≥ ' + eur(sc[i]) : eur(sc[i])) + '</li>'; }).join('') + '<li><span class="exp__na"></span>donnée non disponible</li>';
+    root.querySelector('[data-legend]').innerHTML = '<li class="exp__legend-t">' + mLabel() + ', ' + typeLabel[S.type] + (roomsOn() ? ' (échelle par nombre de pièces)' : '') + ' :</li>' + D.colors.map(function (c, i) { return '<li><span style="background:' + c + '"></span>' + (i === 0 ? '< ' + eur(sc[1]) : i === D.colors.length - 1 ? '≥ ' + eur(sc[i]) : eur(sc[i])) + '</li>'; }).join('') + '<li><span class="exp__na"></span>donnée non disponible</li>';
     panel();
   }
   function figures(lv, periodId, code, rooms) {

@@ -75,10 +75,13 @@ const scale = (vals: number[], steps = 7) => {
   const lo = Math.floor(Math.min(...vals) / 250) * 250, hi = Math.ceil(Math.max(...vals) / 250) * 250;
   return Array.from({ length: steps + 1 }, (_, i) => Math.round((lo + ((hi - lo) * i) / steps) / 50) * 50);
 };
-const allA = [...Object.values(aValues).flatMap((r) => Object.entries(r).filter(([c]) => c !== '13000').map(([, v]) => v?.m2)),
-  ...Object.values(aRoomsBy).flatMap((by) => Object.entries(by).filter(([c]) => c !== '13000').flatMap(([, r]: [string, any]) => Object.values(r).map((v: any) => v?.m2)))].filter((v): v is number => typeof v === 'number');
-const allQ = [...Object.values(qValues).flatMap((r) => Object.values(r).map((v) => v?.m2)),
-  ...Object.values(qRoomsBy).flatMap((by) => Object.values(by).flatMap((r: any) => Object.values(r).map((v: any) => v?.m2)))].filter((v): v is number => typeof v === 'number');
+// Two fixed scales per level (FABLE 04/12): « toutes tailles » from the all-size values of every period only, and
+// the rooms filter from every room class of every period. Each stays fixed across years; the legend names the active one.
+const isNum = (v: any): v is number => typeof v === 'number';
+const allA = Object.values(aValues).flatMap((r) => Object.entries(r).filter(([c]) => c !== '13000').map(([, v]) => v?.m2)).filter(isNum);
+const allQ = Object.values(qValues).flatMap((r) => Object.values(r).map((v) => v?.m2)).filter(isNum);
+const roomsA = Object.values(aRoomsBy).flatMap((by) => Object.entries(by).filter(([c]) => c !== '13000').flatMap(([, r]: [string, any]) => Object.values(r).map((v: any) => v?.m2))).filter(isNum);
+const roomsQ = Object.values(qRoomsBy).flatMap((by) => Object.values(by).flatMap((r: any) => Object.values(r).map((v: any) => v?.m2))).filter(isNum);
 
 // Other property types (current edition only, all sizes): old houses coloured by median sale price (no
 // €/m² published, never derived), new apartments by €/m². Own scale per type and level (different metrics).
@@ -116,11 +119,11 @@ export const explorerData = () => ({
   rooms: ROOM_KEYS.map((k) => [k, ROOM_LABELS[k]]),
   colors: ['rgb(242, 246, 222)', 'rgb(224, 234, 180)', 'rgb(203, 218, 136)', 'rgb(178, 197, 79)', 'rgb(146, 166, 56)', 'rgb(112, 130, 38)', 'rgb(78, 92, 24)'],
   a: {
-    periods: aPeriods, values: aValues, rooms: aRoomsBy, scale: scale(allA),
+    periods: aPeriods, values: aValues, rooms: aRoomsBy, scale: scale(allA), roomScale: scale(roomsA),
     names: Object.fromEntries(ARRONDISSEMENT_SHAPES.map((a) => [a.code, { n: `Marseille ${ord(a.num)}`, s: `${a.num === 1 ? '1er' : `${a.num}e`} arrondissement · ${a.code}`, page: `${BASE}/${a.code}/`, listing: listingUrl(a.code), listingLabel: 'Voir les biens à vendre ici' }])),
   },
   q: {
-    periods: qPeriods, values: qValues, rooms: qRoomsBy, scale: scale(allQ),
+    periods: qPeriods, values: qValues, rooms: qRoomsBy, scale: scale(allQ), roomScale: scale(roomsQ),
     names: Object.fromEntries(QUARTIER_SHAPES.map((s) => {
       const l = qLinks[s.code] ?? { href: listingUrl(s.arr), exact: false };
       return [s.code, { n: s.name, s: `${arrLabel(s.arr)} (${s.arr})`, arr: s.arr, page: `${BASE}/${s.arr}/`, listing: l.href, listingLabel: l.exact ? 'Voir les biens à vendre ici' : `Biens à vendre dans le ${ord(Number(s.arr.slice(3)))}` }];
