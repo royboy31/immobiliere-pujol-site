@@ -20,7 +20,6 @@
     a { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid rgba(38, 42, 44, .15); color: $p-ink; font-size: 14px; font-weight: 600; text-decoration: none;
       &:hover { border-color: $p-orange; } }
     &--sections { margin-top: 10px; a { background: transparent; font-weight: 500; } } }
-  .agc2-shortcuts__label { font-size: 14px; color: $p-slate; margin-right: 4px; }
   [id] { scroll-margin-top: 90px; }
   .agc2-figures { grid-template-columns: repeat(4, 1fr);
     @media (max-width: $bp-tablet) { grid-template-columns: repeat(2, 1fr); } }

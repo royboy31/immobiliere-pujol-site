@@ -16,7 +16,9 @@ const seoTitle = entry?.data.seoTitle || 'Notre agence immobilière – Immobili
 const seoDescription = entry?.data.seoDescription || '';
 
 const R2 = 'https://pub-a37eed540afe4dc9b4479da74ba265e1.r2.dev';
-// PLACEHOLDER: the 2021 group photo until Caroline sends this year's.
+// Hero: the colourful, most recent team photo (Caroline 04/12). The MARSEILLE sign group photo
+// dates a little: it moves to the photo band and stays behind the final call to action.
+const heroPhoto = `${R2}/2021/01/PUJ-5357-copie-800x500.jpg`;
 const teamPhoto = `${R2}/2021/01/team-pujol-immobilier-marseille.jpg`;
 
 // Caroline's "Qui sommes-nous" intro, word for word.
@@ -69,11 +71,12 @@ if (!stephaneQuote) throw new Error('agency page: Stéphane highlighted line not
 // General enquiry route (sale, purchase, rental, syndic), not the management-only form.
 const CONTACT = '/contact-immobiliere-pujol/';
 
-// Photos (Roy 03/12: brighter, more recent team shots from the site's archive).
+// Photos (Roy 03/12: brighter, more recent team shots from the site's archive). Band: team only,
+// no Marseille landscape (Caroline 04/12: « ce n'est pas l'équipe »).
 const PHOTOS = {
-  qui: `${R2}/2021/01/PUJ-5357-copie-800x500.jpg`,
+  qui: `${R2}/2021/01/PUJ-2934-031219-1-800x527.jpg`,
   histoire: [`${R2}/2017/10/P-3152-051218-1200x750.jpg`, `${R2}/2021/01/collaborateur-immobiliere-pujol-800x533.jpg`],
-  band: ['2021/01/PUJ-2934-031219-1-800x527.jpg', '2021/01/equipe-salaries-pujol-marseille-533x800.jpg', '2021/01/P-3303-051218-1-1200x800.jpg', '2021/01/P-3337-051218-1-533x800.jpg', '2021/01/20210628_192718-1200x900.jpg', '2017/10/P-3313-051218-Copie-800x533.jpg'].map((u) => `${R2}/${u}`),
+  band: ['2021/01/team-pujol-immobilier-marseille.jpg', '2021/01/equipe-salaries-pujol-marseille-533x800.jpg', '2021/01/P-3303-051218-1-1200x800.jpg', '2021/01/P-3337-051218-1-533x800.jpg', '2017/10/P-3313-051218-Copie-800x533.jpg'].map((u) => `${R2}/${u}`),
 };
 
 // ---- The team, from the experts collection (portrait, name, role: same tiles as /experts/) ----
@@ -98,11 +101,13 @@ const teams = DEPTS.map((dep) => ({
     .sort((a, b) => (ORDER_FIRST.indexOf(b.slug) - ORDER_FIRST.indexOf(a.slug)) || a.name.localeCompare(b.name, 'fr')),
 })).filter((t) => t.people.length);
 
+// Caroline 04/12: 2002 = creation of the company; the whole staff (« presque 80 », exact figure to
+// confirm), not the experts shown on the site; three trades, renting is part of property management.
 const figures = [
-  { value: '2002', label: 'Une entreprise indépendante, marseillaise depuis sa création' },
-  { value: String(experts.length), label: 'Experts à votre écoute, à Marseille et à Nice' },
-  { value: `${(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5`, label: `${(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés` },
-  { value: '4', label: 'Métiers sous un même toit : gestion, location, vente, syndic' },
+  { pre: '', value: '2002', label: 'Création de la société, indépendante et marseillaise' },
+  { pre: 'Près de', value: '80', label: 'Personnes au service de nos clients, au quotidien' },
+  { pre: '', value: `${(googleData.rating ?? 4.7).toFixed(1).replace('.', ',')} / 5`, label: `${(googleData.reviewCount ?? 2050).toLocaleString('fr-FR')} avis Google vérifiés` },
+  { pre: '', value: '3', label: 'Métiers sous un même toit : gestion locative, vente, syndic' },
 ];
 
 const values = [
@@ -110,11 +115,6 @@ const values = [
   { title: 'Pourquoi nous faisons ce métier', id: 'pourquoi-nous-faisons-ce-metier', text: firstSentences(pourquoi.paras), img: pourquoi.images[0] },
 ];
 
-const recruitment = [
-  { href: '/services/devenir-gestionnaire-immobilier-a-marseille/', label: "Devenir un collaborateur de l'Immobilière Pujol" },
-  { href: '/services/deposer-votre-cv-en-tant-que-gestionnaire-en-gestion-locative-chez-immobiliere-pujol/', label: 'Candidater au poste de gestionnaire en gestion locative' },
-  { href: '/services/candidater-au-poste-de-gestionnaire-en-syndic-de-copropriete-au-sein-de-immobiliere-pujol/', label: 'Candidater au poste de gestionnaire de copropriété' },
-];
 const related = [
   { href: '/pourquoi-nous-avons-choisi-detre-une-maison-dans-le-service-immobilier/', label: "Pourquoi nous avons choisi d'être une maison dans le service immobilier ?" },
   { href: '/histoire-societe-immobiliere-pujol/', label: 'Construire la société de ses rêves : un peu notre histoire' },
@@ -122,7 +122,7 @@ const related = [
 ];
 ---
 
-<BaseLayout title={seoTitle} description={seoDescription} preloadImage={teamPhoto} breadcrumbCrumbs={[{ label: "L'agence", href: null }]}>
+<BaseLayout title={seoTitle} description={seoDescription} preloadImage={heroPhoto} breadcrumbCrumbs={[{ label: "L'agence", href: null }]}>
   <div class="mag prop agc2">
 
     <section class="agc2-intro">
@@ -137,22 +137,18 @@ const related = [
           </div>
         </div>
         <figure class="agc2-intro__photo">
-          <img src={teamPhoto} alt="L'équipe de l'Immobilière Pujol" loading="eager" fetchpriority="high" />
+          <img src={heroPhoto} alt="L'équipe de l'Immobilière Pujol" loading="eager" fetchpriority="high" />
         </figure>
       </div>
-      <nav class="mag-wrap agc2-shortcuts" aria-label="Sur cette page">
-        <span class="agc2-shortcuts__label">Votre interlocuteur :</span>
-        {teams.map((t) => <a href={`#${t.id}`}>{t.label}</a>)}
-      </nav>
       <nav class="mag-wrap agc2-shortcuts agc2-shortcuts--sections" aria-label="Sections">
-        <a href="#histoire">Notre histoire</a><a href="#mot-de-stephane">Le mot de Stéphane</a><a href="#valeurs">Nos valeurs</a><a href="#vie-agence">Instagram</a><a href="#avis">Avis clients</a><a href="#candidature-immobilier-marseille">Nous rejoindre</a>
+        <a href="#histoire">Notre histoire</a><a href="#mot-de-stephane">Le mot de Stéphane</a><a href="#valeurs">Nos valeurs</a><a href="#vie-agence">Instagram</a><a href="#avis">Avis clients</a>
       </nav>
     </section>
 
     <section class="prop-figures" aria-label="L'agence en chiffres">
       <ul class="mag-wrap prop-figures__list agc2-figures">
         {figures.map((f) => (
-          <li><span class="prop-figures__pre">&nbsp;</span><span class="prop-figures__value">{f.value}</span><span class="prop-figures__label">{f.label}</span></li>
+          <li><span class="prop-figures__pre">{f.pre || '\u00a0'}</span><span class="prop-figures__value">{f.value}</span><span class="prop-figures__label">{f.label}</span></li>
         ))}
       </ul>
     </section>
@@ -270,17 +266,11 @@ const related = [
       </div>
     </section>
 
-    <section class="prop-section prop-section--paper" id="candidature-immobilier-marseille">
-      <div class="mag-wrap agc2-split">
-        <div>
-          <h2 class="mag-h2">Rejoindre la <em>team</em></h2>
-          <p class="agc2-lead">Vous voulez travailler dans une maison qui prend soin de ses clients et de ses collaborateurs ?</p>
-          <ul class="agc2-links">{recruitment.map((r) => <li><a class="prop-link" href={r.href}>{r.label} →</a></li>)}</ul>
-        </div>
-        <div>
-          <h3 class="mag-h3">Nos histoires sur le blog</h3>
-          <ul class="agc2-links">{related.map((r) => <li><a class="prop-link" href={r.href}>{r.label} →</a></li>)}</ul>
-        </div>
+    <!-- Recruitment moves to its own page (Caroline 04/12); the blog stories stay, on their own. -->
+    <section class="prop-section prop-section--paper" id="histoires">
+      <div class="mag-wrap prop-center">
+        <h2 class="mag-h2">Nos histoires sur le <em>blog</em></h2>
+        <ul class="agc2-links">{related.map((r) => <li><a class="prop-link" href={r.href}>{r.label} →</a></li>)}</ul>
       </div>
     </section>
 
