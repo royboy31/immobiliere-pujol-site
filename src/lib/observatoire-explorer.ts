@@ -76,7 +76,9 @@ const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [st
   for (const h of ((TYPES as any).history ?? []) as any[]) {
     const ht = h.types[k]; if (!ht) continue;
     const id = pid(h);
-    if (aPeriods.some((x) => x.id === id)) per.a[id] = ht.a;
+    // City/arrondissement rows also serve quartier-only periods (e.g. Nov 2014 to Oct 2015), so the Marseille
+    // panel shown at quartier level reads the same edition; the arrondissement map only lists aPeriods anyway.
+    if (aPeriods.some((x) => x.id === id) || qPeriods.some((x) => x.id === id)) per.a[id] = ht.a;
     if (qPeriods.some((x) => x.id === id)) per.q[id] = ht.q;
   }
   const pick = (lv: 'a' | 'q') => Object.values(per[lv]).flatMap((rows) => Object.entries(rows).filter(([c, v]) => v && (lv === 'q' || c !== '13000')).map(([, v]: [string, any]) => v[metric])).filter((v: any) => typeof v === 'number');
