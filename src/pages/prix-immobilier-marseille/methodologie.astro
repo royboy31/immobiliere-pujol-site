@@ -8,7 +8,7 @@ import { NA } from '../../data/observatoire';
 import { BASE, ESTIMATION, qPeriodFull } from '../../lib/observatoire-view';
 import QHIST from '../../lib/observatoire-quartier-history.json';
 import { longPeriod } from '../../lib/observatoire-history';
-// Editions whose scanned archive lost some quartier pages (FABLE 03/12): said for those periods only.
+// Editions with incomplete quartier data (FABLE 03/12, wording Roy 04/12): said for those periods only.
 const gapPeriods = QHIST.editions.filter((e: any) => e.archiveGaps > 0).map((e: any) => longPeriod({ start: e.start, end: e.end } as any));
 
 const title = 'Méthodologie de l’observatoire des prix immobiliers à Marseille';
@@ -38,7 +38,7 @@ const description = 'Ce que mesurent les prix médians de l’observatoire des p
           <li><strong>Arrondissements</strong> : les 16 arrondissements de Marseille sont publiés pour cette période.</li>
           <li><strong>Quartiers</strong> : des prix sont publiés pour {QUARTIERS_COVERAGE.published} des {QUARTIERS_COVERAGE.official} quartiers. Pour les {QUARTIERS_COVERAGE.official - QUARTIERS_COVERAGE.published} autres quartiers, aucun chiffre n'est publié pour cette période : nous affichons « {NA} ».</li>
           <li><strong>Donnée non disponible</strong> : un chiffre non publié n'est jamais remplacé par zéro, ni emprunté à l'arrondissement ou à un quartier voisin. Il ne signifie pas qu'aucune vente n'a eu lieu.</li>
-          {gapPeriods.map((p) => <li><strong>Archives incomplètes</strong> (quartiers, ventes de {p}) : Cette archive comporte des pages blanches ; les données non vérifiables ne sont pas affichées. Les quartiers concernés sont indiqués « {NA} ».</li>)}
+          {gapPeriods.map((p) => <li><strong>Données incomplètes</strong> (quartiers, ventes de {p}) : une partie des quartiers n'a pas de chiffre vérifiable pour cette période. Ils sont indiqués « {NA} ».</li>)}
           <li><strong>Pas d'addition</strong> : les effectifs publiés par quartier ne permettent pas de reconstituer ceux des arrondissements. Nous ne les additionnons pas pour produire un total, et nous ne moyennons pas les médianes.</li>
         </ul>
 
