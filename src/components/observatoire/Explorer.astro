@@ -67,6 +67,7 @@ const fill = (scale: number[], v?: number | null) => {
       <button type="button" class="exp__allyears" data-allyears aria-expanded="false" hidden>Voir toutes les années</button>
     </div>
     <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
+    <button type="button" class="exp__fs" data-fullscreen-bar hidden><span aria-hidden="true">⛶</span> <span data-fs-label>Plein écran</span></button>
   </div>
   <ul class="exp__legend exp__float" data-legend aria-label="Légende : prix médian au m²"></ul>
   <div class="exp__ctrl exp__float" role="group" aria-label="Zoom de la carte" data-ctrl hidden>
@@ -103,6 +104,10 @@ const fill = (scale: number[], v?: number | null) => {
   var mLabel = function () { return isHouse() ? 'Prix médian de vente' : 'Prix médian au m²'; };
   var typeLabel = { old: 'appartements anciens', new_apartment: 'appartements neufs', older_house: 'maisons anciennes' };
   var ROOMS_NA_TYPE = 'Détail par pièces non disponible dans l’observatoire pour ce type de bien';
+  // A size whose share is printed without any price (source row inspected): say the price is not published,
+  // never « donnée non disponible » and never a reason the report does not give (Roy/FABLE 04/12).
+  var PRICE_UNPUB = 'non publié pour cette taille';
+  var cellNa = function (x) { return x && x.share != null ? '<span class="obs-na">' + PRICE_UNPUB + '</span>' : na; };
   var roomLabel = function (k) { var r = D.rooms.find(function (x) { return x[0] === k; }); return r ? r[1] : ''; };
   function val(level, periodId, code, rooms) {
     if (T()) return ((T()[level][periodId] || {})[code]) || null;
@@ -127,7 +132,7 @@ const fill = (scale: number[], v?: number | null) => {
     root.querySelectorAll('[data-zone="' + lv + '"]').forEach(function (a) {
       var code = a.getAttribute('data-code'), v = val(lv, p.id, code, rooms);
       var path = a.querySelector('path'); path.style.fill = color(lv, M(v));
-      a.querySelector('title').textContent = D[lv].names[code].n + ' : ' + (M(v) ? eur(M(v)) + unit() : 'donnée non disponible pour cette période');
+      a.querySelector('title').textContent = D[lv].names[code].n + ' : ' + (M(v) ? eur(M(v)) + unit() : v && v.share != null ? PRICE_UNPUB : 'donnée non disponible pour cette période');
       a.classList.toggle('is-active', code === S.zone); a.classList.toggle('is-pinned', S.pin && S.pin.level === lv && S.pin.code === code);
     });
     // Bar
@@ -224,18 +229,18 @@ const fill = (scale: number[], v?: number | null) => {
     var rooms = p.rooms ? S.rooms : 'all', f = figures(lv, p.id, S.zone, rooms), all = f.all, v = f.v;
     var h = '<p class="exp__sub">' + esc(p.label) + '</p>';
     if (!all || !all.m2) return h + '<p class="exp__none">Donnée non disponible pour cette période.</p>' + actions(n);
-    h += '<p class="exp__big"><span>Prix médian au m²' + (rooms !== 'all' ? ', ' + esc(roomLabel(rooms).toLowerCase()) : ', toutes tailles') + '</span><strong>' + (v && v.m2 ? eur(v.m2) : na) + '</strong></p>';
+    h += '<p class="exp__big"><span>Prix médian au m²' + (rooms !== 'all' ? ', ' + esc(roomLabel(rooms).toLowerCase()) : ', toutes tailles') + '</span><strong>' + (v && v.m2 ? eur(v.m2) : cellNa(v)) + '</strong></p>';
     var c = D.city[p.id];
     if (c && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + '\u00a0% ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
     // Under a size filter, price and surface follow the chosen size; the sales count is only published for all
     // sizes, so it stays global and says so (Codex 03/12: never derive a count from the shares).
     var sz = rooms !== 'all' ? (v || {}) : all, szl = rooms !== 'all' ? ' (' + esc(roomLabel(rooms).toLowerCase()) + ')' : '';
     var fmtSh = function (x) { return x != null ? String(x).replace('.', ',') + '\u00a0% des ventes' : NA; };
-    if (rooms !== 'all') h += '<dl class="exp__dl"><div><dt>Prix médian' + szl + '</dt><dd>' + (sz.price ? eur(sz.price) : na) + '</dd></div><div><dt>Surface médiane' + szl + '</dt><dd>' + (sz.surf ? sz.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Part' + szl + '</dt><dd>' + fmtSh(sz.share) + '</dd></div></dl><p class="exp__small">Ventes analysées, toutes tailles : ' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : NA) + '</p>';
+    if (rooms !== 'all') h += '<dl class="exp__dl"><div><dt>Prix médian' + szl + '</dt><dd>' + (sz.price ? eur(sz.price) : cellNa(sz)) + '</dd></div><div><dt>Surface médiane' + szl + '</dt><dd>' + (sz.surf ? sz.surf + '\u00a0m²' : cellNa(sz)) + '</dd></div><div><dt>Part' + szl + '</dt><dd>' + fmtSh(sz.share) + '</dd></div></dl><p class="exp__small">Ventes analysées, toutes tailles : ' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : NA) + '</p>';
     else h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
     if (p.rooms) {
       h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
-      D.rooms.forEach(function (r) { var x = ((D[lv].rooms[p.id] || {})[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
+      D.rooms.forEach(function (r) { var x = ((D[lv].rooms[p.id] || {})[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th>' + (!x.m2 && !x.price && x.share != null ? '<td colspan="2"><span class="obs-na">' + PRICE_UNPUB + '</span></td>' : '<td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td>') + '<td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
       h += '</tbody></table>';
     } else h += '<p class="exp__note">Détail par nombre de pièces non disponible pour cette période.</p>';
     return h + actions(n);
@@ -343,10 +348,13 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelector('[data-zoom="in"]').addEventListener('click', function () { zoom(1 / 1.4); });
   root.querySelector('[data-zoom="out"]').addEventListener('click', function () { zoom(1.4); });
   root.querySelector('[data-zoom="reset"]').addEventListener('click', function () { userMoved = false; vb = vb0.slice(); apply(); });
-  var fsB = root.querySelector('[data-fullscreen]');
-  if (!root.requestFullscreen) fsB.hidden = true;
-  fsB.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () {}); });
-  document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
+  // Full screen: the icon in the zoom controls plus a labelled button in the toolbar (Roy 04/12: more obvious).
+  var fsB = root.querySelector('[data-fullscreen]'), fsBar = root.querySelector('[data-fullscreen-bar]');
+  var fsOk = !!(root.requestFullscreen && document.fullscreenEnabled);
+  fsB.hidden = !fsOk; fsBar.hidden = !fsOk;
+  var fsToggle = function () { if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () {}); };
+  fsB.addEventListener('click', fsToggle); fsBar.addEventListener('click', fsToggle);
+  document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
   // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
   var fb = root.querySelector('[data-filters]');
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });

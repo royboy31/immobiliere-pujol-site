@@ -819,3 +819,9 @@ $p-slate-soft:  rgb(226, 232, 235);
     .exp__allyears { justify-self: start; }
   }
 }
+
+// Labelled full-screen button in the toolbar (Roy 04/12): visible without hunting for the ⛶ icon.
+.exp__fs { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: $p-ink; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+  &[hidden] { display: none; } &:hover, &:focus-visible { background: rgb(104, 120, 36); } }
+@media (min-width: 901px) { .exp.exp--full .exp__fs { order: 8; margin-left: auto; } }
+@media (max-width: 900px) { .exp.exp--full .exp__fs { justify-self: start; height: 32px; padding: 0 12px; font-size: 13px; } }
