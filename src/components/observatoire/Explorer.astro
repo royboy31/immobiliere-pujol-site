@@ -61,7 +61,7 @@ const fill = (scale: number[], v?: number | null) => {
           <button type="button" data-room="all" aria-pressed="true">Tous</button>
           {D.rooms.map(([k]) => <button type="button" data-room={k} aria-pressed="false" aria-label={D.rooms.find((r) => r[0] === k)![1]}>{k === 'studio' ? 'Studio' : k === '5p' ? 'T5 et +' : `T${k[0]}`}</button>)}
         </div>
-        <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non publié pour cette période</span>
+        <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non disponible pour cette période</span>
       </div>
       <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
       <button type="button" class="exp__allyears" data-allyears aria-expanded="false" hidden>Voir toutes les années</button>
@@ -142,7 +142,7 @@ const fill = (scale: number[], v?: number | null) => {
     var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
     // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
     root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = (!p.rooms || !!T()) && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
-    var rn = root.querySelector('[data-rooms-na]'); rn.hidden = !!p.rooms && !T(); rn.textContent = T() ? ROOMS_NA_TYPE : 'Détail par pièces non publié pour cette période';
+    var rn = root.querySelector('[data-rooms-na]'); rn.hidden = !!p.rooms && !T(); rn.textContent = T() ? ROOMS_NA_TYPE : 'Détail par pièces non disponible pour cette période';
     // Legend (fixed scale)
     var sc = T() ? T().scale[lv] : L().scale;
     root.querySelector('[data-legend]').setAttribute('aria-label', 'Légende : ' + mLabel().toLowerCase());
@@ -232,7 +232,7 @@ const fill = (scale: number[], v?: number | null) => {
       h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
       D.rooms.forEach(function (r) { var x = (D[lv].rooms[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
       h += '</tbody></table>';
-    } else h += '<p class="exp__note">Détail par nombre de pièces publié pour la période la plus récente uniquement.</p>';
+    } else h += '<p class="exp__note">Détail par nombre de pièces disponible pour la période la plus récente uniquement.</p>';
     return h + actions(n);
   }
   function actions(n) {
