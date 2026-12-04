@@ -107,7 +107,7 @@ const fill = (scale: number[], v?: number | null) => {
   function val(level, periodId, code, rooms) {
     if (T()) return ((T()[level][periodId] || {})[code]) || null;
     var lv = D[level], p = lv.periods.find(function (x) { return x.id === periodId; });
-    if (rooms && rooms !== 'all') return p && p.rooms && lv.rooms[code] ? lv.rooms[code][rooms] : null;
+    if (rooms && rooms !== 'all') { var rb = (lv.rooms[periodId] || {})[code]; return p && p.rooms && rb ? rb[rooms] || null : null; }
     return (lv.values[periodId] || {})[code] || null;
   }
   function color(level, v) {
@@ -232,9 +232,9 @@ const fill = (scale: number[], v?: number | null) => {
     else h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
     if (p.rooms) {
       h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
-      D.rooms.forEach(function (r) { var x = (D[lv].rooms[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
+      D.rooms.forEach(function (r) { var x = ((D[lv].rooms[p.id] || {})[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th><td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td><td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
       h += '</tbody></table>';
-    } else h += '<p class="exp__note">Détail par nombre de pièces disponible pour la période la plus récente uniquement.</p>';
+    } else h += '<p class="exp__note">Détail par nombre de pièces non disponible pour cette période.</p>';
     return h + actions(n);
   }
   function actions(n) {

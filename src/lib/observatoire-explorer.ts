@@ -10,6 +10,7 @@ import { ARRONDISSEMENT_SHAPES } from '../data/marseille-arrondissements-map';
 import { QUARTIER_SHAPES } from '../data/marseille-quartiers-map';
 import QUARTIER_LINKS from './observatoire-quartier-links.json';
 import TYPES from './observatoire-types.json';
+import ROOMS_HIST from './observatoire-rooms-history.json';
 import { BASE, ESTIMATION, arrLabel, listingUrl, ord } from './observatoire-view';
 
 type V = { m2?: number | null; price?: number | null; surf?: number | null; sales?: number | null };
@@ -55,6 +56,19 @@ const qRooms = Object.fromEntries(QUARTIERS.map((q) => [q.code, Object.fromEntri
   const r = QUARTIER_ROOMS.find((x) => x.code === q.code && x.rooms === k);
   return [k, r ? { m2: r.medianM2, price: r.medianPrice, surf: r.medianSurface, share: r.share } : null];
 }))]));
+// Rooms per period (Codex/FABLE 04/12): the current edition plus validated past old-apartment editions, each on the
+// period with the same exact dates. A period without a file keeps the filter off; an area missing from a file
+// stays null (grey, « non disponible »), never borrowed from another area or period.
+const aRoomsBy: Record<string, Record<string, any>> = { [aPeriods[aPeriods.length - 1].id]: aRooms };
+const qRoomsBy: Record<string, Record<string, any>> = { [qPeriods[qPeriods.length - 1].id]: qRooms };
+for (const e of (ROOMS_HIST as any).editions as any[]) {
+  if (e.type !== 'older_apartment') continue;
+  const id = pid(e);
+  if (aPeriods.some((x) => x.id === id)) for (const [code, cls] of Object.entries(e.rows)) if (code === '13000' || code.length === 5 && aCodes.includes(code)) (aRoomsBy[id] ??= {})[code] = cls;
+  if (qPeriods.some((x) => x.id === id)) for (const [code, cls] of Object.entries(e.rows)) if (code.length > 5) (qRoomsBy[id] ??= {})[code] = cls;
+}
+for (const p of aPeriods) p.rooms = !!aRoomsBy[p.id];
+for (const p of qPeriods) p.rooms = !!qRoomsBy[p.id];
 
 // Fixed colour scale per level: same euro thresholds for every period and every size (FABLE/Codex).
 const scale = (vals: number[], steps = 7) => {
@@ -62,9 +76,9 @@ const scale = (vals: number[], steps = 7) => {
   return Array.from({ length: steps + 1 }, (_, i) => Math.round((lo + ((hi - lo) * i) / steps) / 50) * 50);
 };
 const allA = [...Object.values(aValues).flatMap((r) => Object.entries(r).filter(([c]) => c !== '13000').map(([, v]) => v?.m2)),
-  ...Object.entries(aRooms).filter(([c]) => c !== '13000').flatMap(([, r]) => Object.values(r).map((v) => v?.m2))].filter((v): v is number => typeof v === 'number');
+  ...Object.values(aRoomsBy).flatMap((by) => Object.entries(by).filter(([c]) => c !== '13000').flatMap(([, r]: [string, any]) => Object.values(r).map((v: any) => v?.m2)))].filter((v): v is number => typeof v === 'number');
 const allQ = [...Object.values(qValues).flatMap((r) => Object.values(r).map((v) => v?.m2)),
-  ...Object.values(qRooms).flatMap((r) => Object.values(r).map((v) => v?.m2))].filter((v): v is number => typeof v === 'number');
+  ...Object.values(qRoomsBy).flatMap((by) => Object.values(by).flatMap((r: any) => Object.values(r).map((v: any) => v?.m2)))].filter((v): v is number => typeof v === 'number');
 
 // Other property types (current edition only, all sizes): old houses coloured by median sale price (no
 // €/m² published, never derived), new apartments by €/m². Own scale per type and level (different metrics).
@@ -102,11 +116,11 @@ export const explorerData = () => ({
   rooms: ROOM_KEYS.map((k) => [k, ROOM_LABELS[k]]),
   colors: ['rgb(242, 246, 222)', 'rgb(224, 234, 180)', 'rgb(203, 218, 136)', 'rgb(178, 197, 79)', 'rgb(146, 166, 56)', 'rgb(112, 130, 38)', 'rgb(78, 92, 24)'],
   a: {
-    periods: aPeriods, values: aValues, rooms: aRooms, scale: scale(allA),
+    periods: aPeriods, values: aValues, rooms: aRoomsBy, scale: scale(allA),
     names: Object.fromEntries(ARRONDISSEMENT_SHAPES.map((a) => [a.code, { n: `Marseille ${ord(a.num)}`, s: `${a.num === 1 ? '1er' : `${a.num}e`} arrondissement · ${a.code}`, page: `${BASE}/${a.code}/`, listing: listingUrl(a.code), listingLabel: 'Voir les biens à vendre ici' }])),
   },
   q: {
-    periods: qPeriods, values: qValues, rooms: qRooms, scale: scale(allQ),
+    periods: qPeriods, values: qValues, rooms: qRoomsBy, scale: scale(allQ),
     names: Object.fromEntries(QUARTIER_SHAPES.map((s) => {
       const l = qLinks[s.code] ?? { href: listingUrl(s.arr), exact: false };
       return [s.code, { n: s.name, s: `${arrLabel(s.arr)} (${s.arr})`, arr: s.arr, page: `${BASE}/${s.arr}/`, listing: l.href, listingLabel: l.exact ? 'Voir les biens à vendre ici' : `Biens à vendre dans le ${ord(Number(s.arr.slice(3)))}` }];

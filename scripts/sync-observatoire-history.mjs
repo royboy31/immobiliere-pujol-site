@@ -9,7 +9,7 @@ const args = process.argv.slice(2);
 const qFiles = []; let cores = [];
 for (let i = 0; i < args.length; i++) {
   if (args[i] === '--quartiers') qFiles.push(args[++i]);
-  else if (args[i] === '--types' || args[i] === '--types-history') i++;
+  else if (args[i] === '--types' || args[i] === '--types-history' || args[i] === '--rooms') i++;
   else cores.push(args[i]);
 }
 const qFile = qFiles[0];
@@ -76,4 +76,37 @@ if (ti >= 0) {
   if (history.some((h) => h.start === cur.start && h.end === cur.end)) throw new Error('types history must not repeat the current edition');
   writeFileSync('src/lib/observatoire-types.json', JSON.stringify({ note: 'Validated property types (Codex, FABLE cross-check). Public values only. Current edition at the top level, older editions under history.', start: cur.start, end: cur.end, types: cur.types, ...(history.length ? { history } : {}) }, null, 1) + '\n');
   console.log(`${Object.keys(cur.types).length} property types written, ${history.length} older type editions`);
+}
+
+// --rooms <ROOMS_..._VALIDATED_PROJECTION.json> (repeatable): validated room breakdowns of past editions, per type,
+// with the room classes exactly as printed. Only the areas listed in the file are written: every other area stays
+// absent (shown « non disponible », never borrowed). Counts are never derived from shares (Codex/FABLE 04/12).
+const roomFiles = process.argv.flatMap((x, i, all) => (x === '--rooms' ? [all[i + 1]] : []));
+if (roomFiles.length) {
+  const CLASS = { 'Studios': 'studio', '2 pièces': '2p', '3 pièces': '3p', '4 pièces': '4p', '5 pièces et plus': '5p' };
+  const editions = roomFiles.map((f) => {
+    if (!f || /PRIVATE/i.test(f)) { console.error('--rooms needs a validated projection (never a PRIVATE file)'); process.exit(1); }
+    const d = JSON.parse(readFileSync(f, 'utf8'));
+    const rows = {};
+    for (const r of d.room_breakdowns) {
+      const k = CLASS[r.room_class];
+      if (!k) throw new Error(`rooms: unknown class « ${r.room_class} » in ${f}`);
+      const v = r.values;
+      (rows[r.area_code] ??= {})[k] = { m2: num(v.median_price_per_sqm_eur), price: num(v.median_sale_price_eur), surf: num(v.median_living_area_sqm), plot: num(v.median_plot_area_sqm), share: num(v.sales_share_pct) };
+    }
+    return { start: d.period_start, end: d.period_end, type: d.property_type, rows };
+  });
+  // Several batches of the same period and type are merged; a repeated area/class is an error, not an overwrite.
+  const merged = new Map();
+  for (const e of editions) {
+    const key = `${e.type}|${e.start}|${e.end}`, m = merged.get(key) ?? { start: e.start, end: e.end, type: e.type, rows: {} };
+    for (const [code, cls] of Object.entries(e.rows)) for (const [k, v] of Object.entries(cls)) {
+      if (m.rows[code]?.[k]) throw new Error(`rooms: ${code} ${k} given twice for ${key}`);
+      (m.rows[code] ??= {})[k] = v;
+    }
+    merged.set(key, m);
+  }
+  const out = [...merged.values()].sort((a, b) => a.start.localeCompare(b.start));
+  writeFileSync('src/lib/observatoire-rooms-history.json', JSON.stringify({ note: 'Validated room breakdowns of past editions (Codex, FABLE cross-check). Public values only.', editions: out }, null, 1) + '\n');
+  console.log(`${out.length} room editions written`);
 }

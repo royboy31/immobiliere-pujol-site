@@ -1,0 +1,641 @@
+{
+ "note": "Validated room breakdowns of past editions (Codex, FABLE cross-check). Public values only.",
+ "editions": [
+  {
+   "start": "2025-01-01",
+   "end": "2025-12-31",
+   "type": "older_apartment",
+   "rows": {
+    "13000": {
+     "studio": {
+      "m2": 3520,
+      "price": 91600,
+      "surf": 27,
+      "plot": null,
+      "share": 9.3
+     },
+     "2p": {
+      "m2": 3380,
+      "price": 140000,
+      "surf": 42,
+      "plot": null,
+      "share": 25.1
+     },
+     "3p": {
+      "m2": 3050,
+      "price": 190000,
+      "surf": 63,
+      "plot": null,
+      "share": 38.7
+     },
+     "4p": {
+      "m2": 2890,
+      "price": 228100,
+      "surf": 80,
+      "plot": null,
+      "share": 20.9
+     },
+     "5p": {
+      "m2": 3030,
+      "price": 319300,
+      "surf": 103,
+      "plot": null,
+      "share": 6
+     }
+    },
+    "13001": {
+     "studio": {
+      "m2": 3300,
+      "price": 89500,
+      "surf": 26,
+      "plot": null,
+      "share": 14.9
+     },
+     "2p": {
+      "m2": 3230,
+      "price": 132700,
+      "surf": 41,
+      "plot": null,
+      "share": 30.1
+     },
+     "3p": {
+      "m2": 3130,
+      "price": 200000,
+      "surf": 62,
+      "plot": null,
+      "share": 33.5
+     },
+     "4p": {
+      "m2": 2950,
+      "price": 245000,
+      "surf": 83,
+      "plot": null,
+      "share": 14.4
+     },
+     "5p": {
+      "m2": 2790,
+      "price": 320800,
+      "surf": 116,
+      "plot": null,
+      "share": 7.1
+     }
+    },
+    "13002": {
+     "studio": {
+      "m2": 3330,
+      "price": 102000,
+      "surf": 31,
+      "plot": null,
+      "share": 16.5
+     },
+     "2p": {
+      "m2": 3520,
+      "price": 139300,
+      "surf": 42,
+      "plot": null,
+      "share": 37.1
+     },
+     "3p": {
+      "m2": 3210,
+      "price": 209900,
+      "surf": 65,
+      "plot": null,
+      "share": 35.1
+     },
+     "4p": {
+      "m2": 3420,
+      "price": 267600,
+      "surf": 82,
+      "plot": null,
+      "share": 9.5
+     },
+     "5p": {
+      "m2": 3430,
+      "price": 414600,
+      "surf": 97,
+      "plot": null,
+      "share": 1.8
+     }
+    },
+    "13003": {
+     "studio": {
+      "m2": 1780,
+      "price": 47000,
+      "surf": 28,
+      "plot": null,
+      "share": 18.6
+     },
+     "2p": {
+      "m2": 1780,
+      "price": 70000,
+      "surf": 39,
+      "plot": null,
+      "share": 34.4
+     },
+     "3p": {
+      "m2": 1770,
+      "price": 106000,
+      "surf": 59,
+      "plot": null,
+      "share": 32.7
+     },
+     "4p": {
+      "m2": 1680,
+      "price": 120000,
+      "surf": 70,
+      "plot": null,
+      "share": 12.9
+     },
+     "5p": {
+      "m2": 1910,
+      "price": 135400,
+      "surf": 84,
+      "plot": null,
+      "share": 1.3
+     }
+    },
+    "13004": {
+     "studio": {
+      "m2": 3140,
+      "price": 79500,
+      "surf": 28,
+      "plot": null,
+      "share": 8.8
+     },
+     "2p": {
+      "m2": 3000,
+      "price": 123900,
+      "surf": 42,
+      "plot": null,
+      "share": 26.2
+     },
+     "3p": {
+      "m2": 2730,
+      "price": 166000,
+      "surf": 62,
+      "plot": null,
+      "share": 43
+     },
+     "4p": {
+      "m2": 2780,
+      "price": 214900,
+      "surf": 77,
+      "plot": null,
+      "share": 17.6
+     },
+     "5p": {
+      "m2": 2950,
+      "price": 306900,
+      "surf": 105,
+      "plot": null,
+      "share": 4.5
+     }
+    },
+    "13005": {
+     "studio": {
+      "m2": 3720,
+      "price": 94400,
+      "surf": 26,
+      "plot": null,
+      "share": 16.6
+     },
+     "2p": {
+      "m2": 3400,
+      "price": 132000,
+      "surf": 41,
+      "plot": null,
+      "share": 29.8
+     },
+     "3p": {
+      "m2": 3200,
+      "price": 200000,
+      "surf": 62,
+      "plot": null,
+      "share": 35.4
+     },
+     "4p": {
+      "m2": 3280,
+      "price": 247000,
+      "surf": 80,
+      "plot": null,
+      "share": 14.7
+     },
+     "5p": {
+      "m2": 3320,
+      "price": 350000,
+      "surf": 104,
+      "plot": null,
+      "share": 3.5
+     }
+    },
+    "13006": {
+     "studio": {
+      "m2": 3870,
+      "price": 100000,
+      "surf": 25,
+      "plot": null,
+      "share": 12.4
+     },
+     "2p": {
+      "m2": 3720,
+      "price": 157200,
+      "surf": 42,
+      "plot": null,
+      "share": 27.6
+     },
+     "3p": {
+      "m2": 3770,
+      "price": 254000,
+      "surf": 67,
+      "plot": null,
+      "share": 34.4
+     },
+     "4p": {
+      "m2": 3740,
+      "price": 324500,
+      "surf": 88,
+      "plot": null,
+      "share": 17
+     },
+     "5p": {
+      "m2": 3550,
+      "price": 444200,
+      "surf": 124,
+      "plot": null,
+      "share": 8.6
+     }
+    },
+    "13007": {
+     "studio": {
+      "m2": 4720,
+      "price": 127000,
+      "surf": 28,
+      "plot": null,
+      "share": 12
+     },
+     "2p": {
+      "m2": 4650,
+      "price": 194900,
+      "surf": 43,
+      "plot": null,
+      "share": 30.5
+     },
+     "3p": {
+      "m2": 4770,
+      "price": 300200,
+      "surf": 65,
+      "plot": null,
+      "share": 34.5
+     },
+     "4p": {
+      "m2": 5020,
+      "price": 368900,
+      "surf": 81,
+      "plot": null,
+      "share": 17.2
+     },
+     "5p": {
+      "m2": 4540,
+      "price": 472800,
+      "surf": 105,
+      "plot": null,
+      "share": 5.7
+     }
+    },
+    "13008": {
+     "studio": {
+      "m2": 4600,
+      "price": 125000,
+      "surf": 28,
+      "plot": null,
+      "share": 7.4
+     },
+     "2p": {
+      "m2": 4360,
+      "price": 187100,
+      "surf": 45,
+      "plot": null,
+      "share": 21.4
+     },
+     "3p": {
+      "m2": 3990,
+      "price": 271000,
+      "surf": 66,
+      "plot": null,
+      "share": 36.3
+     },
+     "4p": {
+      "m2": 4120,
+      "price": 365000,
+      "surf": 87,
+      "plot": null,
+      "share": 25.7
+     },
+     "5p": {
+      "m2": 4020,
+      "price": 470000,
+      "surf": 114,
+      "plot": null,
+      "share": 9.1
+     }
+    },
+    "13009": {
+     "studio": {
+      "m2": 3840,
+      "price": 91500,
+      "surf": 28,
+      "plot": null,
+      "share": 4.5
+     },
+     "2p": {
+      "m2": 3640,
+      "price": 160000,
+      "surf": 44,
+      "plot": null,
+      "share": 20.6
+     },
+     "3p": {
+      "m2": 3000,
+      "price": 190000,
+      "surf": 62,
+      "plot": null,
+      "share": 41.1
+     },
+     "4p": {
+      "m2": 2690,
+      "price": 208800,
+      "surf": 78,
+      "plot": null,
+      "share": 25.9
+     },
+     "5p": {
+      "m2": 2630,
+      "price": 261500,
+      "surf": 98,
+      "plot": null,
+      "share": 7.9
+     }
+    },
+    "13010": {
+     "studio": {
+      "m2": 3290,
+      "price": 86200,
+      "surf": 24,
+      "plot": null,
+      "share": 8.4
+     },
+     "2p": {
+      "m2": 3090,
+      "price": 130000,
+      "surf": 43,
+      "plot": null,
+      "share": 24.4
+     },
+     "3p": {
+      "m2": 2530,
+      "price": 157300,
+      "surf": 62,
+      "plot": null,
+      "share": 39
+     },
+     "4p": {
+      "m2": 2310,
+      "price": 177300,
+      "surf": 77,
+      "plot": null,
+      "share": 23.6
+     },
+     "5p": {
+      "m2": 1850,
+      "price": 175000,
+      "surf": 93,
+      "plot": null,
+      "share": 4.6
+     }
+    },
+    "13011": {
+     "studio": {
+      "m2": 2730,
+      "price": 77100,
+      "surf": 31,
+      "plot": null,
+      "share": 3.1
+     },
+     "2p": {
+      "m2": 3190,
+      "price": 131500,
+      "surf": 40,
+      "plot": null,
+      "share": 17.3
+     },
+     "3p": {
+      "m2": 2600,
+      "price": 172600,
+      "surf": 63,
+      "plot": null,
+      "share": 43.8
+     },
+     "4p": {
+      "m2": 2220,
+      "price": 175000,
+      "surf": 78,
+      "plot": null,
+      "share": 30.3
+     },
+     "5p": {
+      "m2": 2320,
+      "price": 215200,
+      "surf": 95,
+      "plot": null,
+      "share": 5.5
+     }
+    },
+    "13012": {
+     "studio": {
+      "m2": 3410,
+      "price": 100000,
+      "surf": 27,
+      "plot": null,
+      "share": 3.6
+     },
+     "2p": {
+      "m2": 3830,
+      "price": 164300,
+      "surf": 43,
+      "plot": null,
+      "share": 18.2
+     },
+     "3p": {
+      "m2": 3320,
+      "price": 204800,
+      "surf": 63,
+      "plot": null,
+      "share": 42.8
+     },
+     "4p": {
+      "m2": 3050,
+      "price": 228500,
+      "surf": 79,
+      "plot": null,
+      "share": 27.7
+     },
+     "5p": {
+      "m2": 2970,
+      "price": 268800,
+      "surf": 94,
+      "plot": null,
+      "share": 7.7
+     }
+    },
+    "13013": {
+     "studio": {
+      "m2": 3280,
+      "price": 80000,
+      "surf": 27,
+      "plot": null,
+      "share": 3.3
+     },
+     "2p": {
+      "m2": 3240,
+      "price": 138000,
+      "surf": 43,
+      "plot": null,
+      "share": 21.8
+     },
+     "3p": {
+      "m2": 2480,
+      "price": 154000,
+      "surf": 62,
+      "plot": null,
+      "share": 45.1
+     },
+     "4p": {
+      "m2": 2100,
+      "price": 157000,
+      "surf": 77,
+      "plot": null,
+      "share": 25.2
+     },
+     "5p": {
+      "m2": 1990,
+      "price": 202500,
+      "surf": 96,
+      "plot": null,
+      "share": 4.6
+     }
+    },
+    "13014": {
+     "studio": {
+      "m2": 1560,
+      "price": 40100,
+      "surf": 20,
+      "plot": null,
+      "share": 5
+     },
+     "2p": {
+      "m2": 2150,
+      "price": 92300,
+      "surf": 42,
+      "plot": null,
+      "share": 17.3
+     },
+     "3p": {
+      "m2": 1530,
+      "price": 91500,
+      "surf": 59,
+      "plot": null,
+      "share": 46
+     },
+     "4p": {
+      "m2": 1430,
+      "price": 105000,
+      "surf": 75,
+      "plot": null,
+      "share": 26
+     },
+     "5p": {
+      "m2": 1000,
+      "price": 85000,
+      "surf": 80,
+      "plot": null,
+      "share": 5.7
+     }
+    },
+    "13015": {
+     "studio": {
+      "m2": 1870,
+      "price": 63500,
+      "surf": 31,
+      "plot": null,
+      "share": 3.8
+     },
+     "2p": {
+      "m2": 1530,
+      "price": 58000,
+      "surf": 42,
+      "plot": null,
+      "share": 19.9
+     },
+     "3p": {
+      "m2": 1430,
+      "price": 81000,
+      "surf": 58,
+      "plot": null,
+      "share": 44
+     },
+     "4p": {
+      "m2": 1360,
+      "price": 103000,
+      "surf": 75,
+      "plot": null,
+      "share": 27.5
+     },
+     "5p": {
+      "m2": 990,
+      "price": 77600,
+      "surf": 85,
+      "plot": null,
+      "share": 4.7
+     }
+    },
+    "13016": {
+     "studio": {
+      "m2": 3570,
+      "price": 176000,
+      "surf": 34,
+      "plot": null,
+      "share": 7.4
+     },
+     "2p": {
+      "m2": 3150,
+      "price": 108500,
+      "surf": 37,
+      "plot": null,
+      "share": 21.3
+     },
+     "3p": {
+      "m2": 2740,
+      "price": 190000,
+      "surf": 63,
+      "plot": null,
+      "share": 43.6
+     },
+     "4p": {
+      "m2": 2540,
+      "price": 198000,
+      "surf": 76,
+      "plot": null,
+      "share": 13.8
+     },
+     "5p": {
+      "m2": 2590,
+      "price": 254400,
+      "surf": 105,
+      "plot": null,
+      "share": 13.8
+     }
+    }
+   }
+  }
+ ]
+}
