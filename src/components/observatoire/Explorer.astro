@@ -136,7 +136,7 @@ const fill = (scale: number[], v?: number | null) => {
     var ab = root.querySelector('[data-allyears]'); ab.hidden = all.length <= 6; ab.setAttribute('aria-expanded', S.allYears ? 'true' : 'false'); ab.textContent = S.allYears ? 'Réduire' : 'Voir toutes les années (' + all.length + ')';
     box.innerHTML = shown.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
     // Quartier editions may cover other months than the arrondissement point of the same year (FABLE 03/12): say so.
-    var aSame = lv === 'q' && !T() ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
+    var aSame = lv === 'q' ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
     root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() && !T()[lv][p.id] ? ' · donnée non disponible pour ce type sur cette période' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
     root.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === S.type ? 'true' : 'false'); });
     var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
