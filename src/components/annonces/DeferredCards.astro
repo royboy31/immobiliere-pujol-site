@@ -24,7 +24,7 @@ const { scope } = Astro.props;
     const fmt=v=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(v);
     const esc=s=>(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
     const clsKind=l=>{const s=(l||'').toLowerCase();if(/(appartement|studio|loft|duplex|triplex|^[tf]\d)/.test(s))return'appartement';if(/(maison|villa|propri)/.test(s))return'maison';if(/(parking|garage|box|stationnement)/.test(s))return'parking';if(/(local|commerce|boutique|bureau|atelier|entrep)/.test(s))return'local';if(/terrain/.test(s))return'terrain';return'autre'};
-    const isMbl=a=>{if(a.meuble)return true;return/meubl[ée]/i.test((a.libelleType||'')+' '+(a.titre||''))};
+    const isMbl=a=>{if(a.meuble)return true;return/meubl[ée]/i.test(((a.libelleType||'')+' '+(a.titre||'')).replace(/non[\s-]*meubl[ée]/gi,''))};
     const fp=a=>a.type==='V'?(a.prix||0):(a.loyerCC||a.loyer||0);
     const pb=n=>{if(!n)return'';return n>=4?'4+':String(n)};
     const arrowL='<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M15 6 L9 12 L15 18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
