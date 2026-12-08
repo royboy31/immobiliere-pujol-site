@@ -835,3 +835,31 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   button { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 700; color: rgb(104, 120, 36); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
   [aria-current] { color: $p-ink; font-weight: 600; } }
 .exp__peek-back { flex: none; width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-size: 16px; font-weight: 700; color: $p-ink; cursor: pointer; }
+
+// Visible intro card at the top of the toolbar (Stéphane 07/12: say what the page is for).
+// Desktop: title, one-line subline and two buttons. Mobile: one line (title + « ? »), unfolds on tap.
+.exp__intro { display: grid; gap: 4px; }
+.exp__intro-top { display: flex; align-items: center; gap: 8px; }
+.exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: $p-ink; }
+.exp__intro-t { display: none; flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .25); background: #fff; font-weight: 700; font-size: 14px; color: $p-ink; cursor: pointer; }
+.exp__intro-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.exp__intro-sub { margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.4; color: rgba($p-ink, .8); }
+.exp__intro-cta { display: flex; gap: 8px; flex: none; }
+.exp__intro-b { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(104, 120, 36); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
+  &:hover, &:focus-visible { background: $p-ink; color: #fff; }
+  &--line { background: #fff; color: $p-ink; border: 1.5px solid rgba($p-ink, .25); &:hover, &:focus-visible { background: $p-green-soft; color: $p-ink; } } }
+@media (min-width: 901px) {
+  .exp.exp--full .exp__intro { order: 0; flex: 1 1 100%; padding-bottom: 6px; border-bottom: 1px solid rgba($p-ink, .1); }
+}
+@media (max-width: 900px) {
+  .exp__h1 { font-size: 17px; flex: 1; }
+  .exp.is-js { .exp__intro-t { display: inline-block; } .exp__intro-more { display: none; } &.is-intro .exp__intro-more { display: flex; } }
+  .exp__intro-sub { font-size: 13px; flex-basis: 100%; }
+  .exp__intro-b { height: 32px; padding: 0 12px; font-size: 13px; }
+}
+
+// « À quoi sert cet observatoire ? » under the map.
+.obs-purpose { padding: 36px 0 8px;
+  .mag-h2 { margin: 0 0 14px; }
+  ul { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 17px; line-height: 1.5; }
+  p { margin: 0; color: rgba($p-ink, .75); } }

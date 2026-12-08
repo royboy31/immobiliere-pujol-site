@@ -39,7 +39,19 @@ const fill = (scale: number[], v?: number | null) => {
     </svg>
   </div>
   <div class="exp__bar exp__float">
-    <h1 class="sr-only">Prix immobilier à Marseille, observatoire des prix, Analyse Immobilière Pujol</h1>
+    <div class="exp__intro" data-intro>
+      <div class="exp__intro-top">
+        <h1 class="exp__h1">Prix au m² à Marseille, quartier par quartier</h1>
+        <button type="button" class="exp__intro-t" data-intro-toggle aria-expanded="false" aria-label="Afficher la présentation">?</button>
+      </div>
+      <div class="exp__intro-more">
+        <p class="exp__intro-sub">Explorez les prix médians des ventes à Marseille par arrondissement et quartier, avec les périodes disponibles depuis 2014. Choisissez un secteur sur la carte.</p>
+        <div class="exp__intro-cta">
+          <a class="exp__intro-b" href="#obs-search-input" data-find>Trouver mon quartier</a>
+          <a class="exp__intro-b exp__intro-b--line" href={D.estimation}>Estimer mon bien</a>
+        </div>
+      </div>
+    </div>
     <div class="exp__row">
       <div class="exp__seg" role="group" aria-label="Niveau de la carte">
         <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
@@ -389,6 +401,15 @@ const fill = (scale: number[], v?: number | null) => {
   // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
   var fb = root.querySelector('[data-filters]');
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+  // Intro card (Stéphane 07/12, FABLE text, Codex wording): « Trouver mon quartier » opens the search; on mobile
+  // the card is one line (title) and « ? » unfolds the subline and buttons.
+  var it = root.querySelector('[data-intro-toggle]');
+  it.addEventListener('click', function () { var on = !root.classList.contains('is-intro'); root.classList.toggle('is-intro', on); it.setAttribute('aria-expanded', on ? 'true' : 'false'); setTimeout(fit, 0); });
+  root.querySelector('[data-find]').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (window.matchMedia('(max-width: 900px)').matches && !root.classList.contains('is-filters')) fb.click();
+    var inp = document.getElementById('obs-search-input'); if (inp) inp.focus();
+  });
   // Legend, zoom controls and panel follow the bottom of the visible part of the explorer.
   var hidTick = false;
   function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement || pseudoFs ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
