@@ -20,7 +20,8 @@ export function classifyKind(libelle: string | undefined): Kind {
 
 export function isMeuble(a: UbiflowAnnonce): boolean {
   if (a.meuble) return true;
-  const t = `${a.libelleType || ''} ${a.titre || ''}`.toLowerCase();
+  // "non meublé" in a title must not count as furnished.
+  const t = `${a.libelleType || ''} ${a.titre || ''}`.toLowerCase().replace(/non[\s-]*meubl[ée]/g, '');
   return /meubl[ée]/.test(t);
 }
 
