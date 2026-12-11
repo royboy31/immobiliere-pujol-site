@@ -189,10 +189,11 @@ const fill = (scale: number[], v?: number | null) => {
         h += '<div class="exp__top"><div><h3>Les moins chers</h3><ol>' + list.slice(0, k3).map(li).join('') + '</ol></div><div><h3>Les plus chers</h3><ol>' + list.slice(-k3).reverse().map(li).join('') + '</ol></div></div>';
       }
       h += '<p class="exp__hint">Cliquez ' + (lv === 'a' ? 'un arrondissement' : 'un quartier') + ' sur la carte pour voir son prix, son historique et le comparer.</p>';
-      h += '<div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div>';
     }
-    return h + '</div>';
+    return h + ctaBlock() + '</div>';
   }
+  // Estimation button at the bottom of the panel on every tab (Prix, Historique, Comparer), Roy/Codex 11/12.
+  function ctaBlock() { return '<div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div>'; }
   function panel() {
     var box = root.querySelector('[data-panel]'), lv = S.level, p = P();
     box.classList.toggle('is-open', S.open);
@@ -206,7 +207,7 @@ const fill = (scale: number[], v?: number | null) => {
     if (S.tab === 'prix') h += tabPrix(lv, p, n);
     else if (S.tab === 'hist') h += tabHist(lv, p);
     else h += tabComp(lv, p);
-    box.innerHTML = h + '</div>';
+    box.innerHTML = h + ctaBlock() + '</div>';
     bindPanel(box, lv);
   }
   // Back to the whole city. The Marseille summary shows all sizes, so a room filter goes back to « Tous » too
@@ -269,7 +270,7 @@ const fill = (scale: number[], v?: number | null) => {
     return h + actions(n);
   }
   function actions(n) {
-    return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
+    return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
   }
   function tabHist(lv, p, city) {
     var sc = T() ? T().scale[lv] : D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
