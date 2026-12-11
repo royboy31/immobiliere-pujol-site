@@ -9,6 +9,26 @@ export function resolveArticleStatus(current: ArticleStatus, action: unknown): A
   throw new Error('Action de statut invalide');
 }
 
+/** Today's date (YYYY-MM-DD) in Marseille, where the editors work. */
+export function parisToday(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit',
+  }).format(now);
+}
+
+/** A draft switched to published takes the publication day as its article date
+ *  when its date is older (or empty), so the blog list and "à la une" show it as
+ *  new. Saves, already-published edits and future dates keep their date. */
+export function articleDateForStatusChange(
+  previous: ArticleStatus,
+  next: ArticleStatus,
+  articleDate: string,
+  today: string,
+): string {
+  if (previous === 'draft' && next === 'published' && (!articleDate || articleDate < today)) return today;
+  return articleDate;
+}
+
 export interface PendingPublishPreview {
   articles: { id: number; slug: string; title: string; action: 'online' | 'remove' }[];
   experts: { id: number; slug: string; title: string }[];

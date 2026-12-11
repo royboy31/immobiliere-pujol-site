@@ -2,7 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 
 import { buildRelatedArticles } from '../src/lib/blog-related.ts';
-import { pendingPreviewCount, pendingPreviewToken, resolveArticleStatus } from '../src/lib/blog-workflow.ts';
+import {
+  articleDateForStatusChange,
+  parisToday,
+  pendingPreviewCount,
+  pendingPreviewToken,
+  resolveArticleStatus,
+} from '../src/lib/blog-workflow.ts';
 
 test('normal saves preserve draft and published status', () => {
   assert.equal(resolveArticleStatus('draft', 'preserve'), 'draft');
@@ -66,4 +72,24 @@ test('all curated links remain visible when Caroline selects more than the defau
     buildRelatedArticles(articles, 'current', curated, 6).map((article) => article.slug),
     curated,
   );
+});
+
+test('a draft published later takes the publication day as its article date', () => {
+  assert.equal(articleDateForStatusChange('draft', 'published', '2026-12-08', '2026-12-10'), '2026-12-10');
+  assert.equal(articleDateForStatusChange('draft', 'published', '', '2026-12-10'), '2026-12-10');
+});
+
+test('saves, published edits and future dates keep the article date', () => {
+  assert.equal(articleDateForStatusChange('draft', 'draft', '2026-12-08', '2026-12-10'), '2026-12-08');
+  assert.equal(articleDateForStatusChange('published', 'published', '2026-11-04', '2026-12-10'), '2026-11-04');
+  assert.equal(articleDateForStatusChange('published', 'draft', '2026-11-04', '2026-12-10'), '2026-11-04');
+  assert.equal(articleDateForStatusChange('draft', 'published', '2026-12-24', '2026-12-10'), '2026-12-24');
+  assert.equal(articleDateForStatusChange('draft', 'published', '2026-12-10', '2026-12-10'), '2026-12-10');
+});
+
+test('the publication day follows Europe/Paris around midnight', () => {
+  assert.equal(parisToday(new Date('2026-12-10T22:59:59Z')), '2026-12-10');
+  assert.equal(parisToday(new Date('2026-12-10T23:00:00Z')), '2026-12-11');
+  assert.equal(parisToday(new Date('2026-07-10T21:59:59Z')), '2026-07-10');
+  assert.equal(parisToday(new Date('2026-07-10T22:00:00Z')), '2026-07-11');
 });

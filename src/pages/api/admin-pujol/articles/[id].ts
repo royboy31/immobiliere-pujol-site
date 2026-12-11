@@ -7,7 +7,7 @@ import type { APIRoute } from 'astro';
 import { requireAdmin } from '../../../../lib/admin-guard';
 import { TranslatedContentError } from '../../../../lib/translation-guard';
 import { getDB, ensureSchema, getArticle, updateArticle, deleteArticle } from '../../../../lib/blog-db';
-import { resolveArticleStatus } from '../../../../lib/blog-workflow';
+import { articleDateForStatusChange, parisToday, resolveArticleStatus } from '../../../../lib/blog-workflow';
 
 export const GET: APIRoute = async ({ request, params }) => {
   const admin = await requireAdmin(request);
@@ -31,8 +31,12 @@ export const PUT: APIRoute = async ({ request, params }) => {
   let status;
   try { status = resolveArticleStatus(existing.status, input.status_action); }
   catch (error: any) { return new Response(error.message, { status: 400 }); }
+  const requestedDate = typeof input.article_date === 'string' && input.article_date.trim()
+    ? input.article_date.trim()
+    : existing.article_date;
+  const article_date = articleDateForStatusChange(existing.status, status, requestedDate, parisToday());
   let updated;
-  try { updated = await updateArticle(db, id, { ...input, status }); }
+  try { updated = await updateArticle(db, id, { ...input, status, article_date }); }
   catch (e) { if (e instanceof TranslatedContentError) return new Response(e.message, { status: 422 }); throw e; }
   if (!updated) return new Response('Not found', { status: 404 });
   return Response.json(updated);
