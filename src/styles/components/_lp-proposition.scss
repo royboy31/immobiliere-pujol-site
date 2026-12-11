@@ -490,10 +490,11 @@ $p-slate-soft:  rgb(226, 232, 235);
     a { display: block; padding: 16px 12px 14px; color: $p-ink; text-decoration: none; font-size: 15px; font-weight: 600; white-space: nowrap; border-bottom: 3px solid transparent; }
     a:hover, a:focus-visible { border-bottom-color: rgba($p-green, .5); }
     a.is-active { border-bottom-color: $p-green; } }
-  &__cta { flex: none; padding: 8px 14px; border-radius: 999px; background: $p-ink; color: #fff; text-decoration: none; font-size: 14px; font-weight: 600; white-space: nowrap;
-    &:hover, &:focus-visible { background: rgba($p-ink, .85); }
+  &__cta { flex: none; padding: 8px 16px; border-radius: 999px; background: $p-orange; color: $p-ink; text-decoration: none; font-size: 14px; font-weight: 700; white-space: nowrap;
+    &:hover, &:focus-visible { background: $p-ink; color: #fff; }
     @media (max-width: 520px) { padding: 7px 11px; font-size: 13px; } }
-  &__long { @media (max-width: 520px) { display: none; } }
+  &__long { @media (max-width: 1100px) { display: none; } }
+  &__cta-short { display: none; @media (max-width: 1100px) { display: inline; } }
   &__short { display: none; }
   @media (max-width: 600px) { &__full { display: none; } &__short { display: inline; }
     &__tabs { mask-image: linear-gradient(to right, #000 85%, transparent); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); } }
@@ -806,9 +807,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 // « Voir toutes les années » button unfolds every year on several lines, « Réduire » folds them back.
 .exp .exp__periods { overflow: visible; flex-wrap: nowrap; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
 .exp .exp__periods.is-all { flex-wrap: wrap; }
-.exp__allyears { flex: none; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px dashed rgba($p-ink, .35); background: #fff; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; white-space: nowrap;
-  &[hidden] { display: none; } &:hover, &:focus-visible { background: $p-green-soft; } }
-@media (min-width: 901px) { .exp.exp--full .exp__allyears { order: 6; } .exp.exp--full .exp__periods { flex: 0 1 auto; } .exp.exp--full .exp__periods.is-all { flex: 1 1 100%; } }
+@media (min-width: 901px) { .exp.exp--full .exp__periods { flex: 0 1 auto; } .exp.exp--full .exp__periods.is-all { flex: 1 1 100%; } }
 @media (max-width: 900px) { .exp .exp__row--periods { flex-wrap: wrap; } .exp .exp__periods { flex-wrap: wrap; } }
 // Mobile filters (03/12): the panel never grows wider than the screen; rows and pills wrap instead of
 // running off the right edge, so « Voir toutes les années » and every type/room pill stay reachable.
@@ -816,7 +815,6 @@ $p-slate-soft:  rgb(226, 232, 235);
   .exp.exp--full {
     .exp__bar, .exp__more { grid-template-columns: minmax(0, 1fr); }
     &.is-filters { .exp__bar > .exp__row, .exp__row, .exp__pills { flex-wrap: wrap; } .exp__row--filters { overflow: visible; } .exp__pills { flex: 1 1 100%; min-width: 0; } }
-    .exp__allyears { justify-self: start; }
   }
 }
 
@@ -844,14 +842,9 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 .exp__intro-t { display: none; flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .25); background: #fff; font-weight: 700; font-size: 14px; color: $p-ink; cursor: pointer; }
 .exp__intro-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
 .exp__intro-sub { margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.4; color: rgba($p-ink, .8); }
-.exp__intro-cta { display: flex; gap: 8px; flex: none; }
 // « Avoir une estimation plus fine de mon bien » (Roy/Caroline 11/12): orange, in the bar and the panel.
 .exp__cta { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 16px; border-radius: 999px; background: $p-orange; border: 1.5px solid $p-orange; color: $p-ink; font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none;
   &:hover, &:focus-visible { background: $p-ink; border-color: $p-ink; color: #fff; } }
-.exp__intro-more .exp__cta { flex: none; }
-.exp__intro-b { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: 999px; background: rgb(104, 120, 36); color: #fff; font-size: 14px; font-weight: 700; text-decoration: none; white-space: nowrap;
-  &:hover, &:focus-visible { background: $p-ink; color: #fff; }
-  &--line { background: #fff; color: $p-ink; border: 1.5px solid rgba($p-ink, .25); &:hover, &:focus-visible { background: $p-green-soft; color: $p-ink; } } }
 @media (min-width: 901px) {
   .exp.exp--full .exp__intro { order: 0; flex: 1 1 100%; padding-bottom: 6px; border-bottom: 1px solid rgba($p-ink, .1); }
 }
@@ -859,7 +852,6 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   .exp__h1 { font-size: 17px; flex: 1; }
   .exp.is-js { .exp__intro-t { display: inline-block; } .exp__intro-more { display: none; } &.is-intro .exp__intro-more { display: flex; } }
   .exp__intro-sub { font-size: 13px; flex-basis: 100%; }
-  .exp__intro-b { height: 32px; padding: 0 12px; font-size: 13px; }
 }
 
 // « À quoi sert cet observatoire ? » under the map.

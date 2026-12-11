@@ -46,9 +46,6 @@ const fill = (scale: number[], v?: number | null) => {
       </div>
       <div class="exp__intro-more">
         <p class="exp__intro-sub">Explorez les prix médians des ventes à Marseille par arrondissement et quartier, sur les trois dernières années. Choisissez un secteur sur la carte.</p>
-        <div class="exp__intro-cta">
-          <a class="exp__cta" href={D.estimation}>Avoir une estimation plus fine de mon bien</a>
-        </div>
       </div>
     </div>
     <div class="exp__row">
@@ -398,7 +395,7 @@ const fill = (scale: number[], v?: number | null) => {
   var fb = root.querySelector('[data-filters]');
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
   // Intro card (Stéphane 07/12, FABLE text, Codex wording): on mobile the card is one line (title) and « ? »
-  // unfolds the subline and the estimation button.
+  // unfolds the subline. The estimation button lives in the observatoire bar and the panel (Roy 11/12).
   var it = root.querySelector('[data-intro-toggle]');
   it.addEventListener('click', function () { var on = !root.classList.contains('is-intro'); root.classList.toggle('is-intro', on); it.setAttribute('aria-expanded', on ? 'true' : 'false'); setTimeout(fit, 0); });
   // Legend, zoom controls and panel follow the bottom of the visible part of the explorer.

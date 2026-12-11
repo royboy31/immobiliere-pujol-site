@@ -13,7 +13,7 @@ const { active } = Astro.props;
         <li><a href={t.href} aria-current={t.key === active ? 'page' : undefined} class={t.key === active ? 'is-active' : undefined}><span class="obs-subnav__full">{t.label}</span><span class="obs-subnav__short">{t.short}</span></a></li>
       ))}
     </ul>
-    <a class="obs-subnav__cta" href={ESTIMATION}>Estimer<span class="obs-subnav__long"> mon bien</span></a>
+    <a class="obs-subnav__cta" href={ESTIMATION}><span class="obs-subnav__long">Avoir une estimation plus fine de mon bien</span><span class="obs-subnav__cta-short">Estimation plus fine</span></a>
   </div>
 </nav>
 <script is:inline>
