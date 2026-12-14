@@ -21,7 +21,7 @@ const fill = (scale: number[], v?: number | null) => {
 ---
 <section class="exp exp--full" data-exp aria-label="Explorateur des prix au m² à Marseille">
   <div class="exp__map" data-map>
-    <div class="exp__pin" data-pin hidden aria-hidden="true"><span class="exp__pin-name" data-pin-name></span><span class="exp__pin-dot"></span></div>
+    <div class="exp__pin" data-map-pin hidden aria-hidden="true"><span class="exp__pin-name" data-pin-name></span><span class="exp__pin-dot"></span></div>
     <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
       {ARRONDISSEMENT_SHAPES.map((a) => (
         <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
@@ -356,7 +356,7 @@ const fill = (scale: number[], v?: number | null) => {
   function apply() { var v = vb.map(function (n) { return n.toFixed(2); }).join(' '); svgs.forEach(function (s) { s.setAttribute('viewBox', v); }); pinTo(); }
   // Selected zone (Roy 14/12): bright orange fill (CSS .is-active) plus a pin with its name, placed on the
   // zone's centre and kept there on zoom, pan, search, click and Back/Forward.
-  var pinEl = root.querySelector('[data-pin]'), pinName = root.querySelector('[data-pin-name]');
+  var pinEl = root.querySelector('[data-map-pin]'), pinName = root.querySelector('[data-pin-name]');
   function pinTo() {
     if (!pinEl || !vb) return;
     var a = S.zone && root.querySelector('.exp__svg--' + S.level + ' [data-zone="' + S.level + '"][data-code="' + S.zone + '"]');
