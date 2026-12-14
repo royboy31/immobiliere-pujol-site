@@ -312,14 +312,14 @@ const fill = (scale: number[], v?: number | null) => {
   // click-to-zoom on an arrondissement, and the Fullscreen API.
   var mapEl = root.querySelector('[data-map]'), svgs = root.querySelectorAll('.exp__svg');
   var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vbMax = null, vb = null, userMoved = false;
-  // Default framing on the centre and south (Caroline 11/12): the 3e, 14e, 15e and 16e stay on the map and in the
+  // Default framing on the centre and south (Caroline 11/12, « ni le 3, ni le 14, ni le 15, ni le 16 », north 13e label too): all stay on the map and in the
   // data, but out of the first view; « − » and « ⟲ » still reach the whole city.
   // Framed on the arrondissement labels (their islands would widen a shape box), plus a margin.
   var FB = (function () { var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
     svgs[0].querySelectorAll('[data-zone="a"] text').forEach(function (t) { var n = parseInt(t.textContent, 10);
-      if ([3, 14, 15, 16].indexOf(n) >= 0) return; var x = +t.getAttribute('x'), y = +t.getAttribute('y');
+      if ([3, 13, 14, 15, 16].indexOf(n) >= 0) return; var x = +t.getAttribute('x'), y = +t.getAttribute('y');
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-    if (!(x1 > x0)) return B; var m = 0.12 * B[2];
+    if (!(x1 > x0)) return B; var m = 0.07 * B[2];
     return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]; })();
   var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
   function fit() {
