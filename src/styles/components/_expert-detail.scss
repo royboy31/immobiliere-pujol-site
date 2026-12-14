@@ -220,6 +220,8 @@
     // The photo link must fill the circle, otherwise the 100%-high photo falls back to its own ratio
     // and leaves a strip of accent colour under it (Roy 14/12, Sandra's card).
     > .expert-info-card__profile-link { height: 100%; }
+    // In articles, `.content__body img` (height auto, margin, radius, shadow) wins over the photo class.
+    .expert-info-card__photo { height: 100%; max-width: none; margin: 0; border-radius: 0; box-shadow: none; }
   }
 
   &__photo {
