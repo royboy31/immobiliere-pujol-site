@@ -216,6 +216,10 @@
     overflow: hidden;
     background: var(--expert-accent, #{$ds-olive});
     flex: none;
+
+    // The photo link must fill the circle, otherwise the 100%-high photo falls back to its own ratio
+    // and leaves a strip of accent colour under it (Roy 14/12, Sandra's card).
+    > .expert-info-card__profile-link { height: 100%; }
   }
 
   &__photo {
