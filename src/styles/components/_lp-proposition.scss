@@ -860,11 +860,11 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   ul { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 17px; line-height: 1.5; }
   p { margin: 0; color: rgba($p-ink, .75); } }
 
-// Search result highlight (Caroline 11/12): orange outline that blinks, the rest of the map fades.
+// Search result highlight (Caroline 11/12): the selected zone (orange) gets a blinking outline, the rest fades.
 @keyframes exp-found { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .15; } }
 .exp.has-found .exp__area { opacity: .45; transition: opacity .3s, fill .35s; }
 .exp.has-found .is-found .exp__area { opacity: 1; }
-.exp__svg a.is-found .exp__area { stroke: $p-orange; stroke-width: 7; animation: exp-found .6s ease-in-out 4; }
+.exp__svg a.is-found .exp__area { stroke: $p-ink; stroke-width: 6; animation: exp-found .6s ease-in-out 4; }
 .exp__svg a.is-found.is-found-done .exp__area { animation: none; }
 .exp.has-found .obs-arr-line { opacity: .45; }
 
@@ -890,3 +890,11 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   .exp__cta { font-size: 15px; min-height: 42px; padding: 8px 18px; }
 }
 .exp__median-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid rgba($p-ink, .1); font-size: 13.5px; line-height: 1.45; color: rgba($p-ink, .75); }
+
+// Selected zone (Roy 14/12: « a very clear color », a pin): bright orange fill, dark outline, a pin with its name.
+.exp__svg a.is-active .exp__area { fill: $p-orange !important; stroke: $p-ink; stroke-width: 3; }
+.exp.has-found .exp__svg a.is-active .exp__area { opacity: 1; }
+.exp__pin { position: absolute; z-index: 4; transform: translate(-50%, -100%); pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  &[hidden] { display: none; } }
+.exp__pin-name { padding: 5px 10px; border-radius: 999px; background: $p-ink; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 14px rgba($p-ink, .3); }
+.exp__pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 4px solid $p-ink; box-sizing: border-box; }

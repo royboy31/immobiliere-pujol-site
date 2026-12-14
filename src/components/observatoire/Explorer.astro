@@ -21,6 +21,7 @@ const fill = (scale: number[], v?: number | null) => {
 ---
 <section class="exp exp--full" data-exp aria-label="Explorateur des prix au m² à Marseille">
   <div class="exp__map" data-map>
+    <div class="exp__pin" data-pin hidden aria-hidden="true"><span class="exp__pin-name" data-pin-name></span><span class="exp__pin-dot"></span></div>
     <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
       {ARRONDISSEMENT_SHAPES.map((a) => (
         <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
@@ -143,6 +144,7 @@ const fill = (scale: number[], v?: number | null) => {
       a.querySelector('title').textContent = D[lv].names[code].n + ' : ' + (M(v) ? eur(M(v)) + unit() : v && v.share != null ? PRICE_UNPUB : 'donnée non disponible pour cette période');
       a.classList.toggle('is-active', code === S.zone); a.classList.toggle('is-pinned', S.pin && S.pin.level === lv && S.pin.code === code);
     });
+    pinTo();
     // Bar
     root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
     var box = root.querySelector('[data-periods]'); box.hidden = false;
@@ -351,7 +353,20 @@ const fill = (scale: number[], v?: number | null) => {
     vb = keep ? [keep.cx - w * keep.z / 2, keep.cy - h * keep.z / 2, w * keep.z, h * keep.z] : vb0.slice();
     apply();
   }
-  function apply() { var v = vb.map(function (n) { return n.toFixed(2); }).join(' '); svgs.forEach(function (s) { s.setAttribute('viewBox', v); }); }
+  function apply() { var v = vb.map(function (n) { return n.toFixed(2); }).join(' '); svgs.forEach(function (s) { s.setAttribute('viewBox', v); }); pinTo(); }
+  // Selected zone (Roy 14/12): bright orange fill (CSS .is-active) plus a pin with its name, placed on the
+  // zone's centre and kept there on zoom, pan, search, click and Back/Forward.
+  var pinEl = root.querySelector('[data-pin]'), pinName = root.querySelector('[data-pin-name]');
+  function pinTo() {
+    if (!pinEl || !vb) return;
+    var a = S.zone && root.querySelector('.exp__svg--' + S.level + ' [data-zone="' + S.level + '"][data-code="' + S.zone + '"]');
+    if (!a) { pinEl.hidden = true; return; }
+    var t = a.querySelector('text'), x, y;
+    if (t) { x = +t.getAttribute('x'); y = +t.getAttribute('y'); } else { var b = a.querySelector('path').getBBox(); x = b.x + b.width / 2; y = b.y + b.height / 2; }
+    var r = mapEl.getBoundingClientRect();
+    pinEl.style.left = ((x - vb[0]) / vb[2] * r.width) + 'px'; pinEl.style.top = ((y - vb[1]) / vb[3] * r.height) + 'px';
+    pinName.textContent = D[S.level].names[S.zone].n; pinEl.hidden = false;
+  }
   function toSvg(clientX, clientY) { var r = mapEl.getBoundingClientRect(); return [vb[0] + (clientX - r.left) / r.width * vb[2], vb[1] + (clientY - r.top) / r.height * vb[3]]; }
   function zoom(f, px, py) {
     userMoved = true;
