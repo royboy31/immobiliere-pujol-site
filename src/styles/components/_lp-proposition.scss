@@ -864,7 +864,7 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 @keyframes exp-found { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .15; } }
 .exp.has-found .exp__area { opacity: .45; transition: opacity .3s, fill .35s; }
 .exp.has-found .is-found .exp__area { opacity: 1; }
-.exp__svg a.is-found .exp__area { stroke: $p-orange; stroke-width: 5; animation: exp-found .6s ease-in-out 4; }
+.exp__svg a.is-found .exp__area { stroke: $p-orange; stroke-width: 7; animation: exp-found .6s ease-in-out 4; }
 .exp__svg a.is-found.is-found-done .exp__area { animation: none; }
 .exp.has-found .obs-arr-line { opacity: .45; }
 

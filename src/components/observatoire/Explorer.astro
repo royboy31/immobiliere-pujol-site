@@ -314,11 +314,13 @@ const fill = (scale: number[], v?: number | null) => {
   var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vbMax = null, vb = null, userMoved = false;
   // Default framing on the centre and south (Caroline 11/12): the 3e, 14e, 15e and 16e stay on the map and in the
   // data, but out of the first view; « − » and « ⟲ » still reach the whole city.
+  // Framed on the arrondissement labels (their islands would widen a shape box), plus a margin.
   var FB = (function () { var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    svgs[0].querySelectorAll('[data-zone="a"]').forEach(function (a) { var t = a.querySelector('text'), n = t ? parseInt(t.textContent, 10) : 0;
-      if ([3, 14, 15, 16].indexOf(n) >= 0) return; var b = a.querySelector('path').getBBox(); if (!b.width) return;
-      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
-    return x1 > x0 ? [x0, y0, x1 - x0, y1 - y0] : B; })();
+    svgs[0].querySelectorAll('[data-zone="a"] text').forEach(function (t) { var n = parseInt(t.textContent, 10);
+      if ([3, 14, 15, 16].indexOf(n) >= 0) return; var x = +t.getAttribute('x'), y = +t.getAttribute('y');
+      x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
+    if (!(x1 > x0)) return B; var m = 0.12 * B[2];
+    return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]; })();
   var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
   function fit() {
     // Height = screen minus the sticky sub-nav (FABLE 03/12): one short scroll gives a true full-screen map.
@@ -361,7 +363,7 @@ const fill = (scale: number[], v?: number | null) => {
     if (desk) { fw = r.width - 408; fh = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0) - fy - 50; }
     else fh = r.height - fy - (pan ? pan.offsetHeight : 0) - 8;
     if (fw < 120 || fh < 120) { fy = 0; fw = r.width; fh = r.height; }
-    var pad = 2.2, sc = Math.max(bb.width * pad / fw, bb.height * pad / fh);
+    var pad = 4, sc = Math.max(bb.width * pad / fw, bb.height * pad / fh);
     sc = Math.min(sc, vbMax[2] / r.width);
     vb = [bb.x + bb.width / 2 - (fx + fw / 2) * sc, bb.y + bb.height / 2 - (fy + fh / 2) * sc, r.width * sc, r.height * sc]; apply();
   }
@@ -371,7 +373,7 @@ const fill = (scale: number[], v?: number | null) => {
   function found(kind, code) {
     var a = root.querySelector('.exp__svg--' + kind + ' [data-zone="' + kind + '"][data-code="' + code + '"]'); if (!a) return;
     root.querySelectorAll('.is-found').forEach(function (x) { x.classList.remove('is-found'); });
-    a.classList.add('is-found'); root.classList.add('has-found');
+    a.classList.add('is-found'); root.classList.add('has-found'); root.classList.remove('is-filters'); root.querySelector('[data-filters]').setAttribute('aria-expanded', 'false');
     a.parentNode.appendChild(a); // drawn last, so the outline is not hidden by neighbours
     zoomTo(a.querySelector('path').getBBox());
     clearTimeout(foundT); foundT = setTimeout(function () { a.classList.add('is-found-done'); }, 2400);
