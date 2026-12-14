@@ -193,7 +193,7 @@ const fill = (scale: number[], v?: number | null) => {
     return h + ctaBlock() + '</div>';
   }
   // Estimation button at the bottom of the panel on every tab (Prix, Historique, Comparer), Roy/Codex 11/12.
-  function ctaBlock() { return '<div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div>'; }
+  function ctaBlock() { return '<p class="exp__median-note">Ces prix sont des médianes de zone. Seul un professionnel peut estimer précisément votre bien.</p><div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div>'; }
   function panel() {
     var box = root.querySelector('[data-panel]'), lv = S.level, p = P();
     box.classList.toggle('is-open', S.open);
@@ -212,7 +212,7 @@ const fill = (scale: number[], v?: number | null) => {
   }
   // Back to the whole city. The Marseille summary shows all sizes, so a room filter goes back to « Tous » too
   // (Codex 04/12): no pill stays active without effect on the summary.
-  function toCity() { S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
+  function toCity() { if (typeof unfound === 'function') unfound(); S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
   // Selected zone in the URL (?zone=a:13009 or q:1320905), so Back/Forward and shared links work (Roy 04/12).
   // Other query parameters are kept; year, type and rooms are not touched.
   function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
@@ -304,14 +304,21 @@ const fill = (scale: number[], v?: number | null) => {
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;
     if (kind !== S.level) { var yr = P().year, m = PER(kind).find(function (x) { return x.year === yr; }); S.level = kind; if (m) S.period[kind] = m.id; }
-    S.tab = 'prix'; select(code); return true;
+    S.tab = 'prix'; select(code); found(kind, code); return true;
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) toCity(); });
   // Full-screen map (Roy/FABLE 03/12): the explorer fills the rest of the screen under the site header,
   // the map fills it with no letterbox, and supports wheel/pinch zoom, drag to pan, + / − / recentrer,
   // click-to-zoom on an arrondissement, and the Fullscreen API.
   var mapEl = root.querySelector('[data-map]'), svgs = root.querySelectorAll('.exp__svg');
-  var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vb = null, userMoved = false;
+  var B = svgs[0].getAttribute('viewBox').split(/\s+/).map(Number), vb0 = null, vbMax = null, vb = null, userMoved = false;
+  // Default framing on the centre and south (Caroline 11/12): the 3e, 14e, 15e and 16e stay on the map and in the
+  // data, but out of the first view; « − » and « ⟲ » still reach the whole city.
+  var FB = (function () { var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    svgs[0].querySelectorAll('[data-zone="a"]').forEach(function (a) { var t = a.querySelector('text'), n = t ? parseInt(t.textContent, 10) : 0;
+      if ([3, 14, 15, 16].indexOf(n) >= 0) return; var b = a.querySelector('path').getBBox(); if (!b.width) return;
+      x0 = Math.min(x0, b.x); y0 = Math.min(y0, b.y); x1 = Math.max(x1, b.x + b.width); y1 = Math.max(y1, b.y + b.height); });
+    return x1 > x0 ? [x0, y0, x1 - x0, y1 - y0] : B; })();
   var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
   function fit() {
     // Height = screen minus the sticky sub-nav (FABLE 03/12): one short scroll gives a true full-screen map.
@@ -332,9 +339,9 @@ const fill = (scale: number[], v?: number | null) => {
       var visH = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0);
       fh = visH - fy - (leg ? leg.offsetHeight + 22 : 50); // islands of the 7e/8e stay above the legend
     }
-    var sc = Math.max(B[2] / Math.max(1, fw), B[3] / Math.max(1, fh)) * 1.04; // 4 % margin
-    w = r.width * sc; h = r.height * sc;
-    vb0 = [B[0] + B[2] / 2 - (fx + fw / 2) * sc, B[1] + B[3] / 2 - (fy + fh / 2) * sc, w, h];
+    var frame = function (F) { var sc = Math.max(F[2] / Math.max(1, fw), F[3] / Math.max(1, fh)) * 1.04; // 4 % margin
+      return [F[0] + F[2] / 2 - (fx + fw / 2) * sc, F[1] + F[3] / 2 - (fy + fh / 2) * sc, r.width * sc, r.height * sc]; };
+    vbMax = frame(B); vb0 = frame(FB); w = vb0[2]; h = vb0[3];
     vb = keep ? [keep.cx - w * keep.z / 2, keep.cy - h * keep.z / 2, w * keep.z, h * keep.z] : vb0.slice();
     apply();
   }
@@ -342,17 +349,36 @@ const fill = (scale: number[], v?: number | null) => {
   function toSvg(clientX, clientY) { var r = mapEl.getBoundingClientRect(); return [vb[0] + (clientX - r.left) / r.width * vb[2], vb[1] + (clientY - r.top) / r.height * vb[3]]; }
   function zoom(f, px, py) {
     userMoved = true;
-    var nw = Math.min(vb0[2], Math.max(vb0[2] / 14, vb[2] * f)), k = nw / vb[2];
+    var nw = Math.min(vbMax[2], Math.max(vb0[2] / 14, vb[2] * f)), k = nw / vb[2];
     if (px === undefined) { px = vb[0] + vb[2] / 2; py = vb[1] + vb[3] / 2; }
     vb = [px - (px - vb[0]) * k, py - (py - vb[1]) * k, vb[2] * k, vb[3] * k]; apply();
   }
   function zoomTo(bb) {
     userMoved = true;
-    var pad = 1.35, ar = vb0[2] / vb0[3], w = bb.width * pad, h = bb.height * pad;
-    if (w / h < ar) w = h * ar; else h = w / ar;
-    w = Math.min(w, vb0[2]); h = w / ar;
-    vb = [bb.x + bb.width / 2 - w / 2, bb.y + bb.height / 2 - h / 2, w, h]; apply();
+    // Fit the zone, with a margin, into the part of the map left free by the toolbar and the panel (as fit() does).
+    var r = mapEl.getBoundingClientRect(), bar = root.querySelector('.exp__bar'), pan = root.querySelector('[data-panel]');
+    var desk = !window.matchMedia('(max-width: 900px)').matches, fx = 0, fy = bar.offsetTop + bar.offsetHeight + 8, fw = r.width, fh;
+    if (desk) { fw = r.width - 408; fh = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0) - fy - 50; }
+    else fh = r.height - fy - (pan ? pan.offsetHeight : 0) - 8;
+    if (fw < 120 || fh < 120) { fy = 0; fw = r.width; fh = r.height; }
+    var pad = 2.2, sc = Math.max(bb.width * pad / fw, bb.height * pad / fh);
+    sc = Math.min(sc, vbMax[2] / r.width);
+    vb = [bb.x + bb.width / 2 - (fx + fw / 2) * sc, bb.y + bb.height / 2 - (fy + fh / 2) * sc, r.width * sc, r.height * sc]; apply();
   }
+  // Search result (Caroline 11/12, « comme Google Earth »): zoom onto the zone, outline it in orange and make it
+  // blink, the rest of the map fades until the next selection. A click on the map keeps the framing (Roy 03/12).
+  var foundT = null;
+  function found(kind, code) {
+    var a = root.querySelector('.exp__svg--' + kind + ' [data-zone="' + kind + '"][data-code="' + code + '"]'); if (!a) return;
+    root.querySelectorAll('.is-found').forEach(function (x) { x.classList.remove('is-found'); });
+    a.classList.add('is-found'); root.classList.add('has-found');
+    a.parentNode.appendChild(a); // drawn last, so the outline is not hidden by neighbours
+    zoomTo(a.querySelector('path').getBBox());
+    clearTimeout(foundT); foundT = setTimeout(function () { a.classList.add('is-found-done'); }, 2400);
+  }
+  function unfound() { root.classList.remove('has-found'); root.querySelectorAll('.is-found').forEach(function (x) { x.classList.remove('is-found', 'is-found-done'); }); }
+  root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', unfound); });
+  root.querySelector('[data-zoom="reset"]').addEventListener('click', unfound);
   // No wheel/trackpad zoom (Roy 03/12): scrolling over the map scrolls the page; zoom only with + / −.
   var ptrs = {}, moved = 0, last = null, pinch = null;
   mapEl.addEventListener('pointerdown', function (e) { ptrs[e.pointerId] = [e.clientX, e.clientY]; moved = 0; last = [e.clientX, e.clientY]; pinch = null; });

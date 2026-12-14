@@ -859,3 +859,34 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   .mag-h2 { margin: 0 0 14px; }
   ul { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 17px; line-height: 1.5; }
   p { margin: 0; color: rgba($p-ink, .75); } }
+
+// Search result highlight (Caroline 11/12): orange outline that blinks, the rest of the map fades.
+@keyframes exp-found { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .15; } }
+.exp.has-found .exp__area { opacity: .45; transition: opacity .3s, fill .35s; }
+.exp.has-found .is-found .exp__area { opacity: 1; }
+.exp__svg a.is-found .exp__area { stroke: $p-orange; stroke-width: 5; animation: exp-found .6s ease-in-out 4; }
+.exp__svg a.is-found.is-found-done .exp__area { animation: none; }
+.exp.has-found .obs-arr-line { opacity: .45; }
+
+// Readability (Caroline 11/12: « dense, écrit petit »): larger text and more air in the floating panel and bar.
+.exp.exp--full {
+  .exp__panel { padding: 22px 24px; font-size: 15px; }
+  .exp__sub { font-size: 15px; margin-bottom: 14px; }
+  .exp__big { padding: 14px 16px; margin-bottom: 14px; span { font-size: 14px; } strong { font-size: 32px; } }
+  .exp__pos { font-size: 15px; margin-bottom: 14px; }
+  .exp__dl { gap: 12px; margin-bottom: 16px; dt { font-size: 13px; } dd { font-size: 16px; } }
+  .exp__rooms-t { font-size: 14px; thead th { font-size: 12px; } }
+  .exp__small, .exp__note, .exp__none { font-size: 13.5px; }
+  .exp__hist li button { padding: 9px 4px; } .exp__hist strong { font-size: 15px; }
+  .exp__hist-y small, .exp__hist-s, .exp__hist-na { font-size: 12.5px; }
+  .exp__cmp-col dl { font-size: 14px; } .exp__cmp-col h3 { font-size: 17px; }
+  .exp__tabs button { font-size: 15px; padding: 10px 14px; }
+  .exp__legend { font-size: 13px; padding: 10px 14px; }
+  .exp__period { font-size: 14px; }
+  .exp__intro-sub { font-size: 15px; }
+  .exp__hint { font-size: 16px; line-height: 1.5; }
+  .exp__crumbs { font-size: 14px; }
+  .exp__actions { margin-top: 12px; }
+  .exp__cta { font-size: 15px; min-height: 42px; padding: 8px 18px; }
+}
+.exp__median-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid rgba($p-ink, .1); font-size: 13.5px; line-height: 1.45; color: rgba($p-ink, .75); }
