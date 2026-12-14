@@ -219,7 +219,11 @@ const fill = (scale: number[], v?: number | null) => {
   function fromUrl() { var z = new URL(location.href).searchParams.get('zone'), m = z && z.match(/^(a|q):(\w+)$/);
     if (m && D[m[1]].names[m[2]]) { if (m[1] !== S.level) { var yr = P().year, pp = PER(m[1]).find(function (x) { return x.year === yr; }); S.level = m[1]; if (pp) S.period[m[1]] = pp.id; } S.zone = m[2]; } else S.zone = null;
     S.pin = null; S.tab = 'prix'; paint(); }
-  window.addEventListener('popstate', fromUrl);
+  // Back / Forward (Codex 14/12): a history entry made by a search restores its zoom and orange outline;
+  // any other entry clears the outline and, if a search had zoomed the map, returns to the default framing.
+  window.addEventListener('popstate', function (e) { fromUrl();
+    if (e.state && e.state.found && S.zone) found(S.level, S.zone);
+    else if (root.classList.contains('has-found')) { unfound(); userMoved = false; vb = vb0.slice(); apply(); } });
   function bindPanel(box, lv) {
     var cl = box.querySelector('.exp__close'); if (cl) cl.addEventListener('click', toCity);
     box.querySelectorAll('[data-crumb="city"]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); toCity(); }); });
@@ -377,6 +381,7 @@ const fill = (scale: number[], v?: number | null) => {
     a.parentNode.appendChild(a); // drawn last, so the outline is not hidden by neighbours
     zoomTo(a.querySelector('path').getBBox());
     clearTimeout(foundT); foundT = setTimeout(function () { a.classList.add('is-found-done'); }, 2400);
+    history.replaceState({ obs: 1, found: 1 }, '', location.href);
   }
   function unfound() { root.classList.remove('has-found'); root.querySelectorAll('.is-found').forEach(function (x) { x.classList.remove('is-found', 'is-found-done'); }); }
   root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', unfound); });
@@ -399,7 +404,7 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelector('[data-ctrl]').hidden = false;
   root.querySelector('[data-zoom="in"]').addEventListener('click', function () { zoom(1 / 1.4); });
   root.querySelector('[data-zoom="out"]').addEventListener('click', function () { zoom(1.4); });
-  root.querySelector('[data-zoom="reset"]').addEventListener('click', function () { userMoved = false; vb = vb0.slice(); apply(); });
+  root.querySelector('[data-zoom="reset"]').addEventListener('click', function () { userMoved = true; vb = vbMax.slice(); apply(); }); // ⟲ = whole city (Codex 14/12); the first view stays central
   // Full screen: the icon in the zoom controls plus a labelled button in the toolbar (Roy 04/12: more obvious).
   var fsB = root.querySelector('[data-fullscreen]'), fsBar = root.querySelector('[data-fullscreen-bar]');
   var fsOk = !!(root.requestFullscreen && document.fullscreenEnabled);
