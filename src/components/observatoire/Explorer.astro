@@ -22,7 +22,6 @@ const fill = (scale: number[], v?: number | null) => {
 <section class="exp exp--split" data-exp aria-label="Explorateur des prix au m² à Marseille">
   <div class="exp__bar">
     <h1 class="exp__h1">Prix au m² à Marseille</h1>
-    <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
     <div class="exp__seg" role="group" aria-label="Niveau de la carte">
       <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
       <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
@@ -38,9 +37,13 @@ const fill = (scale: number[], v?: number | null) => {
         {D.rooms.map(([k, label]) => <button type="button" data-room={k} aria-pressed="false" aria-label={label}>{k === 'studio' ? 'Studio' : k === '5p' ? 'T5 et +' : `T${k[0]}`}</button>)}
       </div>
     </div>
+    <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
   </div>
   <div class="exp__map" data-map>
     <div class="exp__pin" data-map-pin hidden aria-hidden="true"><span class="exp__pin-name" data-pin-name></span><span class="exp__pin-dot"></span></div>
+    <div class="exp__years" role="group" aria-label="Année des ventes" data-years>
+      {D.a.periods.slice(-3).map((p, i, l) => <button type="button" data-year={p.year} aria-pressed={i === l.length - 1 ? 'true' : 'false'} title={p.label}>{p.year}</button>)}
+    </div>
     <button type="button" class="exp__fs" data-fullscreen-bar hidden><span aria-hidden="true">⛶</span> <span data-fs-label>Plein écran</span></button>
     <ul class="exp__legend" data-legend aria-label="Légende : prix médian au m²"></ul>
     <div class="exp__ctrl" role="group" aria-label="Zoom de la carte" data-ctrl hidden>
@@ -78,15 +81,17 @@ const fill = (scale: number[], v?: number | null) => {
   var root = document.querySelector('[data-exp]'); if (!root) return;
   var D = JSON.parse(document.getElementById('exp-data').textContent);
   root.classList.add('is-js');
-  var S = { type: 'old', more: false, level: 'a', rooms: 'all', zone: null, tab: 'prix', pin: null };
+  var S = { type: 'old', more: false, level: 'a', rooms: 'all', year: null, zone: null, tab: 'prix', pin: null };
   var eur = function (n) { return Math.round(n).toLocaleString('fr-FR') + '\u00a0€'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var na = '<span class="obs-na">' + NA + '</span>';
   var L = function () { return D[S.level]; };
-  // The explorer always reads the latest period (Caroline 17/12: no year selector). The detail draws the last
-  // five yearly periods; older ones stay in the data and on the other pages.
+  // Year buttons: the three latest years (Roy 22/12), the latest by default. The curve in the detail draws the
+  // last five yearly periods; older ones stay in the data and on the other pages.
   var PER = function (lv) { return D[lv].periods.slice(-5); };
-  var P = function () { var ps = PER(S.level); return ps[ps.length - 1]; };
+  var P = function () { var ps = PER(S.level).slice(-3); return ps.find(function (p) { return p.year === S.year; }) || ps[ps.length - 1]; };
+  // The chosen size always stays chosen: without a figure for that year the page says so, never another size's price.
+  var R = function () { return T() ? 'all' : S.rooms; };
   var T = function () { return S.type === 'old' ? null : D.types[S.type]; };
   var isHouse = function () { return S.type === 'older_house'; };
   var M = function (v) { return v ? (isHouse() ? v.price : v.m2) : null; };
@@ -105,7 +110,7 @@ const fill = (scale: number[], v?: number | null) => {
     return (lv.values[periodId] || {})[code] || null;
   }
   // Active colour scale: per type for houses/new, otherwise « toutes tailles » or the rooms scale (FABLE 04/12).
-  var roomsOn = function () { return !T() && S.rooms !== 'all' && P().rooms; };
+  var roomsOn = function () { return R() !== 'all'; };
   var scaleOf = function (level) { return T() ? T().scale[level] : roomsOn() ? D[level].roomScale : D[level].scale; };
   function color(level, v) {
     if (typeof v !== 'number') return 'rgb(226, 226, 222)';
@@ -114,7 +119,7 @@ const fill = (scale: number[], v?: number | null) => {
     return D.colors[i];
   }
   function paint() {
-    var lv = S.level, p = P(), rooms = (p.rooms && !T()) ? S.rooms : 'all';
+    var lv = S.level, p = P(), rooms = R();
     // SVG elements have no .hidden property: toggle the attribute.
     root.querySelector('.exp__svg--a').toggleAttribute('hidden', lv !== 'a');
     root.querySelector('.exp__svg--q').toggleAttribute('hidden', lv !== 'q');
@@ -128,8 +133,9 @@ const fill = (scale: number[], v?: number | null) => {
     // Bar
     root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
     root.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === S.type ? 'true' : 'false'); });
-    // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
-    root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = (!p.rooms || !!T()) && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
+    root.querySelectorAll('[data-year]').forEach(function (b) { b.setAttribute('aria-pressed', +b.getAttribute('data-year') === p.year ? 'true' : 'false'); });
+    // Sizes exist for apartments only.
+    root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = !!T() && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
     root.querySelector('[data-filters]').textContent = 'Filtres' + (isHouse() ? ' · Maison' : rooms !== 'all' ? ' · ' + roomShort(rooms) : '');
     // Legend (fixed scale): one line, only both ends written; each colour keeps its threshold as a tooltip.
     var sc = scaleOf(lv), lg = root.querySelector('[data-legend]'), top = D.colors.length - 1;
@@ -141,7 +147,7 @@ const fill = (scale: number[], v?: number | null) => {
   function answer(name, v, all, p, rooms) {
     var has = M(v), h = '<h2 class="exp__title">' + (rooms !== 'all' ? esc(roomShort(rooms)) + ' · ' : '') + esc(name) + '</h2>';
     if (has) h += '<p class="exp__price"><strong>' + eur(has) + '</strong>' + (isHouse() ? '' : '<span>/m²</span>') + '</p>';
-    else h += '<p class="exp__none">' + (v && v.share != null ? 'Prix non publié pour cette taille.' : 'Donnée non disponible pour cette période.') + (rooms !== 'all' && M(all) ? ' Toutes tailles : <b>' + eur(M(all)) + '/m²</b>.' : '') + '</p>';
+    else h += '<p class="exp__none">' + (v && v.share != null ? 'Prix non publié pour cette taille.' : rooms !== 'all' && !p.rooms ? 'Prix par taille non disponible pour ' + p.year + '.' : 'Donnée non disponible pour cette période.') + (rooms !== 'all' && M(all) ? ' Toutes tailles : <b>' + eur(M(all)) + '/m²</b>.' : '') + '</p>';
     return h + '<p class="exp__when">' + (has ? 'Prix médian des ' + typeLabel[S.type] : typeLabel[S.type].charAt(0).toUpperCase() + typeLabel[S.type].slice(1)) + ', ' + esc(p.label) + '.</p>';
   }
   function contact(priced) {
@@ -195,7 +201,7 @@ const fill = (scale: number[], v?: number | null) => {
     return '<div class="exp__top"><div><h3>Les moins chers</h3><ol>' + list.slice(0, k3).map(li).join('') + '</ol></div><div><h3>Les plus chers</h3><ol>' + list.slice(-k3).reverse().map(li).join('') + '</ol></div></div>';
   }
   function panel() {
-    var box = root.querySelector('[data-panel]'), lv = S.level, p = P(), city = !S.zone, rooms = p.rooms && !T() ? S.rooms : 'all';
+    var box = root.querySelector('[data-panel]'), lv = S.level, p = P(), city = !S.zone, rooms = R();
     var n = city ? { n: 'Marseille' } : D[lv].names[S.zone], code = city ? '13000' : S.zone, zl = city ? 'a' : lv;
     // Breadcrumb (Roy/FABLE 04/12): « ← Tout Marseille › Marseille 9e › Sormiou », every level clickable.
     var h = city ? '' : '<nav class="exp__crumbs" aria-label="Niveau"><button type="button" data-crumb="city">← Tout Marseille</button>' + (lv === 'q' ? '<span aria-hidden="true">›</span><button type="button" data-crumb="arr" data-code="' + n.arr + '">' + esc(D.a.names[n.arr].n) + '</button>' : '') + '<span aria-hidden="true">›</span><span aria-current="page">' + esc(n.n) + '</span></nav>';
@@ -203,7 +209,7 @@ const fill = (scale: number[], v?: number | null) => {
     var all = val(zl, p.id, code, 'all'), v = val(zl, p.id, code, rooms), c = D.city[p.id];
     h += answer(n.n, v, all, p, rooms) + (city ? '<p class="exp__hint">Choisissez un secteur sur la carte ou dans la recherche pour voir son prix.</p>' : '') + contact(!!M(v));
     h += '<button type="button" class="exp__detail-b" data-more aria-expanded="' + S.more + '" aria-controls="exp-detail">' + (S.more ? 'Masquer le détail' : 'Voir le détail') + '</button><div class="exp__detail" id="exp-detail"' + (S.more ? '' : ' hidden') + '>' + curve(zl, code);
-    if (all) h += facts(v, all, rooms);
+    if (v) h += facts(v, all, rooms);
     if (!city && !T() && c && all && all.m2 && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + '\u00a0% ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
     if (rooms === 'all' && all && all.m2) h += sizes(zl, p, code);
     if (city) h += extremes(lv, p, rooms);
@@ -214,11 +220,12 @@ const fill = (scale: number[], v?: number | null) => {
   var small = window.matchMedia('(max-width: 900px)');
   function toCity() { if (typeof unfound === 'function') unfound(); S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
   // Selected zone in the URL (?zone=a:13009 or q:1320905), so Back/Forward and shared links work (Roy 04/12).
-  // The size sits next to it (&taille=studio), so a shared link opens on the same number (FABLE 22/12).
-  function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (S.rooms !== 'all') u.searchParams.set('taille', S.rooms); else u.searchParams.delete('taille'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
+  // The size sits next to it (&taille=studio), and the year when it is not the latest (&annee=2024), so a shared link opens on the same number (FABLE 22/12).
+  function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (S.rooms !== 'all') u.searchParams.set('taille', S.rooms); else u.searchParams.delete('taille'); if (S.year) u.searchParams.set('annee', S.year); else u.searchParams.delete('annee'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
+  function setYear(y) { var ps = PER('a').slice(-3), k = ps.findIndex(function (p) { return p.year === y; }); S.year = k >= 0 && k < ps.length - 1 ? y : null; }
   function fromUrl() { var q = new URL(location.href).searchParams, z = q.get('zone'), r = q.get('taille'), m = z && z.match(/^(a|q):(\w+)$/);
     if (m && D[m[1]].names[m[2]]) { S.level = m[1]; S.zone = m[2]; } else S.zone = null;
-    S.rooms = roomLabel(r) ? r : 'all'; if (S.rooms !== 'all') S.type = 'old';
+    setYear(+q.get('annee')); S.rooms = roomLabel(r) ? r : 'all'; if (S.rooms !== 'all') S.type = 'old';
     S.pin = null; S.tab = 'prix'; paint(); }
   // Back / Forward (Codex 14/12): a history entry made by a search restores its zoom and orange outline;
   // any other entry clears the outline and, if a search had zoomed the map, returns to the default framing.
@@ -234,7 +241,7 @@ const fill = (scale: number[], v?: number | null) => {
     var unB = box.querySelector('[data-unpin]'); if (unB) unB.addEventListener('click', function () { S.pin = null; S.tab = 'prix'; paint(); });
   }
   function tabComp(lv, p) {
-    var a = S.pin.code, b = S.zone, rooms = (p.rooms && !T()) ? S.rooms : 'all';
+    var a = S.pin.code, b = S.zone, rooms = R();
     var col = function (code) { var v = val(lv, p.id, code, rooms), all = val(lv, p.id, code, 'all'), n = D[lv].names[code];
       if (T()) return '<div class="exp__cmp-col"><h3>' + esc(n.n) + '</h3><p class="exp__cmp-big">' + (M(all) ? eur(M(all)) + (unit() ? '<small>' + unit() + '</small>' : '') : na) + '</p><dl>' + (isHouse() ? '<dt>Surface habitable</dt><dd>' + (all && all.surf ? all.surf + '\u00a0m²' : na) + '</dd><dt>Terrain</dt><dd>' + (all && all.plot ? all.plot + '\u00a0m²' : na) + '</dd>' : '<dt>Prix médian</dt><dd>' + (all && all.price ? eur(all.price) : na) + '</dd><dt>Surface</dt><dd>' + (all && all.surf ? all.surf + '\u00a0m²' : na) + '</dd>') + '<dt>Ventes</dt><dd>' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></dl></div>';
       var sz = rooms !== 'all' ? (v || {}) : (all || {});
@@ -251,8 +258,10 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     S.level = lv; S.zone = null; S.pin = null; S.tab = 'prix'; unfound(); paint(); syncUrl(true); }); });
   root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; S.tab = 'prix'; paint(); syncUrl(false); });
-  root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); syncUrl(true);
-    if (root.classList.contains('has-found')) history.replaceState({ obs: 1, found: 1 }, '', location.href); }); // still the search result: Back/Forward keep its zoom
+  root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); pushKeep(); });
+  root.querySelector('[data-years]').addEventListener('click', function (e) { var b = e.target.closest('[data-year]'); if (!b) return; setYear(+b.getAttribute('data-year')); paint(); pushKeep(); });
+  // Same zone, other size or year: still the search result, so Back/Forward keep its zoom.
+  function pushKeep() { syncUrl(true); if (root.classList.contains('has-found')) history.replaceState({ obs: 1, found: 1 }, '', location.href); }
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;
     if (kind !== S.level) { S.level = kind; S.pin = null; }
@@ -381,7 +390,7 @@ const fill = (scale: number[], v?: number | null) => {
   function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement || pseudoFs ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
   window.addEventListener('scroll', function () { if (!hidTick) { hidTick = true; requestAnimationFrame(hidden); } }, { passive: true });
   window.addEventListener('resize', hidden);
-  if (/[?&](zone|taille)=/.test(location.search)) fromUrl();
+  if (/[?&](zone|taille|annee)=/.test(location.search)) fromUrl();
   fit(); hidden(); window.addEventListener('resize', fit); window.addEventListener('load', function () { fit(); hidden(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();

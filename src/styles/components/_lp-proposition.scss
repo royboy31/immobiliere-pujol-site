@@ -643,9 +643,11 @@ $p-slate-soft:  rgb(226, 232, 235);
 .exp.is-js .exp__hint--nojs { display: none; }
 .exp__bar { grid-column: 1 / -1; position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 24px; border-bottom: 1px solid rgba($p-ink, .1); background: #fff; }
 .exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: $p-ink; white-space: nowrap; }
-.exp__search { flex: 1 1 220px; min-width: 200px;
+.exp__search { flex: 1 1 150px; min-width: 150px;
   .obs-search { margin: 0; max-width: none; } .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .obs-search input { height: 38px; padding: 0 16px; font-size: 15px; border-radius: 999px; } }
+// Search at the end of the bar (Roy 22/12): its suggestions open leftwards, wider than the field.
+@media (min-width: 901px) { .exp__search .obs-search__list { left: auto; width: max(100%, 340px); box-sizing: border-box; } }
 .exp__filters { display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .exp__filters-b { display: none; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-weight: 600; font-size: 14px; color: $p-ink; cursor: pointer; }
 .exp__pills { display: inline-flex; flex-wrap: wrap; gap: 4px;
@@ -668,6 +670,10 @@ $p-slate-soft:  rgb(226, 232, 235);
   &[hidden] { display: none; }
   button { width: 38px; height: 38px; border: 0; border-bottom: 1px solid rgba($p-ink, .1); background: transparent; font-size: 18px; font-weight: 700; color: $p-ink; cursor: pointer; }
   button:last-child { border-bottom: 0; } button:hover, button:focus-visible { background: $p-green-soft; } }
+.exp__years { position: absolute; z-index: 5; top: 12px; left: 12px; display: flex; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .94);
+  button { height: 36px; padding: 0 13px; border: 0; background: none; font-size: 14px; font-weight: 600; color: $p-ink; cursor: pointer; }
+  button:hover, button:focus-visible { background: $p-green-soft; } button[aria-pressed="true"] { background: $p-ink; color: #fff; } }
+.exp:not(.is-js) .exp__years { display: none; }
 .exp__fs { position: absolute; z-index: 5; top: 12px; right: 12px; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .94); color: $p-ink; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
   &[hidden] { display: none; } &:hover, &:focus-visible { background: $p-ink; color: #fff; } }
 
@@ -715,10 +721,16 @@ $p-slate-soft:  rgb(226, 232, 235);
 .exp__cmp-big { font-size: 26px; font-weight: 700; margin: 0 0 6px; small { font-size: 13px; font-weight: 400; margin-left: 4px; } }
 .exp__unpin { border: 0; background: none; text-decoration: underline; cursor: pointer; color: $p-ink; padding: 0; font-size: 15px; }
 
+// Keeps the bar on one row on small laptops.
+@media (min-width: 901px) and (max-width: 1340px) {
+  .exp__bar { gap: 8px 10px; padding: 10px 16px; } .exp__h1 { font-size: 18px; } .exp__filters { gap: 8px 10px; }
+  .exp__seg button { padding: 0 11px; } .exp__pills button { padding: 0 10px; }
+}
 @media (max-width: 900px) {
   .exp { grid-template: auto 34svh auto / minmax(0, 1fr); height: auto; min-height: 0; }
   .exp__bar { padding: 10px 12px; gap: 8px; }
-  .exp__h1 { flex: 1 1 100%; font-size: 18px; } .exp__search { flex: 1 1 100%; }
+  .exp__h1 { order: -2; flex: 1 1 100%; font-size: 18px; } .exp__search { order: -1; flex: 1 1 100%; } // buttons stay right above the map
+  .exp__years { top: 8px; left: 8px; }
   .exp__seg { flex: 1; button { flex: 1; padding: 0 8px; } }
   .exp__filters-b { display: inline-block; }
   .exp__filters { display: none; flex: 1 1 100%; } .exp.is-filters .exp__filters { display: flex; }
