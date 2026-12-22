@@ -31,23 +31,23 @@ const description = 'Les 16 arrondissements de Marseille classés par prix médi
 
     <section class="obs-hero obs-hero--compact">
       <div class="mag-wrap">
-        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol{period && <> · {period}</>}</p>
         <h1 class="mag-h1">Les prix par arrondissement</h1>
-        <p class="obs-lead">Les 16 arrondissements de Marseille, classés par prix médian au m² des appartements anciens. Cliquez sur un titre de colonne pour changer le classement.</p>
+        <p class="obs-lead">Comparez les prix au m² dans les 16 arrondissements de Marseille.</p>
+      </div>
+    </section>
+
+    <section class="prop-section obs-section--tight" id="classement">
+      <div class="mag-wrap">
         <fieldset class="obs-filter">
           <legend>Nombre de pièces</legend>
           {OPTIONS.map((o, i) => (
             <label><input type="radio" name="obs-rooms" id={`obs-${o.key}`} value={o.key} checked={i === 0} /> <span>{o.label}</span></label>
           ))}
         </fieldset>
-      </div>
-    </section>
-
-    <section class="prop-section obs-section--tight" id="classement">
-      <div class="mag-wrap">
+        <p class="obs-rank-note">Appartements anciens{period && <>, {period}</>}. Cliquez sur un titre de colonne pour changer le classement.</p>
         <div class="obs-table-wrap">
           <table class="obs-table obs-rank" data-obs-sort>
-            <caption>Appartements anciens, {period ?? 'période en cours d’import'}. Analyse Immobilière Pujol.</caption>
+            <caption>Analyse Immobilière Pujol.</caption>
             <thead><tr>
               <th scope="col">Rang</th>
               <th scope="col"><button type="button" data-sort="num">Arrondissement</button></th>
@@ -61,7 +61,7 @@ const description = 'Les 16 arrondissements de Marseille classés par prix médi
               {ranked.map((a, i) => (
                 <tr id={`a${a.code}`} {...dataAttrs(a)}>
                   <td class="obs-rank__n">{i + 1}</td>
-                  <th scope="row"><a href={`${BASE}/${a.code}/`}>{a.label}</a> <span class="obs-cp">({a.code})</span>{vsCity(a.flat?.medianM2) && <span class="obs-rank__vs">{vsCity(a.flat?.medianM2)} (toutes tailles)</span>}</th>
+                  <th scope="row"><a href={`${BASE}/${a.code}/`}>{a.label}</a> <span class="obs-cp">({a.code})</span>{vsCity(a.flat?.medianM2) && <span class="obs-rank__vs">{vsCity(a.flat?.medianM2)}</span>}<span class="obs-rank__sub">{OPTIONS.map((o) => { const v = a.byOpt[o.key]; return <span class={`obs-v obs-v--${o.key}`}>{v?.medianSurface ? `${v.medianSurface}\u00a0m²` : NA} · {o.key === 'all' ? (v?.sales ? `${v.sales.toLocaleString('fr-FR')} ventes` : NA) : (v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} % des ventes` : NA)}</span>; })}</span></th>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianM2 ? eur(a.byOpt[o.key]!.medianM2!) : <span class="obs-na">{NA}</span>}</span>)}</td>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianPrice ? eur(a.byOpt[o.key]!.medianPrice!) : <span class="obs-na">{NA}</span>}</span>)}</td>
                   <td>{OPTIONS.map((o) => <span class={`obs-v obs-v--${o.key}`}>{a.byOpt[o.key]?.medianSurface ? `${a.byOpt[o.key]!.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>)}</td>

@@ -35,9 +35,8 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
 
     <section class="obs-hero obs-hero--compact">
       <div class="mag-wrap">
-        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol · appartements anciens, toutes tailles</p>
         <h1 class="mag-h1">L'évolution des prix depuis {firstYear}</h1>
-        <p class="obs-lead">Le prix médian au m² de chaque période de ventes publiée, pour Marseille et chacun de ses arrondissements. Chaque point est une période de 12 mois, écrite sous le graphique.</p>
+        <p class="obs-lead">Suivez le prix médian au m² des appartements anciens, à Marseille et dans chaque arrondissement.</p>
       </div>
     </section>
 
@@ -117,7 +116,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
                   </tbody>
                 </table>
               </div>
-              <p class="evo-note">Les périodes ne se suivent pas toutes et certaines se chevauchent. Le nombre de ventes analysées a fortement augmenté à partir de 2021 : il n'est pas comparable d'une période à l'autre.</p>
+              <p class="evo-note">Chaque point est une période de 12 mois. Les périodes ne se suivent pas toutes et certaines se chevauchent. Le nombre de ventes analysées a fortement augmenté à partir de 2021 : il n'est pas comparable d'une période à l'autre.</p>
               {z.code !== '13000' && <p class="obs-qlist__more"><a href={`${BASE}/${z.code}/`}>Prix et quartiers de {z.label}</a></p>}
             </article>
           ))}

@@ -549,6 +549,13 @@ $p-slate-soft:  rgb(226, 232, 235);
   &__n { font-weight: 700; color: rgba($p-ink, .55); text-align: center; }
   &__go { white-space: nowrap; }
   &__vs { display: block; font-size: 12px; font-weight: 400; color: rgba($p-ink, .65); } }
+.obs-rank-note { margin: 16px 0 0; font-size: 15px; color: rgba($p-ink, .8); }
+.obs-rank { th:nth-child(2) { text-align: left; } td:nth-child(3) { font-weight: 700; } th, td { padding-left: 10px; padding-right: 10px; }
+  &__sub { display: none; font-size: 12px; font-weight: 400; color: rgba($p-ink, .75); } }
+// The gap with Marseille is for all sizes, the share of sales for one size: each shows only when it applies.
+.obs:has([name="obs-rooms"]:not(#obs-all):checked) .obs-rank__vs, .obs:has(#obs-all:checked) .obs-rank .obs-th-note { display: none; }
+// Phones: surface and sales go under the name, so the table fits without sideways scrolling.
+@media (max-width: 600px) { .obs-rank { th:nth-child(n+5), td:nth-child(n+5) { display: none; } .obs-rank__sub { display: block; } .obs-cp { display: none; } } }
 .obs-position { margin: -10px 0 22px; font-size: 17px; }
 .obs-prevnext { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; max-width: 900px; margin: 0 auto 36px;
   a { padding: 10px 16px; border-radius: 999px; background: $p-paper; color: $p-ink; text-decoration: none; font-weight: 600; }
@@ -643,6 +650,9 @@ $p-slate-soft:  rgb(226, 232, 235);
 .exp.is-js .exp__hint--nojs { display: none; }
 .exp__bar { grid-column: 1 / -1; position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 24px; border-bottom: 1px solid rgba($p-ink, .1); background: #fff; }
 .exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: $p-ink; white-space: nowrap; }
+.exp__head { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 16px; }
+.exp__intro { margin: 0; font-size: 15px; line-height: 1.4; font-weight: 400; color: rgba($p-ink, .8); }
+.exp.is-fullscreen .exp__intro, .exp.is-pseudofs .exp__intro { display: none; }
 .exp__search { flex: 1 1 150px; min-width: 150px;
   .obs-search { margin: 0; max-width: none; } .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .obs-search input { height: 38px; padding: 0 16px; font-size: 15px; border-radius: 999px; } }
@@ -729,8 +739,8 @@ $p-slate-soft:  rgb(226, 232, 235);
 @media (max-width: 900px) {
   .exp { grid-template: auto 34svh auto / minmax(0, 1fr); height: auto; min-height: 0; }
   .exp__bar { padding: 10px 12px; gap: 8px; }
-  .exp__h1 { order: -2; flex: 1 1 100%; font-size: 18px; } .exp__search { order: -1; flex: 1 1 100%; } // buttons stay right above the map
-  .exp__years { top: 8px; left: 8px; }
+  .exp__head { order: -2; } .exp__h1 { font-size: 18px; } .exp__intro { font-size: 14px; } .exp__search { order: -1; flex: 1 1 100%; } // buttons stay right above the map
+  .exp__years { top: auto; bottom: 8px; left: 8px; } // on the sea: at the top they would cover the 2e and 3e
   .exp__seg { flex: 1; button { flex: 1; padding: 0 8px; } }
   .exp__filters-b { display: inline-block; }
   .exp__filters { display: none; flex: 1 1 100%; } .exp.is-filters .exp__filters { display: flex; }

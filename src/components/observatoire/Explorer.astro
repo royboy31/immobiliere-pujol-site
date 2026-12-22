@@ -21,7 +21,10 @@ const fill = (scale: number[], v?: number | null) => {
 ---
 <section class="exp exp--split" data-exp aria-label="Explorateur des prix au m² à Marseille">
   <div class="exp__bar">
-    <h1 class="exp__h1">Prix au m² à Marseille</h1>
+    <div class="exp__head">
+      <h1 class="exp__h1">Prix au m² à Marseille</h1>
+      <p class="exp__intro">Découvrez à quel prix se vendent les appartements et les maisons à Marseille, par arrondissement et par quartier.</p>
+    </div>
     <div class="exp__seg" role="group" aria-label="Niveau de la carte">
       <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
       <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
@@ -280,8 +283,8 @@ const fill = (scale: number[], v?: number | null) => {
     svgs[0].querySelectorAll('[data-zone="a"] text').forEach(function (t) { var n = parseInt(t.textContent, 10);
       if ([3, 13, 14, 15, 16].indexOf(n) >= 0) return; var x = +t.getAttribute('x'), y = +t.getAttribute('y');
       x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); });
-    if (!(x1 > x0)) return B; var m = 0.07 * B[2];
-    return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]; })();
+    if (!(x1 > x0)) return B; var m = 0.15 * B[2], top = 0.085 * B[2]; // a little wider (Roy 22/12); less on top, where the 13e label would be cut in two
+    return [x0 - m, y0 - top, x1 - x0 + 2 * m, y1 - y0 + top + m]; })();
   var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
   // Height of the map really on screen, minus the legend line: the explorer is taller than the first screen.
   function freeH(r) { var v = small.matches ? r.height : Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0); return (v > 200 ? v : r.height) - 44; }
