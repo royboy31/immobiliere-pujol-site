@@ -160,12 +160,17 @@ const fill = (scale: number[], v?: number | null) => {
     var d = '', on = false; pts.forEach(function (x) { if (x.m) { d += (on ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(x.m).toFixed(1); on = true; } else on = false; });
     var title = 'Évolution sur 5 ans, ' + esc(n) + (isHouse() ? '' : ', toutes tailles');
     var odd = pts.filter(function (x) { return !/^ventes de l'année/.test(x.p.label); }).map(function (x) { return x.p.year + ' (' + x.p.label.replace(/^ventes (de |d’)/, '') + ')'; });
+    // Two neighbouring periods may share months (2025 and Sept 2025 to Aug 2026): say which.
+    var MO = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], NB = ['', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze'];
+    var both = pts.slice(1).map(function (x, i) { var a = pts[i].p.end, b = x.p.start; if (!pts[i].m || !x.m || b > a) return '';
+      var m1 = +b.slice(5, 7), m2 = +a.slice(5, 7), y1 = b.slice(0, 4), y2 = a.slice(0, 4), k = (y2 - y1) * 12 + m2 - m1 + 1;
+      return ' ' + pts[i].p.year + ' et ' + x.p.year + ' ont ' + (NB[k] || k) + ' mois en commun (' + (k === 1 ? '' : MO[m1 - 1] + (y1 === y2 ? '' : ' ' + y1) + ' à ') + MO[m2 - 1] + ' ' + y2 + ').'; }).join('');
     return '<figure class="exp__curve"><figcaption>' + title + '</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + ' : ' + pts.map(function (x) { return x.p.year + ', ' + (x.m ? eur(x.m) : 'non disponible'); }).join(' ; ') + '"><path d="' + d + '" />' +
       pts.map(function (x, i) {
         // A low point takes its value underneath, where the line never passes.
         var low = [pts[i - 1], pts[i + 1]].filter(function (o) { return o && o.m; }).every(function (o) { return o.m >= x.m; });
         return '<g>' + (x.m ? '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(x.m).toFixed(1) + '" r="4.5" /><text class="exp__curve-v" x="' + X(x).toFixed(1) + '" y="' + (Y(x.m) + (low ? 20 : -12)).toFixed(1) + '">' + eur(x.m) + '</text>' : '') + '<text x="' + X(x).toFixed(1) + '" y="' + (H - 10) + '">' + x.p.year + '</text></g>'; }).join('') +
-      '</svg><p class="exp__small">Médianes ' + (isHouse() ? 'de vente' : 'au m²') + ' par année civile' + (odd.length ? ', sauf ' + odd.join(' et ') : '') + '.</p></figure>';
+      '</svg><p class="exp__small">Médianes ' + (isHouse() ? 'de vente' : 'au m²') + ' par année civile' + (odd.length ? ', sauf ' + odd.join(' et ') : '') + '.' + both + '</p></figure>';
   }
   function facts(v, all, rooms) {
     v = v || {};
@@ -209,10 +214,11 @@ const fill = (scale: number[], v?: number | null) => {
   var small = window.matchMedia('(max-width: 900px)');
   function toCity() { if (typeof unfound === 'function') unfound(); S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
   // Selected zone in the URL (?zone=a:13009 or q:1320905), so Back/Forward and shared links work (Roy 04/12).
-  // Other query parameters are kept; type and rooms are not touched.
-  function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
-  function fromUrl() { var z = new URL(location.href).searchParams.get('zone'), m = z && z.match(/^(a|q):(\w+)$/);
+  // The size sits next to it (&taille=studio), so a shared link opens on the same number (FABLE 22/12).
+  function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (S.rooms !== 'all') u.searchParams.set('taille', S.rooms); else u.searchParams.delete('taille'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
+  function fromUrl() { var q = new URL(location.href).searchParams, z = q.get('zone'), r = q.get('taille'), m = z && z.match(/^(a|q):(\w+)$/);
     if (m && D[m[1]].names[m[2]]) { S.level = m[1]; S.zone = m[2]; } else S.zone = null;
+    S.rooms = roomLabel(r) ? r : 'all'; if (S.rooms !== 'all') S.type = 'old';
     S.pin = null; S.tab = 'prix'; paint(); }
   // Back / Forward (Codex 14/12): a history entry made by a search restores its zoom and orange outline;
   // any other entry clears the outline and, if a search had zoomed the map, returns to the default framing.
@@ -244,8 +250,9 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); }); }); // no zoom on click (Roy 03/12): the map keeps its framing
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
     S.level = lv; S.zone = null; S.pin = null; S.tab = 'prix'; unfound(); paint(); syncUrl(true); }); });
-  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; S.tab = 'prix'; paint(); });
-  root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); });
+  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; S.tab = 'prix'; paint(); syncUrl(false); });
+  root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); syncUrl(true);
+    if (root.classList.contains('has-found')) history.replaceState({ obs: 1, found: 1 }, '', location.href); }); // still the search result: Back/Forward keep its zoom
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;
     if (kind !== S.level) { S.level = kind; S.pin = null; }
@@ -374,7 +381,7 @@ const fill = (scale: number[], v?: number | null) => {
   function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement || pseudoFs ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
   window.addEventListener('scroll', function () { if (!hidTick) { hidTick = true; requestAnimationFrame(hidden); } }, { passive: true });
   window.addEventListener('resize', hidden);
-  if (new URL(location.href).searchParams.get('zone')) fromUrl();
+  if (/[?&](zone|taille)=/.test(location.search)) fromUrl();
   fit(); hidden(); window.addEventListener('resize', fit); window.addEventListener('load', function () { fit(); hidden(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();
