@@ -21,11 +21,8 @@ const description = 'Prix médian au m² des appartements anciens dans les 111 q
 
     <section class="obs-hero obs-hero--compact">
       <div class="mag-wrap">
-        <p class="mag-eyebrow">Observatoire des prix · Analyse Immobilière Pujol · ventes de {qPeriod}</p>
         <h1 class="mag-h1">Les prix par quartier</h1>
-        <p class="obs-lead">Marseille compte 111 quartiers. Tapez un nom, choisissez un quartier sur la carte, ou ouvrez un arrondissement dans la liste.</p>
         <ObsSearch />
-        <p class="obs-coverage">Prix publiés pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> pour cette période ; les autres sont indiqués « {NA} ».</p>
       </div>
     </section>
 
@@ -64,6 +61,7 @@ const description = 'Prix médian au m² des appartements anciens dans les 111 q
     <section class="prop-section prop-section--paper" id="liste">
       <div class="mag-wrap">
         <h2 class="mag-h2 prop-center">Les quartiers par <em>arrondissement</em></h2>
+        <p class="prop-center obs-intro obs-intro--center">Ventes de {qPeriod}. Prix publiés pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> ; les autres sont indiqués « {NA} ».</p>
         <nav class="obs-arr-jump" aria-label="Aller à un arrondissement">
           {byArr.map((a) => <a href={`#q-arr-${a.code}`}>{a.num === 1 ? '1er' : `${a.num}e`}</a>)}
         </nav>

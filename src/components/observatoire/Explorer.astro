@@ -1,7 +1,7 @@
 ---
-// Observatoire explorer (FABLE spec 03/12, Codex rules): one screen, map ~60 % + fixed panel ~40 %.
-// Bar: level (arrondissements / quartiers) · available periods (one per year, exact dates written) ·
-// rooms (only for the period that has validated rooms) · name search. Panel tabs: Prix · Historique · Comparer.
+// Observatoire explorer, simplified after Caroline's video of 22/12: one compact bar, then two equal halves,
+// the map on the left and ONE answer on the right (price, period, contact buttons). Everything else (5-year
+// curve, surface, sales, sizes, compare, listings) sits behind « Voir le détail »; no figure was removed.
 // Without JavaScript the map is coloured for the current period and every zone links to its page; the
 // tables below the explorer and on the tab pages carry all figures.
 import { ARRONDISSEMENT_SHAPES, MAP_VIEWBOX } from '../../data/marseille-arrondissements-map';
@@ -19,9 +19,35 @@ const fill = (scale: number[], v?: number | null) => {
   return D.colors[Math.max(0, Math.min(D.colors.length - 1, i - 1))];
 };
 ---
-<section class="exp exp--full" data-exp aria-label="Explorateur des prix au m² à Marseille">
+<section class="exp exp--split" data-exp aria-label="Explorateur des prix au m² à Marseille">
+  <div class="exp__bar">
+    <h1 class="exp__h1">Prix au m² à Marseille</h1>
+    <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
+    <div class="exp__seg" role="group" aria-label="Niveau de la carte">
+      <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
+      <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
+    </div>
+    <button type="button" class="exp__filters-b" data-filters aria-expanded="false" aria-controls="exp-filters">Filtres</button>
+    <div class="exp__filters" id="exp-filters">
+      <div class="exp__pills" role="group" aria-label="Type de bien" data-types>
+        <button type="button" data-type="old" aria-pressed="true" aria-label="Appartement ancien">Appartement</button>
+        <button type="button" data-type="older_house" aria-pressed="false" aria-label="Maison ancienne">Maison</button>
+      </div>
+      <div class="exp__pills" role="group" aria-label="Nombre de pièces" data-rooms>
+        <button type="button" data-room="all" aria-pressed="true">Tous</button>
+        {D.rooms.map(([k, label]) => <button type="button" data-room={k} aria-pressed="false" aria-label={label}>{k === 'studio' ? 'Studio' : k === '5p' ? 'T5 et +' : `T${k[0]}`}</button>)}
+      </div>
+    </div>
+  </div>
   <div class="exp__map" data-map>
     <div class="exp__pin" data-map-pin hidden aria-hidden="true"><span class="exp__pin-name" data-pin-name></span><span class="exp__pin-dot"></span></div>
+    <button type="button" class="exp__fs" data-fullscreen-bar hidden><span aria-hidden="true">⛶</span> <span data-fs-label>Plein écran</span></button>
+    <ul class="exp__legend" data-legend aria-label="Légende : prix médian au m²"></ul>
+    <div class="exp__ctrl" role="group" aria-label="Zoom de la carte" data-ctrl hidden>
+      <button type="button" data-zoom="in" aria-label="Zoomer">+</button>
+      <button type="button" data-zoom="out" aria-label="Dézoomer">−</button>
+      <button type="button" data-zoom="reset" aria-label="Recentrer la carte">⟲</button>
+    </div>
     <svg class="obs-map exp__svg exp__svg--a" viewBox={MAP_VIEWBOX} role="img" aria-label="Carte des 16 arrondissements de Marseille">
       {ARRONDISSEMENT_SHAPES.map((a) => (
         <a href={`${D.base}/${a.code}/`} data-zone="a" data-code={a.code} aria-label={`${D.a.names[a.code].n} : voir les prix`}>
@@ -39,53 +65,9 @@ const fill = (scale: number[], v?: number | null) => {
       {ARRONDISSEMENT_SHAPES.map((a) => <path class="obs-arr-line" d={a.d} />)}
     </svg>
   </div>
-  <div class="exp__bar exp__float">
-    <div class="exp__intro" data-intro>
-      <div class="exp__intro-top">
-        <h1 class="exp__h1">Prix au m² à Marseille, quartier par quartier</h1>
-        <button type="button" class="exp__intro-t" data-intro-toggle aria-expanded="false" aria-label="Afficher la présentation">?</button>
-      </div>
-      <div class="exp__intro-more">
-        <p class="exp__intro-sub">Explorez les prix médians des ventes à Marseille par arrondissement et quartier, sur les trois dernières années. Choisissez un secteur sur la carte.</p>
-      </div>
-    </div>
-    <div class="exp__row">
-      <div class="exp__seg" role="group" aria-label="Niveau de la carte">
-        <button type="button" data-level="a" aria-pressed="true">Arrondissements</button>
-        <button type="button" data-level="q" aria-pressed="false">Quartiers</button>
-      </div>
-      <button type="button" class="exp__filters-b" data-filters aria-expanded="false">Filtres</button>
-      <div class="exp__search"><ObsSearch placeholder="Quartier ou arrondissement" /></div>
-    </div>
-    <div class="exp__more" data-more>
-      <div class="exp__row exp__row--filters">
-        <div class="exp__pills" role="group" aria-label="Type de bien" data-types>
-          <span class="exp__lbl">Type</span>
-          <button type="button" data-type="old" aria-pressed="true">Appartement ancien</button>
-          <button type="button" data-type="older_house" aria-pressed="false">Maison ancienne</button>
-        </div>
-        <div class="exp__pills" role="group" aria-label="Nombre de pièces" data-rooms>
-          <span class="exp__lbl">Nombre de pièces</span>
-          <button type="button" data-room="all" aria-pressed="true">Tous</button>
-          {D.rooms.map(([k]) => <button type="button" data-room={k} aria-pressed="false" aria-label={D.rooms.find((r) => r[0] === k)![1]}>{k === 'studio' ? 'Studio' : k === '5p' ? 'T5 et +' : `T${k[0]}`}</button>)}
-        </div>
-        <span class="exp__rooms-na" data-rooms-na hidden>Détail par pièces non disponible pour cette période</span>
-      </div>
-      <div class="exp__periods" role="group" aria-label="Période des ventes" data-periods hidden></div>
-    </div>
-    <p class="exp__period" data-period-label>{lastA.year} = {lastA.label}</p>
-    <button type="button" class="exp__fs" data-fullscreen-bar hidden><span aria-hidden="true">⛶</span> <span data-fs-label>Plein écran</span></button>
-  </div>
-  <ul class="exp__legend exp__float" data-legend aria-label="Légende : prix médian au m²"></ul>
-  <div class="exp__ctrl exp__float" role="group" aria-label="Zoom de la carte" data-ctrl hidden>
-    <button type="button" data-zoom="in" aria-label="Zoomer">+</button>
-    <button type="button" data-zoom="out" aria-label="Dézoomer">−</button>
-    <button type="button" data-zoom="reset" aria-label="Recentrer la carte">⟲</button>
-    <button type="button" data-fullscreen aria-label="Plein écran">⛶</button>
-  </div>
-  <aside class="exp__panel exp__float" data-panel aria-live="polite">
+  <aside class="exp__panel" data-panel aria-live="polite">
     <div class="exp__panel-static">
-      <p class="exp__hint">Choisissez un arrondissement ou un quartier sur la carte pour voir son prix, son historique et le comparer.</p>
+      <p class="exp__hint">Choisissez un arrondissement ou un quartier sur la carte pour voir son prix.</p>
       <p class="exp__hint exp__hint--nojs">Les prix de chaque zone sont dans les pages <a href={`${D.base}/arrondissements/`}>Arrondissements</a> et <a href={`${D.base}/quartiers/`}>Quartiers</a>.</p>
     </div>
   </aside>
@@ -96,28 +78,26 @@ const fill = (scale: number[], v?: number | null) => {
   var root = document.querySelector('[data-exp]'); if (!root) return;
   var D = JSON.parse(document.getElementById('exp-data').textContent);
   root.classList.add('is-js');
-  var S = { type: 'old', open: false, level: 'a', period: { a: D.a.periods[D.a.periods.length - 1].id, q: D.q.periods[D.q.periods.length - 1].id }, rooms: 'all', zone: null, tab: 'prix', pin: null };
+  var S = { type: 'old', more: false, level: 'a', rooms: 'all', zone: null, tab: 'prix', pin: null };
   var eur = function (n) { return Math.round(n).toLocaleString('fr-FR') + '\u00a0€'; };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var na = '<span class="obs-na">' + NA + '</span>';
   var L = function () { return D[S.level]; };
-  // Every type keeps the year row: a year without validated figures for the type stays grey (FABLE 03/12).
-  // The explorer shows only the three latest years (Roy/Caroline 11/12); older periods stay in the data and
-  // on the arrondissement and quartier pages.
-  var PER = function (lv) { return D[lv].periods.slice(-3); };
-  var P = function () { var ps = PER(S.level); return ps.find(function (p) { return p.id === S.period[S.level]; }) || ps[ps.length - 1]; };
+  // The explorer always reads the latest period (Caroline 17/12: no year selector). The detail draws the last
+  // five yearly periods; older ones stay in the data and on the other pages.
+  var PER = function (lv) { return D[lv].periods.slice(-5); };
+  var P = function () { var ps = PER(S.level); return ps[ps.length - 1]; };
   var T = function () { return S.type === 'old' ? null : D.types[S.type]; };
   var isHouse = function () { return S.type === 'older_house'; };
   var M = function (v) { return v ? (isHouse() ? v.price : v.m2) : null; };
   var unit = function () { return isHouse() ? '' : ' le m²'; };
-  var mLabel = function () { return isHouse() ? 'Prix médian de vente' : 'Prix médian au m²'; };
   var typeLabel = { old: 'appartements anciens', new_apartment: 'appartements neufs', older_house: 'maisons anciennes' };
-  var ROOMS_NA_TYPE = 'Détail par pièces non disponible dans l’observatoire pour ce type de bien';
   // A size whose share is printed without any price (source row inspected): say the price is not published,
   // never « donnée non disponible » and never a reason the report does not give (Roy/FABLE 04/12).
   var PRICE_UNPUB = 'non publié pour cette taille';
   var cellNa = function (x) { return x && x.share != null ? '<span class="obs-na">' + PRICE_UNPUB + '</span>' : na; };
   var roomLabel = function (k) { var r = D.rooms.find(function (x) { return x[0] === k; }); return r ? r[1] : ''; };
+  var roomShort = function (k) { return k === 'studio' ? 'Studio' : k === '5p' ? 'T5 et +' : 'T' + k.charAt(0); };
   function val(level, periodId, code, rooms) {
     if (T()) return ((T()[level][periodId] || {})[code]) || null;
     var lv = D[level], p = lv.periods.find(function (x) { return x.id === periodId; });
@@ -147,79 +127,92 @@ const fill = (scale: number[], v?: number | null) => {
     pinTo();
     // Bar
     root.querySelectorAll('[data-level]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-level') === lv ? 'true' : 'false'); });
-    var box = root.querySelector('[data-periods]'); box.hidden = false;
-    var shown = PER(lv);
-    box.innerHTML = shown.map(function (x) { return '<button type="button" data-period="' + x.id + '" aria-pressed="' + (x.id === p.id) + '">' + x.year + '</button>'; }).join('');
-    // Quartier editions may cover other months than the arrondissement point of the same year (FABLE 03/12): say so.
-    var aSame = lv === 'q' ? D.a.periods.find(function (x) { return x.year === p.year; }) : null;
-    root.querySelector('[data-period-label]').textContent = p.year + ' = ' + p.label + (T() && !T()[lv][p.id] ? ' · donnée non disponible pour ce type sur cette période' : '') + (p.note && !T() ? ' · ' + p.note : '') + (aSame && aSame.id !== p.id ? ' · période différente de celle des arrondissements (' + aSame.label + ')' : '');
     root.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-type') === S.type ? 'true' : 'false'); });
-    var act = box.querySelector('[aria-pressed="true"]'); if (act) box.scrollLeft = act.offsetLeft - box.clientWidth / 2 + act.offsetWidth / 2;
     // Rooms pills: only usable for the period that has validated room data (Codex/FABLE).
     root.querySelectorAll('[data-room]').forEach(function (b) { var k = b.getAttribute('data-room'); b.disabled = (!p.rooms || !!T()) && k !== 'all'; b.setAttribute('aria-pressed', k === rooms ? 'true' : 'false'); });
-    var rn = root.querySelector('[data-rooms-na]'); rn.hidden = !!p.rooms && !T(); rn.textContent = T() ? ROOMS_NA_TYPE : 'Détail par pièces non disponible pour cette période';
-    // Legend (fixed scale)
-    var sc = scaleOf(lv);
-    root.querySelector('[data-legend]').setAttribute('aria-label', 'Légende : ' + mLabel().toLowerCase());
-    root.querySelector('[data-legend]').innerHTML = '<li class="exp__legend-t">' + mLabel() + ', ' + typeLabel[S.type] + (roomsOn() ? ' (échelle par nombre de pièces)' : '') + ' :</li>' + D.colors.map(function (c, i) { return '<li><span style="background:' + c + '"></span>' + (i === 0 ? '< ' + eur(sc[1]) : i === D.colors.length - 1 ? '≥ ' + eur(sc[i]) : eur(sc[i])) + '</li>'; }).join('') + '<li><span class="exp__na"></span>donnée non disponible</li>';
+    root.querySelector('[data-filters]').textContent = 'Filtres' + (isHouse() ? ' · Maison' : rooms !== 'all' ? ' · ' + roomShort(rooms) : '');
+    // Legend (fixed scale): one line, only both ends written; each colour keeps its threshold as a tooltip.
+    var sc = scaleOf(lv), lg = root.querySelector('[data-legend]'), top = D.colors.length - 1;
+    lg.setAttribute('aria-label', 'Légende : ' + (isHouse() ? 'prix médian' : 'prix médian au m²'));
+    lg.innerHTML = '<li>' + (isHouse() ? '' : 'Au m² : ') + 'moins de ' + eur(sc[1]) + '</li><li class="exp__ramp">' + D.colors.map(function (c, i) { return '<span style="background:' + c + '" title="' + (i === 0 ? 'moins de ' + eur(sc[1]) : 'à partir de ' + eur(sc[i])) + '"></span>'; }).join('') + '</li><li>' + eur(sc[top]) + ' et +</li><li><span class="exp__na"></span>non disponible</li>';
     panel();
   }
-  function figures(lv, periodId, code, rooms) {
-    var v = val(lv, periodId, code, rooms), all = val(lv, periodId, code, 'all');
-    return { v: v, all: all };
+  // The answer: what was asked (size · place), one price, its period, then the contact buttons.
+  function answer(name, v, all, p, rooms) {
+    var has = M(v), h = '<h2 class="exp__title">' + (rooms !== 'all' ? esc(roomShort(rooms)) + ' · ' : '') + esc(name) + '</h2>';
+    if (has) h += '<p class="exp__price"><strong>' + eur(has) + '</strong>' + (isHouse() ? '' : '<span>/m²</span>') + '</p>';
+    else h += '<p class="exp__none">' + (v && v.share != null ? 'Prix non publié pour cette taille.' : 'Donnée non disponible pour cette période.') + (rooms !== 'all' && M(all) ? ' Toutes tailles : <b>' + eur(M(all)) + '/m²</b>.' : '') + '</p>';
+    return h + '<p class="exp__when">' + (has ? 'Prix médian des ' + typeLabel[S.type] : typeLabel[S.type].charAt(0).toUpperCase() + typeLabel[S.type].slice(1)) + ', ' + esc(p.label) + '.</p>';
   }
-  function peek(name, m2, back) {
-    // Mobile bottom sheet: collapsed to one line by default (FABLE 03/12), opens on tap; « ← » returns to Marseille.
-    return '<div class="exp__peek">' + (back ? '<button type="button" class="exp__peek-back" data-crumb="city" aria-label="Revenir à tout Marseille">←</button>' : '') + '<span class="exp__peek-n">' + esc(name) + '</span><span class="exp__peek-v">' + (m2 ? eur(m2) + unit() : NA) + '</span><button type="button" class="exp__peek-b" data-sheet aria-expanded="' + S.open + '">' + (S.open ? 'Réduire' : 'Voir le détail') + '</button></div>';
+  function contact(priced) {
+    return '<div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Demander une estimation</a><a class="exp__cta exp__cta--line" href="' + D.contact + '">Contacter un conseiller</a></div><p class="exp__median-note">' + (priced ? 'Ce prix est une médiane de zone. ' : '') + 'Seul un professionnel peut estimer précisément votre bien.</p>';
   }
-  function cityPanel(p) {
-    var lv = S.level, c = (T() ? (T().a[p.id] || {})['13000'] : (D.a.values[p.id] || {})['13000']) || {};
-    // Under a room filter the Marseille summary shows that size too (Codex 04/12), so pills and panel always agree.
-    var rk = roomsOn() ? S.rooms : null, rc = rk ? (((D.a.rooms[p.id] || {})['13000'] || {})[rk] || null) : null;
-    var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique']].map(function (t) {
-      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + ((S.tab === 'hist') === (t[0] === 'hist')) + '">' + t[1] + '</button>'; }).join('') + '</div>';
-    var h = peek('Marseille', rk ? (rc && rc.m2) : M(c)) + '<div class="exp__body"><p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">Marseille</h2><p class="exp__sub">Toute la ville · ' + typeLabel[S.type] + (rk ? ' · ' + esc(roomLabel(rk).toLowerCase()) : '') + '</p>' + tabs;
-    if (S.tab === 'hist') { var keep = S.zone; S.zone = '13000'; h += tabHist('a', p, true); S.zone = keep; }
-    else {
-      if (rk) h += '<p class="exp__sub">' + esc(p.label) + '</p><p class="exp__big"><span>Prix médian au m², ' + esc(roomLabel(rk).toLowerCase()) + '</span><strong>' + (rc && rc.m2 ? eur(rc.m2) : cellNa(rc)) + '</strong></p><dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (rc && rc.price ? eur(rc.price) : cellNa(rc)) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (rc && rc.surf ? rc.surf + '\u00a0m²' : cellNa(rc)) + '</dd></div><div><dt>Part</dt><dd>' + (rc && rc.share != null ? String(rc.share).replace('.', ',') + '\u00a0% des ventes' : na) + '</dd></div></dl>';
-      else h += '<p class="exp__sub">' + esc(p.label) + '</p>' + bigBlock(c) + dlBlock(c);
-      // Top 3 of the period at the current map level (published medians only).
-      var vals = T() ? (T()[lv][p.id] || {}) : (D[lv].values[p.id] || {}), list = Object.keys(D[lv].names).map(function (k) { return [k, rk ? (val(lv, p.id, k, rk) || {}).m2 : M(vals[k])]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
-      if (list.length >= 2) {
-        var li = function (x) { return '<li><button type="button" data-pick="' + x[0] + '">' + esc(D[lv].names[x[0]].n) + '</button><span>' + eur(x[1]) + '</span></li>'; };
-        var k3 = Math.min(3, Math.floor(list.length / 2));
-        h += '<div class="exp__top"><div><h3>Les moins chers</h3><ol>' + list.slice(0, k3).map(li).join('') + '</ol></div><div><h3>Les plus chers</h3><ol>' + list.slice(-k3).reverse().map(li).join('') + '</ol></div></div>';
-      }
-      h += '<p class="exp__hint">Cliquez ' + (lv === 'a' ? 'un arrondissement' : 'un quartier') + ' sur la carte pour voir son prix, son historique et le comparer.</p>';
-    }
-    return h + ctaBlock() + '</div>';
+  // Five yearly periods, placed at the middle of their real dates. A missing year breaks the line; nothing is
+  // interpolated. With fewer than two published years, a quartier shows its arrondissement's curve, named as such.
+  function curve(lv, code) {
+    var pts = PER(lv).map(function (x) { return { p: x, m: M(val(lv, x.id, code, 'all')) }; }), pub = pts.filter(function (x) { return x.m; });
+    var n = code === '13000' ? 'Marseille' : D[lv].names[code].n;
+    if (pub.length < 2) return lv === 'q' ? '<p class="exp__note">Pas assez d’années publiées pour ' + esc(n) + '. Voici la courbe de son arrondissement.</p>' + curve('a', D.q.names[code].arr) : '<p class="exp__note">Évolution non disponible.</p>';
+    var W = 420, H = 170, L = 34, R = 34, TOP = 34, BOT = 34;
+    var mid = function (x) { return (Date.parse(x.p.start) + Date.parse(x.p.end)) / 2; };
+    var t0 = mid(pts[0]), t1 = mid(pts[pts.length - 1]), ms = pub.map(function (x) { return x.m; }), lo = Math.min.apply(null, ms), hi = Math.max.apply(null, ms);
+    var X = function (x) { return L + (mid(x) - t0) / (t1 - t0) * (W - L - R); }, Y = function (m) { return hi === lo ? (TOP + H - BOT) / 2 : H - BOT - 12 - (m - lo) / (hi - lo) * (H - BOT - 12 - TOP); };
+    var d = '', on = false; pts.forEach(function (x) { if (x.m) { d += (on ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(x.m).toFixed(1); on = true; } else on = false; });
+    var title = 'Évolution sur 5 ans, ' + esc(n) + (isHouse() ? '' : ', toutes tailles');
+    var odd = pts.filter(function (x) { return !/^ventes de l'année/.test(x.p.label); }).map(function (x) { return x.p.year + ' (' + x.p.label.replace(/^ventes (de |d’)/, '') + ')'; });
+    return '<figure class="exp__curve"><figcaption>' + title + '</figcaption><svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + title + ' : ' + pts.map(function (x) { return x.p.year + ', ' + (x.m ? eur(x.m) : 'non disponible'); }).join(' ; ') + '"><path d="' + d + '" />' +
+      pts.map(function (x, i) {
+        // A low point takes its value underneath, where the line never passes.
+        var low = [pts[i - 1], pts[i + 1]].filter(function (o) { return o && o.m; }).every(function (o) { return o.m >= x.m; });
+        return '<g>' + (x.m ? '<circle cx="' + X(x).toFixed(1) + '" cy="' + Y(x.m).toFixed(1) + '" r="4.5" /><text class="exp__curve-v" x="' + X(x).toFixed(1) + '" y="' + (Y(x.m) + (low ? 20 : -12)).toFixed(1) + '">' + eur(x.m) + '</text>' : '') + '<text x="' + X(x).toFixed(1) + '" y="' + (H - 10) + '">' + x.p.year + '</text></g>'; }).join('') +
+      '</svg><p class="exp__small">Médianes ' + (isHouse() ? 'de vente' : 'au m²') + ' par année civile' + (odd.length ? ', sauf ' + odd.join(' et ') : '') + '.</p></figure>';
   }
-  // Estimation button at the bottom of the panel on every tab (Prix, Historique, Comparer), Roy/Codex 11/12.
-  function ctaBlock() { return '<p class="exp__median-note">Ces prix sont des médianes de zone. Seul un professionnel peut estimer précisément votre bien.</p><div class="exp__actions"><a class="exp__cta" href="' + D.estimation + '">Avoir une estimation plus fine de mon bien</a></div>'; }
+  function facts(v, all, rooms) {
+    v = v || {};
+    var row = function (k, x) { return '<div><dt>' + k + '</dt><dd>' + x + '</dd></div>'; }, m2 = function (x) { return x ? x + '\u00a0m²' : cellNa(v); };
+    var n = all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : '<span class="obs-na">' + salesNa() + '</span>';
+    return '<dl class="exp__dl">' + (isHouse() ? row('Surface habitable', m2(v.surf)) + row('Terrain', m2(v.plot)) : row('Prix de vente médian', v.price ? eur(v.price) : cellNa(v)) + row('Surface médiane', m2(v.surf))) +
+      (rooms !== 'all' ? row('Part des ventes', v.share != null ? String(v.share).replace('.', ',') + '\u00a0%' : na) : '') + row('Ventes analysées' + (rooms !== 'all' ? ', toutes tailles' : ''), n) + '</dl>';
+  }
+  var salesNa = function () { return T() && T().noSales.indexOf(P().id) >= 0 ? 'Nombre de ventes non publié pour cette période' : NA; };
+  // All sizes side by side only while no size is chosen: once « Studio » is picked, the other sizes are noise (Caroline 22/12).
+  function sizes(lv, p, code) {
+    if (T() || !p.rooms) return '';
+    return '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>' + D.rooms.map(function (r) {
+      var x = ((D[lv].rooms[p.id] || {})[code] || {})[r[0]] || {};
+      return '<tr><th scope="row">' + esc(r[1]) + '</th>' + (!x.m2 && !x.price && x.share != null ? '<td colspan="2"><span class="obs-na">' + PRICE_UNPUB + '</span></td>' : '<td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td>') + '<td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; }).join('') + '</tbody></table>';
+  }
+  // Marseille only: the three cheapest and dearest zones of the current map level (published medians).
+  function extremes(lv, p, rooms) {
+    var list = Object.keys(D[lv].names).map(function (k) { return [k, M(val(lv, p.id, k, rooms))]; }).filter(function (x) { return typeof x[1] === 'number'; }).sort(function (x, y) { return x[1] - y[1]; });
+    if (list.length < 2) return '';
+    var li = function (x) { return '<li><button type="button" data-pick="' + x[0] + '">' + esc(D[lv].names[x[0]].n) + '</button><span>' + eur(x[1]) + '</span></li>'; }, k3 = Math.min(3, Math.floor(list.length / 2));
+    return '<div class="exp__top"><div><h3>Les moins chers</h3><ol>' + list.slice(0, k3).map(li).join('') + '</ol></div><div><h3>Les plus chers</h3><ol>' + list.slice(-k3).reverse().map(li).join('') + '</ol></div></div>';
+  }
   function panel() {
-    var box = root.querySelector('[data-panel]'), lv = S.level, p = P();
-    box.classList.toggle('is-open', S.open);
-    if (!S.zone) { box.innerHTML = cityPanel(p); bindPanel(box, lv); return; }
-    var n = D[lv].names[S.zone], cur = val(lv, p.id, S.zone, 'all');
-    var tabs = '<div class="exp__tabs" role="tablist">' + [['prix', 'Prix'], ['hist', 'Historique'], ['comp', 'Comparer']].map(function (t) {
-      return '<button type="button" role="tab" data-tab="' + t[0] + '" aria-selected="' + (S.tab === t[0]) + '">' + t[1] + '</button>'; }).join('') + '</div>';
+    var box = root.querySelector('[data-panel]'), lv = S.level, p = P(), city = !S.zone, rooms = p.rooms && !T() ? S.rooms : 'all';
+    var n = city ? { n: 'Marseille' } : D[lv].names[S.zone], code = city ? '13000' : S.zone, zl = city ? 'a' : lv;
     // Breadcrumb (Roy/FABLE 04/12): « ← Tout Marseille › Marseille 9e › Sormiou », every level clickable.
-    var crumbs = '<nav class="exp__crumbs" aria-label="Niveau"><button type="button" data-crumb="city">← Tout Marseille</button>' + (lv === 'q' && n.arr && D.a.names[n.arr] ? '<span aria-hidden="true">›</span><button type="button" data-crumb="arr" data-code="' + n.arr + '">' + esc(D.a.names[n.arr].n) + '</button>' : '') + '<span aria-hidden="true">›</span><span aria-current="page">' + esc(n.n) + '</span></nav>';
-    var h = peek(n.n, M(cur), true) + '<div class="exp__body"><button type="button" class="exp__close" aria-label="Revenir à tout Marseille">×</button>' + crumbs + '<p class="exp__eyebrow">Analyse Immobilière Pujol</p><h2 class="exp__title">' + esc(n.n) + '</h2><p class="exp__sub">' + esc(n.s) + '</p>' + tabs;
-    if (S.tab === 'prix') h += tabPrix(lv, p, n);
-    else if (S.tab === 'hist') h += tabHist(lv, p);
-    else h += tabComp(lv, p);
-    box.innerHTML = h + ctaBlock() + '</div>';
+    var h = city ? '' : '<nav class="exp__crumbs" aria-label="Niveau"><button type="button" data-crumb="city">← Tout Marseille</button>' + (lv === 'q' ? '<span aria-hidden="true">›</span><button type="button" data-crumb="arr" data-code="' + n.arr + '">' + esc(D.a.names[n.arr].n) + '</button>' : '') + '<span aria-hidden="true">›</span><span aria-current="page">' + esc(n.n) + '</span></nav>';
+    if (S.tab === 'comp' && S.pin) { box.innerHTML = h + '<h2 class="exp__title">Comparer</h2>' + tabComp(lv, p) + contact(false); bindPanel(box, lv); return; }
+    var all = val(zl, p.id, code, 'all'), v = val(zl, p.id, code, rooms), c = D.city[p.id];
+    h += answer(n.n, v, all, p, rooms) + (city ? '<p class="exp__hint">Choisissez un secteur sur la carte ou dans la recherche pour voir son prix.</p>' : '') + contact(!!M(v));
+    h += '<button type="button" class="exp__detail-b" data-more aria-expanded="' + S.more + '" aria-controls="exp-detail">' + (S.more ? 'Masquer le détail' : 'Voir le détail') + '</button><div class="exp__detail" id="exp-detail"' + (S.more ? '' : ' hidden') + '>' + curve(zl, code);
+    if (all) h += facts(v, all, rooms);
+    if (!city && !T() && c && all && all.m2 && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + '\u00a0% ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
+    if (rooms === 'all' && all && all.m2) h += sizes(zl, p, code);
+    if (city) h += extremes(lv, p, rooms);
+    else h += '<ul class="exp__links"><li><button type="button" data-pin>Comparer avec un autre secteur</button></li><li><a href="' + n.listing + '">' + esc(n.listingLabel) + '</a></li><li><a href="' + n.page + '">Prix et quartiers de ' + esc(lv === 'a' ? n.n : D.a.names[n.arr].n) + '</a></li></ul>';
+    box.innerHTML = h + '</div>';
     bindPanel(box, lv);
   }
-  // Back to the whole city. The Marseille summary shows all sizes, so a room filter goes back to « Tous » too
-  // (Codex 04/12): no pill stays active without effect on the summary.
+  var small = window.matchMedia('(max-width: 900px)');
   function toCity() { if (typeof unfound === 'function') unfound(); S.zone = null; S.pin = null; S.tab = 'prix'; paint(); syncUrl(true); }
   // Selected zone in the URL (?zone=a:13009 or q:1320905), so Back/Forward and shared links work (Roy 04/12).
-  // Other query parameters are kept; year, type and rooms are not touched.
+  // Other query parameters are kept; type and rooms are not touched.
   function syncUrl(push) { var u = new URL(location.href); if (S.zone) u.searchParams.set('zone', S.level + ':' + S.zone); else u.searchParams.delete('zone'); if (u.href !== location.href) history[push ? 'pushState' : 'replaceState']({ obs: 1 }, '', u.href); }
   function fromUrl() { var z = new URL(location.href).searchParams.get('zone'), m = z && z.match(/^(a|q):(\w+)$/);
-    if (m && D[m[1]].names[m[2]]) { if (m[1] !== S.level) { var yr = P().year, pp = PER(m[1]).find(function (x) { return x.year === yr; }); S.level = m[1]; if (pp) S.period[m[1]] = pp.id; } S.zone = m[2]; } else S.zone = null;
+    if (m && D[m[1]].names[m[2]]) { S.level = m[1]; S.zone = m[2]; } else S.zone = null;
     S.pin = null; S.tab = 'prix'; paint(); }
   // Back / Forward (Codex 14/12): a history entry made by a search restores its zoom and orange outline;
   // any other entry clears the outline and, if a search had zoomed the map, returns to the default framing.
@@ -227,69 +220,14 @@ const fill = (scale: number[], v?: number | null) => {
     if (e.state && e.state.found && S.zone) found(S.level, S.zone);
     else if (root.classList.contains('has-found')) { unfound(); userMoved = false; vb = vb0.slice(); apply(); } });
   function bindPanel(box, lv) {
-    var cl = box.querySelector('.exp__close'); if (cl) cl.addEventListener('click', toCity);
     box.querySelectorAll('[data-crumb="city"]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); toCity(); }); });
     box.querySelectorAll('[data-crumb="arr"]').forEach(function (b) { b.addEventListener('click', function () { window.obsOpen('a', b.getAttribute('data-code')); }); });
-    box.querySelectorAll('[data-tab]').forEach(function (b) { b.addEventListener('click', function () { S.tab = b.getAttribute('data-tab'); panel(); }); });
-    box.querySelectorAll('[data-goto-period]').forEach(function (b) { b.addEventListener('click', function () { S.period[lv] = b.getAttribute('data-goto-period'); S.tab = S.zone ? 'prix' : 'prix'; paint(); }); });
     box.querySelectorAll('[data-pick]').forEach(function (b) { b.addEventListener('click', function () { select(b.getAttribute('data-pick')); }); });
-    var sh = box.querySelector('[data-sheet]'); if (sh) sh.addEventListener('click', function () { S.open = !S.open; panel(); });
-    var pinB = box.querySelector('[data-pin]'); if (pinB) pinB.addEventListener('click', function () { S.pin = { level: lv, code: S.zone }; panel(); paint(); });
-    var unB = box.querySelector('[data-unpin]'); if (unB) unB.addEventListener('click', function () { S.pin = null; paint(); });
-  }
-  function bigBlock(v) {
-    // New apartments: the surface always sits next to the €/m² (a small median surface changes how it reads).
-    var extra = S.type === 'new_apartment' && v ? '<em>Surface médiane ' + (v.surf ? v.surf + '\u00a0m²' : NA) + ' · ' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : (salesNa() === NA ? 'ventes : ' + NA : salesNa())) + '</em>' : '';
-    return '<p class="exp__big"><span>' + mLabel() + ', toutes tailles</span><strong>' + (M(v) ? eur(M(v)) : na) + '</strong>' + extra + '</p>';
-  }
-  var SALES_UNPUB = 'Nombre de ventes non publié pour cette période';
-  var salesNa = function (pid) { return T() && T().noSales.indexOf(pid || P().id) >= 0 ? SALES_UNPUB : NA; };
-  function dlBlock(v) {
-    v = v || {};
-    var sales = '<div><dt>Ventes analysées</dt><dd>' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') : '<span class="obs-na">' + salesNa() + '</span>') + '</dd></div>';
-    if (isHouse()) return '<dl class="exp__dl"><div><dt>Surface habitable</dt><dd>' + (v.surf ? v.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Terrain</dt><dd>' + (v.plot ? v.plot + '\u00a0m²' : na) + '</dd></div>' + sales + '</dl>';
-    return '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (v.price ? eur(v.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (v.surf ? v.surf + '\u00a0m²' : na) + '</dd></div>' + sales + '</dl>';
-  }
-  function tabPrix(lv, p, n) {
-    if (T()) {
-      var tv = val(lv, p.id, S.zone, 'all'), th = '<p class="exp__sub">' + esc(p.label) + ' · ' + typeLabel[S.type] + '</p>';
-      if (!M(tv)) return th + '<p class="exp__none">Donnée non disponible pour cette période.</p>' + actions(n);
-      return th + bigBlock(tv) + dlBlock(tv) + '<p class="exp__note">' + ROOMS_NA_TYPE + '.</p>' + actions(n);
-    }
-    var rooms = p.rooms ? S.rooms : 'all', f = figures(lv, p.id, S.zone, rooms), all = f.all, v = f.v;
-    var h = '<p class="exp__sub">' + esc(p.label) + '</p>';
-    if (!all || !all.m2) return h + '<p class="exp__none">Donnée non disponible pour cette période.</p>' + actions(n);
-    h += '<p class="exp__big"><span>Prix médian au m²' + (rooms !== 'all' ? ', ' + esc(roomLabel(rooms).toLowerCase()) : ', toutes tailles') + '</span><strong>' + (v && v.m2 ? eur(v.m2) : cellNa(v)) + '</strong></p>';
-    var c = D.city[p.id];
-    if (c && rooms === 'all') { var pct = Math.round((all.m2 / c - 1) * 100); h += '<p class="exp__pos">' + (pct === 0 ? 'Au niveau de la médiane de Marseille' : Math.abs(pct) + '\u00a0% ' + (pct > 0 ? 'au-dessus' : 'en dessous') + ' de la médiane de Marseille') + ' (' + eur(c) + '), même période.</p>'; }
-    // Under a size filter, price and surface follow the chosen size; the sales count is only published for all
-    // sizes, so it stays global and says so (Codex 03/12: never derive a count from the shares).
-    var sz = rooms !== 'all' ? (v || {}) : all, szl = rooms !== 'all' ? ' (' + esc(roomLabel(rooms).toLowerCase()) + ')' : '';
-    var fmtSh = function (x) { return x != null ? String(x).replace('.', ',') + '\u00a0% des ventes' : NA; };
-    if (rooms !== 'all') h += '<dl class="exp__dl"><div><dt>Prix médian' + szl + '</dt><dd>' + (sz.price ? eur(sz.price) : cellNa(sz)) + '</dd></div><div><dt>Surface médiane' + szl + '</dt><dd>' + (sz.surf ? sz.surf + '\u00a0m²' : cellNa(sz)) + '</dd></div><div><dt>Part' + szl + '</dt><dd>' + fmtSh(sz.share) + '</dd></div></dl><p class="exp__small">Ventes analysées, toutes tailles : ' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : NA) + '</p>';
-    else h += '<dl class="exp__dl"><div><dt>Prix médian</dt><dd>' + (all.price ? eur(all.price) : na) + '</dd></div><div><dt>Surface médiane</dt><dd>' + (all.surf ? all.surf + '\u00a0m²' : na) + '</dd></div><div><dt>Ventes analysées</dt><dd>' + (all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></div></dl>';
-    if (p.rooms) {
-      h += '<table class="exp__rooms-t"><caption>Par nombre de pièces</caption><thead><tr><th scope="col">Taille</th><th scope="col">€/m²</th><th scope="col">Prix</th><th scope="col">Part</th></tr></thead><tbody>';
-      D.rooms.forEach(function (r) { var x = ((D[lv].rooms[p.id] || {})[S.zone] || {})[r[0]] || {}; h += '<tr' + (rooms === r[0] ? ' class="is-current"' : '') + '><th scope="row">' + esc(r[1]) + '</th>' + (!x.m2 && !x.price && x.share != null ? '<td colspan="2"><span class="obs-na">' + PRICE_UNPUB + '</span></td>' : '<td>' + (x.m2 ? eur(x.m2) : na) + '</td><td>' + (x.price ? eur(x.price) : na) + '</td>') + '<td>' + (x.share != null ? String(x.share).replace('.', ',') + '\u00a0%' : na) + '</td></tr>'; });
-      h += '</tbody></table>';
-    } else h += '<p class="exp__note">Détail par nombre de pièces non disponible pour cette période.</p>';
-    return h + actions(n);
-  }
-  function actions(n) {
-    return '<div class="exp__actions"><a class="mag-btn" href="' + n.listing + '">' + esc(n.listingLabel) + '</a></div><p class="exp__more"><a href="' + n.page + '">' + (S.level === 'a' ? 'Prix et quartiers de ' + esc(n.n) : 'Prix et quartiers de ' + esc(n.s.replace(/ \(.*$/, ''))) + '</a></p>';
-  }
-  function tabHist(lv, p, city) {
-    var sc = T() ? T().scale[lv] : D[lv].scale, lo = sc[0], hi = sc[sc.length - 1];
-    var h = '<p class="exp__sub">' + mLabel() + ', ' + typeLabel[S.type] + ', toutes tailles, une période par année. Points non reliés : les périodes ne se suivent pas toutes.</p><ol class="exp__hist">';
-    PER(lv).forEach(function (x) {
-      var v = val(lv, x.id, S.zone, 'all');
-      h += '<li class="' + (x.id === p.id ? 'is-current' : '') + '"><button type="button" data-goto-period="' + x.id + '"><span class="exp__hist-y"><b>' + x.year + '</b><small>' + esc(x.label) + '</small></span>' +
-        (M(v) ? '<span class="exp__hist-track"><i style="left:' + (((M(v) - lo) / Math.max(1, hi - lo)) * 100).toFixed(1) + '%"></i></span><strong>' + eur(M(v)) + '</strong><small class="exp__hist-s">' + (v.sales ? Math.round(v.sales).toLocaleString('fr-FR') + ' ventes' : (salesNa(x.id) === NA ? 'ventes : ' + NA : salesNa(x.id))) + '</small>' : '<span class="exp__hist-na">donnée non disponible pour cette période</span>') + '</button></li>';
-    });
-    return h + '</ol>';
+    var mo = box.querySelector('[data-more]'); if (mo) mo.addEventListener('click', function () { S.more = !S.more; panel(); box.querySelector('[data-more]').focus(); });
+    var pinB = box.querySelector('[data-pin]'); if (pinB) pinB.addEventListener('click', function () { S.pin = { level: lv, code: S.zone }; S.tab = 'comp'; paint(); box.scrollTop = 0; });
+    var unB = box.querySelector('[data-unpin]'); if (unB) unB.addEventListener('click', function () { S.pin = null; S.tab = 'prix'; paint(); });
   }
   function tabComp(lv, p) {
-    if (!S.pin || S.pin.level !== lv) return '<p class="exp__sub">' + esc(p.label) + '</p><p>Épinglez cette zone, puis choisissez-en une autre sur la carte : les deux s’affichent côte à côte pour la même période.</p><button type="button" class="mag-btn" data-pin>Épingler ' + esc(D[lv].names[S.zone].n) + '</button>';
     var a = S.pin.code, b = S.zone, rooms = (p.rooms && !T()) ? S.rooms : 'all';
     var col = function (code) { var v = val(lv, p.id, code, rooms), all = val(lv, p.id, code, 'all'), n = D[lv].names[code];
       if (T()) return '<div class="exp__cmp-col"><h3>' + esc(n.n) + '</h3><p class="exp__cmp-big">' + (M(all) ? eur(M(all)) + (unit() ? '<small>' + unit() + '</small>' : '') : na) + '</p><dl>' + (isHouse() ? '<dt>Surface habitable</dt><dd>' + (all && all.surf ? all.surf + '\u00a0m²' : na) + '</dd><dt>Terrain</dt><dd>' + (all && all.plot ? all.plot + '\u00a0m²' : na) + '</dd>' : '<dt>Prix médian</dt><dd>' + (all && all.price ? eur(all.price) : na) + '</dd><dt>Surface</dt><dd>' + (all && all.surf ? all.surf + '\u00a0m²' : na) + '</dd>') + '<dt>Ventes</dt><dd>' + (all && all.sales ? Math.round(all.sales).toLocaleString('fr-FR') : na) + '</dd></dl></div>';
@@ -299,18 +237,19 @@ const fill = (scale: number[], v?: number | null) => {
     h += a === b ? '<p>Choisissez une autre zone sur la carte pour la comparer à ' + esc(D[lv].names[a].n) + '.</p>' : '<div class="exp__cmp">' + col(a) + col(b) + '</div>';
     return h + '<button type="button" class="exp__unpin" data-unpin>Retirer ' + esc(D[lv].names[a].n) + '</button>';
   }
-  function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : (S.tab === 'comp' ? 'prix' : S.tab); paint(); syncUrl(true); }
+  function select(code) { S.zone = code; S.tab = S.pin ? 'comp' : 'prix'; paint(); syncUrl(true); reveal(); }
+  // Phone: the answer sits under the map; bring the explorer to the top when it would be off screen.
+  function reveal() { if (!small.matches || document.fullscreenElement || pseudoFs) return;
+    if (root.querySelector('[data-panel]').getBoundingClientRect().top > window.innerHeight - 260) root.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   root.querySelectorAll('[data-zone]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); if (a.getAttribute('data-zone') !== S.level) return; select(a.getAttribute('data-code')); }); }); // no zoom on click (Roy 03/12): the map keeps its framing
   root.querySelectorAll('[data-level]').forEach(function (b) { b.addEventListener('click', function () { var lv = b.getAttribute('data-level'); if (lv === S.level) return;
-    var yr = P().year, other = PER(lv), match = other.find(function (x) { return x.year === yr; });
-    S.level = lv; if (match) S.period[lv] = match.id; S.zone = null; S.tab = 'prix'; paint(); }); });
-  root.querySelector('[data-periods]').addEventListener('click', function (e) { var b = e.target.closest('[data-period]'); if (!b) return; S.period[S.level] = b.getAttribute('data-period'); paint(); });
-  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; if (S.tab === 'comp') S.tab = 'prix'; paint(); });
+    S.level = lv; S.zone = null; S.pin = null; S.tab = 'prix'; unfound(); paint(); syncUrl(true); }); });
+  root.querySelector('[data-types]').addEventListener('click', function (e) { var b = e.target.closest('[data-type]'); if (!b) return; S.type = b.getAttribute('data-type'); if (S.type !== 'old') S.rooms = 'all'; S.pin = null; S.tab = 'prix'; paint(); });
   root.querySelector('[data-rooms]').addEventListener('click', function (e) { var b = e.target.closest('[data-room]'); if (!b || b.disabled) return; S.rooms = b.getAttribute('data-room'); paint(); });
   window.obsOpen = function (kind, code) {
     if (!D[kind] || !D[kind].names[code]) return false;
-    if (kind !== S.level) { var yr = P().year, m = PER(kind).find(function (x) { return x.year === yr; }); S.level = kind; if (m) S.period[kind] = m.id; }
-    S.tab = 'prix'; select(code); found(kind, code); return true;
+    if (kind !== S.level) { S.level = kind; S.pin = null; }
+    select(code); found(kind, code); return true;
   };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.zone) toCity(); });
   // Full-screen map (Roy/FABLE 03/12): the explorer fills the rest of the screen under the site header,
@@ -328,27 +267,19 @@ const fill = (scale: number[], v?: number | null) => {
     if (!(x1 > x0)) return B; var m = 0.07 * B[2];
     return [x0 - m, y0 - m, x1 - x0 + 2 * m, y1 - y0 + 2 * m]; })();
   var pseudoFs = false; // iPhone: Safari has no element Fullscreen API, so full screen is simulated in CSS (FABLE 04/12)
+  // Height of the map really on screen, minus the legend line: the explorer is taller than the first screen.
+  function freeH(r) { var v = small.matches ? r.height : Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0); return (v > 200 ? v : r.height) - 44; }
   function fit() {
     // Height = screen minus the sticky sub-nav (FABLE 03/12): one short scroll gives a true full-screen map.
-    if (!document.fullscreenElement && !pseudoFs) {
+    if (!document.fullscreenElement && !pseudoFs && !small.matches) {
       var sub = document.querySelector('.obs-subnav'), subH = sub ? sub.offsetHeight : 0;
-      root.style.height = Math.max(420, window.innerHeight - subH) + 'px';
+      root.style.height = Math.max(480, window.innerHeight - subH) + 'px';
     } else root.style.height = '';
-    var r = mapEl.getBoundingClientRect(), ar = r.width / Math.max(1, r.height), w = B[2], h = B[3];
-    if (w / h < ar) w = h * ar; else h = w / ar;
+    var r = mapEl.getBoundingClientRect(), w, h;
     var keep = vb && vb0 && userMoved ? { cx: vb[0] + vb[2] / 2, cy: vb[1] + vb[3] / 2, z: vb[2] / vb0[2] } : null;
-    // Desktop: fit the city into the area left free by the floating toolbar (top) and panel (right).
-    var desk = !window.matchMedia('(max-width: 900px)').matches;
-    var fx = 0, fy = 0, fw = r.width, fh = r.height;
-    if (desk) {
-      var bar = root.querySelector('.exp__bar'), leg = root.querySelector('.exp__legend');
-      fy = bar.offsetTop + bar.offsetHeight + 8; fw = r.width - 408;
-      // Frame on the part visible on load (FABLE 03/12): the container is taller than the first screen.
-      var visH = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0);
-      fh = visH - fy - (leg ? leg.offsetHeight + 22 : 50); // islands of the 7e/8e stay above the legend
-    }
+    var fw = r.width, fh = freeH(r);
     var frame = function (F) { var sc = Math.max(F[2] / Math.max(1, fw), F[3] / Math.max(1, fh)) * 1.04; // 4 % margin
-      return [F[0] + F[2] / 2 - (fx + fw / 2) * sc, F[1] + F[3] / 2 - (fy + fh / 2) * sc, r.width * sc, r.height * sc]; };
+      return [F[0] + F[2] / 2 - fw / 2 * sc, F[1] + F[3] / 2 - fh / 2 * sc, r.width * sc, r.height * sc]; };
     vbMax = frame(B); vb0 = frame(FB); w = vb0[2]; h = vb0[3];
     vb = keep ? [keep.cx - w * keep.z / 2, keep.cy - h * keep.z / 2, w * keep.z, h * keep.z] : vb0.slice();
     apply();
@@ -376,15 +307,10 @@ const fill = (scale: number[], v?: number | null) => {
   }
   function zoomTo(bb) {
     userMoved = true;
-    // Fit the zone, with a margin, into the part of the map left free by the toolbar and the panel (as fit() does).
-    var r = mapEl.getBoundingClientRect(), bar = root.querySelector('.exp__bar'), pan = root.querySelector('[data-panel]');
-    var desk = !window.matchMedia('(max-width: 900px)').matches, fx = 0, fy = bar.offsetTop + bar.offsetHeight + 8, fw = r.width, fh;
-    if (desk) { fw = r.width - 408; fh = Math.min(window.innerHeight, r.bottom) - Math.max(r.top, 0) - fy - 50; }
-    else fh = r.height - fy - (pan ? pan.offsetHeight : 0) - 8;
-    if (fw < 120 || fh < 120) { fy = 0; fw = r.width; fh = r.height; }
+    var r = mapEl.getBoundingClientRect(), fw = r.width, fh = freeH(r);
     var pad = 4, sc = Math.max(bb.width * pad / fw, bb.height * pad / fh);
     sc = Math.min(sc, vbMax[2] / r.width);
-    vb = [bb.x + bb.width / 2 - (fx + fw / 2) * sc, bb.y + bb.height / 2 - (fy + fh / 2) * sc, r.width * sc, r.height * sc]; apply();
+    vb = [bb.x + bb.width / 2 - fw / 2 * sc, bb.y + bb.height / 2 - fh / 2 * sc, r.width * sc, r.height * sc]; apply();
   }
   // Search result (Caroline 11/12, « comme Google Earth »): zoom onto the zone, outline it in orange and make it
   // blink, the rest of the map fades until the next selection. A click on the map keeps the framing (Roy 03/12).
@@ -420,11 +346,11 @@ const fill = (scale: number[], v?: number | null) => {
   root.querySelector('[data-zoom="in"]').addEventListener('click', function () { zoom(1 / 1.4); });
   root.querySelector('[data-zoom="out"]').addEventListener('click', function () { zoom(1.4); });
   root.querySelector('[data-zoom="reset"]').addEventListener('click', function () { userMoved = true; vb = vbMax.slice(); apply(); }); // ⟲ = whole city (Codex 14/12); the first view stays central
-  // Full screen: the icon in the zoom controls plus a labelled button in the toolbar (Roy 04/12: more obvious).
-  var fsB = root.querySelector('[data-fullscreen]'), fsBar = root.querySelector('[data-fullscreen-bar]');
+  // Full screen: a labelled button on the map (Roy 04/12: more obvious than the icon alone).
+  var fsBar = root.querySelector('[data-fullscreen-bar]');
   var fsOk = !!(root.requestFullscreen && document.fullscreenEnabled);
-  fsB.hidden = false; fsBar.hidden = false;
-  var fsLabel = function (on) { fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; };
+  fsBar.hidden = false;
+  var fsLabel = function (on) { fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; };
   // Without the API: the explorer is fixed over the whole viewport and the page behind stops scrolling.
   // The page is pinned with position:fixed at its current offset (iOS ignores overflow:hidden for touch scrolling),
   // then restored to the exact same scroll position on exit; year, zone and filters are untouched.
@@ -438,15 +364,11 @@ const fill = (scale: number[], v?: number | null) => {
   };
   var fsToggle = function () { if (!fsOk) { setPseudo(!pseudoFs); return; } if (document.fullscreenElement) document.exitFullscreen(); else root.requestFullscreen().catch(function () { setPseudo(true); }); };
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pseudoFs) setPseudo(false); });
-  fsB.addEventListener('click', fsToggle); fsBar.addEventListener('click', fsToggle);
-  document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsB.setAttribute('aria-label', on ? 'Quitter le plein écran' : 'Plein écran'); fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
-  // Mobile: the toolbar is one line; « Filtres » opens type, rooms and years.
+  fsBar.addEventListener('click', fsToggle);
+  document.addEventListener('fullscreenchange', function () { var on = document.fullscreenElement === root; fsBar.querySelector('[data-fs-label]').textContent = on ? 'Quitter le plein écran' : 'Plein écran'; root.classList.toggle('is-fullscreen', on); setTimeout(fit, 50); });
+  // Phone: « Filtres » opens type and rooms, and names the active one.
   var fb = root.querySelector('[data-filters]');
   fb.addEventListener('click', function () { var on = !root.classList.contains('is-filters'); root.classList.toggle('is-filters', on); fb.setAttribute('aria-expanded', on ? 'true' : 'false'); });
-  // Intro card (Stéphane 07/12, FABLE text, Codex wording): on mobile the card is one line (title) and « ? »
-  // unfolds the subline. The estimation button lives in the observatoire bar and the panel (Roy 11/12).
-  var it = root.querySelector('[data-intro-toggle]');
-  it.addEventListener('click', function () { var on = !root.classList.contains('is-intro'); root.classList.toggle('is-intro', on); it.setAttribute('aria-expanded', on ? 'true' : 'false'); setTimeout(fit, 0); });
   // Legend, zoom controls and panel follow the bottom of the visible part of the explorer.
   var hidTick = false;
   function hidden() { hidTick = false; var r = root.getBoundingClientRect(); var hid = document.fullscreenElement || pseudoFs ? 0 : Math.max(0, r.bottom - window.innerHeight); root.style.setProperty('--exp-hid', Math.min(hid, Math.max(0, r.height - 200)) + 'px'); }
@@ -456,5 +378,7 @@ const fill = (scale: number[], v?: number | null) => {
   fit(); hidden(); window.addEventListener('resize', fit); window.addEventListener('load', function () { fit(); hidden(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   paint();
+  // The bar or the panel can change the size of the map (filters opened, full screen on a phone): frame it again.
+  if (window.ResizeObserver) { var seen = ''; new ResizeObserver(function () { var k = mapEl.offsetWidth + 'x' + mapEl.offsetHeight; if (k !== seen) { seen = k; fit(); hidden(); } }).observe(mapEl); }
 })();
 </script>

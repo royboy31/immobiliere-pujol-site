@@ -11,7 +11,7 @@ import { QUARTIER_SHAPES } from '../data/marseille-quartiers-map';
 import QUARTIER_LINKS from './observatoire-quartier-links.json';
 import TYPES from './observatoire-types.json';
 import ROOMS_HIST from './observatoire-rooms-history.json';
-import { BASE, ESTIMATION, arrLabel, listingUrl, ord } from './observatoire-view';
+import { BASE, CONSEILLER, ESTIMATION, arrLabel, listingUrl, ord } from './observatoire-view';
 
 type V = { m2?: number | null; price?: number | null; surf?: number | null; sales?: number | null };
 type Period = { id: string; start: string; end: string; year: number; label: string; rooms: boolean };
@@ -115,7 +115,7 @@ const typeData = Object.fromEntries(Object.entries(TYPES.types).map(([k, t]: [st
 }));
 const qLinks = QUARTIER_LINKS as Record<string, { href: string; exact: boolean }>;
 export const explorerData = () => ({
-  base: BASE, estimation: ESTIMATION,
+  base: BASE, estimation: ESTIMATION, contact: CONSEILLER,
   rooms: ROOM_KEYS.map((k) => [k, ROOM_LABELS[k]]),
   colors: ['rgb(242, 246, 222)', 'rgb(224, 234, 180)', 'rgb(203, 218, 136)', 'rgb(178, 197, 79)', 'rgb(146, 166, 56)', 'rgb(112, 130, 38)', 'rgb(78, 92, 24)'],
   a: {

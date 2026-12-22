@@ -2,8 +2,9 @@
 // Observatoire sub-navigation (FABLE plan 02/12): sticky under the site header, only on /prix-immobilier-marseille/*.
 // Évolution and Comparer get a tab only once they exist.
 import { TABS, ESTIMATION, type TabKey } from '../../lib/observatoire-view';
-interface Props { active: TabKey }
-const { active } = Astro.props;
+// cta={false}: the page has its own estimation button next to the price (one dominant button, 22/12).
+interface Props { active: TabKey; cta?: boolean }
+const { active, cta = true } = Astro.props;
 ---
 <nav class="obs-subnav" aria-label="Observatoire des prix">
   <div class="mag-wrap obs-subnav__inner">
@@ -13,7 +14,7 @@ const { active } = Astro.props;
         <li><a href={t.href} aria-current={t.key === active ? 'page' : undefined} class={t.key === active ? 'is-active' : undefined}><span class="obs-subnav__full">{t.label}</span><span class="obs-subnav__short">{t.short}</span></a></li>
       ))}
     </ul>
-    <a class="obs-subnav__cta" href={ESTIMATION}><span class="obs-subnav__long">Avoir une estimation plus fine de mon bien</span><span class="obs-subnav__cta-short">Estimation plus fine</span></a>
+    {cta && <a class="obs-subnav__cta" href={ESTIMATION}><span class="obs-subnav__long">Avoir une estimation plus fine de mon bien</span><span class="obs-subnav__cta-short">Estimation plus fine</span></a>}
   </div>
 </nav>
 <script is:inline>

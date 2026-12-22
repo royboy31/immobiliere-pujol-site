@@ -603,127 +603,7 @@ $p-slate-soft:  rgb(226, 232, 235);
   h3 { margin: 0 0 10px; } ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; }
   li { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid $p-paper; padding: 4px 0; font-size: 14px; } }
 
-// ── Observatoire explorer (FABLE spec 03/12): one screen, map ~60 % + fixed panel ~40 %. On mobile: bar,
-// map, then the panel as a bottom sheet that leaves the map visible. Height = the screen under the sub-nav.
-.exp-head { padding: 14px 24px 6px; max-width: 1480px; box-sizing: border-box; margin: 0 auto; @media (max-width: 900px) { padding: 10px 12px 4px; } .mag-eyebrow { margin: 0 0 2px; font-size: 12px; } }
-.exp-head__title { margin: 0; font-size: clamp(24px, 2.4vw, 32px); line-height: 1.15; }
-.exp { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 16px; box-sizing: border-box;
-  height: calc(100svh - 130px); min-height: 480px; max-width: 1480px; margin: 0 auto; padding: 6px 24px 16px;
-  @media (max-width: 900px) { display: block; height: auto; min-height: 0; padding: 4px 12px 0; } }
-.exp__main { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
-.exp__bar { display: grid; gap: 8px; padding-bottom: 6px; }
-.exp__row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.exp__seg { display: inline-flex; border: 1.5px solid rgba($p-ink, .2); border-radius: 999px; overflow: hidden;
-  button { border: 0; background: #fff; padding: 8px 14px; font-weight: 600; font-size: 14px; color: $p-ink; cursor: pointer; }
-  button[aria-pressed="true"] { background: $p-ink; color: #fff; } }
-.exp__rooms select { padding: 8px 10px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); font-size: 14px; background: #fff; }
-.exp__rooms[hidden] { display: none; }
-.exp__search { flex: 1; min-width: 200px; @media (max-width: 600px) { flex-basis: 100%; order: 3; }
-  .obs-search { margin: 0; max-width: none; } .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .obs-search input { padding: 9px 14px; font-size: 15px; border-radius: 999px; } }
-.exp__periods { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: thin;
-  &[hidden] { display: none; }
-  button { flex: none; border: 1px solid rgba($p-ink, .18); background: #fff; border-radius: 8px; padding: 5px 9px; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; }
-  button[aria-pressed="true"] { background: rgb(104, 120, 36); border-color: rgb(104, 120, 36); color: #fff; } }
-.exp__period { margin: 0; font-size: 13px; color: rgba($p-ink, .75); }
-.exp__map { position: relative; min-height: 0; display: flex; flex-direction: column;
-  @media (max-width: 900px) { height: 56svh; }
-  .exp__svg { flex: 1; min-height: 0; width: 100%; height: 100%; max-height: none; }
-  .exp__svg[hidden] { display: none; } }
-.exp__area { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: fill .35s; }
-.exp__area--q { stroke-width: .8; vector-effect: non-scaling-stroke; }
-.exp__svg a.is-active .exp__area { stroke: $p-ink; stroke-width: 3; }
-.exp__svg a.is-pinned .exp__area { stroke: $p-orange; stroke-width: 3; }
-.exp__svg a:focus-visible .exp__area { stroke: $p-ink; stroke-width: 3; }
-.exp__legend { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: rgba($p-ink, .75);
-  li { display: inline-flex; align-items: center; gap: 4px; } span { display: inline-block; width: 18px; height: 10px; border-radius: 2px; }
-  .exp__na { background: rgb(226, 226, 222); } }
-.exp__panel { min-height: 0; overflow-y: auto; background: #fff; border: 1px solid rgba($p-ink, .1); border-radius: 14px; padding: 18px 20px; position: relative; box-shadow: 0 10px 30px rgba($p-ink, .08);
-  // Mobile bottom sheet: sticks to the bottom of the screen while the map is in view.
-  @media (max-width: 900px) { position: sticky; bottom: 0; z-index: 40; max-height: 44svh; margin: 8px -12px 0; border-radius: 16px 16px 0 0; padding: 12px 16px; box-shadow: 0 -8px 24px rgba($p-ink, .14); } }
-.exp:not(.is-js) .exp__bar .exp__periods, .exp:not(.is-js) .exp__seg { display: none; }
-.exp.is-js .exp__hint--nojs { display: none; }
-.exp__eyebrow { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: rgba($p-ink, .6); margin: 0 30px 4px 0; }
-.exp__title { font-size: 24px; line-height: 1.2; margin: 0; }
-.exp__sub { margin: 4px 0 10px; color: rgba($p-ink, .7); font-size: 14px; }
-.exp__close { position: absolute; top: 8px; right: 10px; border: 0; background: none; font-size: 26px; cursor: pointer; color: $p-ink; padding: 4px 8px; }
-.exp__tabs { display: flex; gap: 2px; border-bottom: 1px solid rgba($p-ink, .12); margin: 6px 0 12px;
-  button { border: 0; background: none; padding: 8px 12px; font-weight: 600; font-size: 14px; color: rgba($p-ink, .65); border-bottom: 3px solid transparent; cursor: pointer; }
-  button[aria-selected="true"] { color: $p-ink; border-bottom-color: $p-green; } }
-.exp__big { display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; padding: 12px 14px; background: $p-green-soft; border-radius: 10px;
-  span { font-size: 13px; } strong { font-size: 30px; line-height: 1.1; } }
-.exp__pos { margin: 0 0 10px; font-size: 14px; }
-.exp__dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0 0 12px;
-  dt { font-size: 12px; color: rgba($p-ink, .65); } dd { margin: 2px 0 0; font-weight: 700; } }
-.exp__rooms-t { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 10px;
-  caption { text-align: left; font-weight: 600; padding-bottom: 4px; } th, td { padding: 5px 4px; border-bottom: 1px solid $p-paper; text-align: right; }
-  th:first-child { text-align: left; } thead th { font-size: 11px; text-transform: uppercase; color: rgba($p-ink, .6); } tr.is-current { background: $p-orange-soft; font-weight: 700; } }
-.exp__note, .exp__none { font-size: 13px; color: rgba($p-ink, .7); font-style: italic; }
-.exp__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; .mag-btn { font-size: 14px; padding: 10px 16px; } }
-.exp__more { font-size: 14px; margin: 10px 0 0; }
-.exp__hint { color: rgba($p-ink, .7); font-size: 15px; }
-.exp__hist { list-style: none; margin: 0; padding: 0;
-  li button { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 7.5em minmax(0, 1fr) 4.6em; grid-template-rows: auto auto; column-gap: 8px; align-items: center; padding: 6px 4px; border-bottom: 1px solid $p-paper; }
-  li.is-current button { background: $p-green-soft; border-radius: 6px; }
-  li button:focus-visible { outline: 2px solid $p-green; }
-  strong { text-align: right; font-size: 14px; } }
-.exp__hist-y { grid-row: span 2; display: flex; flex-direction: column; b { font-size: 14px; } small { font-size: 11px; color: rgba($p-ink, .6); line-height: 1.25; } }
-.exp__hist-track { position: relative; height: 4px; background: rgba($p-ink, .1); border-radius: 2px;
-  i { position: absolute; top: 50%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: rgb(104, 120, 36); } }
-.exp__hist-s { grid-column: 2 / 4; font-size: 11px; color: rgba($p-ink, .6); }
-.exp__hist-na { grid-column: 2 / 4; font-size: 12px; font-style: italic; color: rgba($p-ink, .6); }
-.exp__cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-.exp__cmp-col { background: $p-paper; border-radius: 10px; padding: 10px 12px; h3 { font-size: 16px; margin: 0 0 6px; }
-  dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; font-size: 13px; margin: 0; } dt { color: rgba($p-ink, .65); } dd { margin: 0; font-weight: 700; text-align: right; } }
-.exp__cmp-big { font-size: 24px; font-weight: 700; margin: 0 0 6px; small { font-size: 12px; font-weight: 400; margin-left: 4px; } }
-.exp__unpin { border: 0; background: none; text-decoration: underline; cursor: pointer; color: $p-ink; padding: 0; font-size: 14px; }
 .obs-hero--below { padding: 36px 0 24px; }
-
-// Explorer, FABLE review 03/12: compact title in the bar, bigger map, Marseille panel by default,
-// active year scrolled into view, mobile sheet collapsed to one line.
-.exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(104, 120, 36); margin-top: 2px; } }
-.exp__periods { position: relative; -webkit-mask-image: linear-gradient(to right, #000 92%, transparent); mask-image: linear-gradient(to right, #000 92%, transparent); padding-right: 24px; }
-.exp__peek { display: none; align-items: center; gap: 10px; font-size: 14px;
-  .exp__peek-n { font-weight: 700; } .exp__peek-v { flex: 1; color: rgba($p-ink, .8); }
-  .exp__peek-b { border: 0; background: $p-ink; color: #fff; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 600; cursor: pointer; } }
-.exp__top { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 4px 0 8px;
-  h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .65); margin: 0 0 6px; }
-  ol { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; font-size: 14px; }
-  li { display: list-item; } li button { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: rgba($p-green, .6); text-underline-offset: 3px; }
-  li button:focus-visible { outline: 2px solid $p-green; } li span { float: right; font-weight: 700; } }
-.exp { height: calc(100svh - 80px); }
-@media (max-width: 900px) {
-  .exp__h1 { font-size: 18px; }
-  .exp__map { height: calc(100svh - 300px); min-height: 300px; }
-  .exp__peek { display: flex; }
-  .exp__panel { max-height: 70svh; }
-  .exp__panel:not(.is-open) { overflow: hidden; padding-top: 10px; padding-bottom: 10px; .exp__body { display: none; } }
-}
-
-.exp__small { margin: -6px 0 10px; font-size: 12px; color: rgba($p-ink, .65); }
-
-// Toolbar on one grid (Roy/FABLE 03/12): every control 36 px high, left-aligned; rooms and type as pills.
-.exp__bar { gap: 8px; }
-.exp__row { gap: 10px; align-items: center; flex-wrap: wrap; }
-.exp__seg button, .exp__pills button, .exp__periods button { height: 36px; box-sizing: border-box; line-height: 1; display: inline-flex; align-items: center; }
-.exp__seg { height: 36px; box-sizing: border-box; }
-.exp__seg button { padding: 0 14px; }
-.exp__search { min-width: 220px; .obs-search input { height: 36px; box-sizing: border-box; padding: 0 16px; font-size: 14px; } }
-.exp__pills { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
-  button { border: 1px solid rgba($p-ink, .18); background: #fff; border-radius: 999px; padding: 0 12px; font-size: 13px; font-weight: 600; color: $p-ink; cursor: pointer; gap: 4px; }
-  button[aria-pressed="true"] { background: $p-ink; border-color: $p-ink; color: #fff; }
-  button:disabled { opacity: .45; cursor: not-allowed; }
-  small { font-size: 10px; font-weight: 500; } }
-.exp__lbl { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .6); margin-right: 2px; }
-.exp__row--filters { gap: 8px 18px; }
-.exp__rooms-na { font-size: 12px; color: rgba($p-ink, .65); font-style: italic; &[hidden] { display: none; } }
-.exp__periods button { padding: 0 10px; }
-@media (max-width: 600px) {
-  .exp__row--filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px;
-    &::-webkit-scrollbar { display: none; } .exp__pills { flex-wrap: nowrap; flex: none; } .exp__rooms-na { flex: none; } }
-}
-.exp__big em { font-style: normal; font-size: 13px; color: rgba($p-ink, .75); margin-top: 2px; }
-.exp__legend-t { font-weight: 700; color: $p-ink; }
 
 // Évolution, FABLE 03/12: sticky header with the zone name; zone shown in place (JS), :target fallback.
 .evo-head { position: sticky; top: 54px; z-index: 30; background: rgba(255, 255, 255, .97); backdrop-filter: blur(4px); padding: 10px 0 8px; margin: 0 0 10px; border-bottom: 1px solid rgba($p-ink, .1);
@@ -741,124 +621,119 @@ $p-slate-soft:  rgb(226, 232, 235);
 .evo-view--only { display: block !important; }
 @media (max-width: 900px) { .evo-head { top: 50px; } }
 
-// Explorer, FABLE 03/12: years + exact period on one line, tighter rows (height back to the map).
-.exp__bar { gap: 6px; padding-bottom: 4px; }
-.exp__row--periods { flex-wrap: nowrap; gap: 12px; .exp__periods { flex: 0 1 auto; min-width: 0; } .exp__period { flex: 1 1 auto; min-width: 160px; line-height: 1.3; } }
-@media (max-width: 900px) { .exp__row--periods { flex-wrap: wrap; } }
-
 .evo-qpick { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; &[hidden] { display: none; } }
 .evo-qpick__l { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: rgba($p-ink, .6); }
 .evo-chart { overflow: visible; }
-
-// ── Explorer full screen (Roy/FABLE 03/12): the map fills the whole width and the rest of the screen;
-// toolbar, panel, legend and zoom controls float on it.
-.exp.exp--full { display: block; position: relative; width: 100vw; max-width: none; margin: 0 0 0 calc(50% - 50vw); padding: 0; height: calc(100dvh - 54px); min-height: 420px; overflow: hidden; background: rgb(233, 238, 240); box-sizing: border-box;
-  .exp__map { position: absolute; inset: 0; height: auto; touch-action: pan-y; cursor: grab; // vertical swipes scroll the page
-    &.is-dragging { cursor: grabbing; }
-    .exp__svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; } }
-  .exp__area, .obs-arr-line { vector-effect: non-scaling-stroke; }
-  .exp__float { position: absolute; z-index: 5; background: rgba(255, 255, 255, .94); backdrop-filter: blur(6px); border-radius: 14px; box-shadow: 0 8px 28px rgba($p-ink, .16); }
-  .exp__bar { top: 14px; left: 14px; max-width: min(620px, calc(100% - 430px)); padding: 10px 12px; display: grid; gap: 8px; }
-  .exp__more { display: grid; gap: 8px; }
-  .exp__filters-b { display: none; }
-  .exp__legend { left: 14px; bottom: 14px; margin: 0; padding: 8px 12px; max-width: min(620px, calc(100% - 430px)); }
-  .exp__ctrl { right: 410px; bottom: 14px; display: flex; flex-direction: column; overflow: hidden;
-    &[hidden] { display: none; }
-    button { width: 38px; height: 38px; border: 0; border-bottom: 1px solid rgba($p-ink, .1); background: transparent; font-size: 18px; font-weight: 700; color: $p-ink; cursor: pointer; }
-    button:last-child { border-bottom: 0; } button:hover, button:focus-visible { background: $p-green-soft; } button[hidden] { display: none; } }
-  .exp__panel { top: 14px; right: 14px; bottom: 14px; width: 380px; max-height: none; margin: 0; overflow-y: auto; border: 0; }
-  &.is-fullscreen { height: 100vh; margin: 0; width: 100vw; }
-  @media (max-width: 900px) {
-    height: calc(100dvh - 110px);
-    .exp__bar { top: 8px; left: 8px; right: 8px; max-width: none; padding: 8px; gap: 6px; }
-    .exp__row { flex-wrap: nowrap; }
-    .exp__search { display: none; }
-    .exp__filters-b { display: inline-flex; align-items: center; height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-weight: 600; font-size: 14px; color: $p-ink; }
-    .exp__more { display: none; }
-    &.is-filters { .exp__more { display: grid; } .exp__search { display: block; } .exp__row:first-child { flex-wrap: wrap; } }
-    .exp__period { font-size: 12px; }
-    .exp__legend { display: none; }
-    .exp__ctrl { right: 8px; bottom: auto; top: 50%; transform: translateY(-50%); }
-    .exp__panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; position: absolute; max-height: 62%; border-radius: 16px 16px 0 0; }
-  }
-}
-
-// Desktop toolbar: a compact strip across the top (left of the panel) so the map keeps the height.
-@media (min-width: 901px) {
-  .exp.exp--full {
-    .exp__bar { left: 14px; right: 408px; max-width: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 12px; }
-    .exp__row, .exp__more, .exp__row--filters { display: contents; }
-    // Two lines (FABLE 03/12): level · type · search / rooms · years · exact period.
-    .exp__seg { order: 1; } .exp__pills[data-types] { order: 2; } .exp__search { order: 3; flex: 1 1 200px; min-width: 180px; }
-    .exp__pills[data-rooms] { order: 4; } .exp__rooms-na { order: 5; }
-    .exp__periods { order: 6; flex: 1 1 300px; min-width: 0; } .exp__period { order: 7; flex: 0 1 auto; margin: 0; }
-    .exp__lbl { display: none; }
-  }
-}
-
-// Floating elements anchored to the visible bottom of the explorer (--exp-hid = part below the screen).
-.exp.exp--full {
-  .exp__legend, .exp__ctrl { bottom: calc(14px + var(--exp-hid, 0px)); }
-  .exp__panel { bottom: calc(14px + var(--exp-hid, 0px)); }
-  @media (max-width: 900px) { .exp__panel { bottom: var(--exp-hid, 0px); } .exp__ctrl { top: auto; transform: none; bottom: calc(80px + var(--exp-hid, 0px)); } }
-}
-
-// Year pills (Roy/Codex 03/12): compact row of the latest years, no hidden horizontal scroll; an explicit
-// « Voir toutes les années » button unfolds every year on several lines, « Réduire » folds them back.
-.exp .exp__periods { overflow: visible; flex-wrap: nowrap; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
-.exp .exp__periods.is-all { flex-wrap: wrap; }
-@media (min-width: 901px) { .exp.exp--full .exp__periods { flex: 0 1 auto; } .exp.exp--full .exp__periods.is-all { flex: 1 1 100%; } }
-@media (max-width: 900px) { .exp .exp__row--periods { flex-wrap: wrap; } .exp .exp__periods { flex-wrap: wrap; } }
-// Mobile filters (03/12): the panel never grows wider than the screen; rows and pills wrap instead of
-// running off the right edge, so « Voir toutes les années » and every type/room pill stay reachable.
-@media (max-width: 900px) {
-  .exp.exp--full {
-    .exp__bar, .exp__more { grid-template-columns: minmax(0, 1fr); }
-    &.is-filters { .exp__bar > .exp__row, .exp__row, .exp__pills { flex-wrap: wrap; } .exp__row--filters { overflow: visible; } .exp__pills { flex: 1 1 100%; min-width: 0; } }
-  }
-}
-
-// Labelled full-screen button in the toolbar (Roy 04/12): visible without hunting for the ⛶ icon.
-.exp__fs { flex: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: $p-ink; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
-  &[hidden] { display: none; } &:hover, &:focus-visible { background: rgb(104, 120, 36); } }
-@media (min-width: 901px) { .exp.exp--full .exp__fs { order: 8; margin-left: auto; } }
-@media (max-width: 900px) { .exp.exp--full .exp__fs { justify-self: start; height: 32px; padding: 0 12px; font-size: 13px; } }
-
-// Simulated full screen where the Fullscreen API is missing (iPhone Safari, FABLE 04/12).
-html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none; }
-.exp.exp--full.is-pseudofs { position: fixed; inset: 0; z-index: 1000; width: 100vw; height: 100dvh !important; margin: 0; }
-
-// Panel breadcrumb back to the whole city (Roy/FABLE 04/12).
-.exp__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 28px 6px 0; font-size: 13px; color: rgba($p-ink, .6);
-  button { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 700; color: rgb(104, 120, 36); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
-  [aria-current] { color: $p-ink; font-weight: 600; } }
-.exp__peek-back { flex: none; width: 32px; height: 32px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-size: 16px; font-weight: 700; color: $p-ink; cursor: pointer; }
-
-// Visible intro card at the top of the toolbar (Stéphane 07/12: say what the page is for).
-// Desktop: title, one-line subline and two buttons. Mobile: one line (title + « ? »), unfolds on tap.
-.exp__intro { display: grid; gap: 4px; }
-.exp__intro-top { display: flex; align-items: center; gap: 8px; }
-.exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: $p-ink; }
-.exp__intro-t { display: none; flex: none; width: 28px; height: 28px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .25); background: #fff; font-weight: 700; font-size: 14px; color: $p-ink; cursor: pointer; }
-.exp__intro-more { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
-.exp__intro-sub { margin: 0; flex: 1 1 320px; font-size: 14px; line-height: 1.4; color: rgba($p-ink, .8); }
-// « Avoir une estimation plus fine de mon bien » (Roy/Caroline 11/12): orange, in the bar and the panel.
-.exp__cta { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 16px; border-radius: 999px; background: $p-orange; border: 1.5px solid $p-orange; color: $p-ink; font-size: 14px; font-weight: 700; line-height: 1.25; text-decoration: none;
-  &:hover, &:focus-visible { background: $p-ink; border-color: $p-ink; color: #fff; } }
-@media (min-width: 901px) {
-  .exp.exp--full .exp__intro { order: 0; flex: 1 1 100%; padding-bottom: 6px; border-bottom: 1px solid rgba($p-ink, .1); }
-}
-@media (max-width: 900px) {
-  .exp__h1 { font-size: 17px; flex: 1; }
-  .exp.is-js { .exp__intro-t { display: inline-block; } .exp__intro-more { display: none; } &.is-intro .exp__intro-more { display: flex; } }
-  .exp__intro-sub { font-size: 13px; flex-basis: 100%; }
-}
 
 // « À quoi sert cet observatoire ? » under the map.
 .obs-purpose { padding: 36px 0 8px;
   .mag-h2 { margin: 0 0 14px; }
   ul { margin: 0 0 14px; padding-left: 20px; display: grid; gap: 6px; font-size: 17px; line-height: 1.5; }
   p { margin: 0; color: rgba($p-ink, .75); } }
+
+// ── Observatoire explorer (Caroline 22/12): one compact bar, then two equal halves, map left and answer right.
+// Phone: bar, map, answer, stacked in the page.
+.exp__seg { display: inline-flex; border: 1.5px solid rgba($p-ink, .2); border-radius: 999px; overflow: hidden;
+  button { border: 0; background: #fff; padding: 8px 14px; font-weight: 600; font-size: 14px; color: $p-ink; cursor: pointer; }
+  button[aria-pressed="true"] { background: $p-ink; color: #fff; } }
+.exp__seg button, .exp__pills button, .exp__filters-b { height: 38px; box-sizing: border-box; line-height: 1; }
+.exp { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); position: relative; box-sizing: border-box;
+  width: 100vw; margin: 0 0 0 calc(50% - 50vw); height: calc(100dvh - 54px); min-height: 480px; background: #fff; scroll-margin-top: 54px; }
+.exp:not(.is-js) .exp__seg, .exp:not(.is-js) .exp__filters { display: none; }
+.exp.is-js .exp__hint--nojs { display: none; }
+.exp__bar { grid-column: 1 / -1; position: relative; z-index: 6; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 10px 24px; border-bottom: 1px solid rgba($p-ink, .1); background: #fff; }
+.exp__h1 { margin: 0; font-size: 20px; line-height: 1.2; font-weight: 700; color: $p-ink; white-space: nowrap; }
+.exp__search { flex: 1 1 220px; min-width: 200px;
+  .obs-search { margin: 0; max-width: none; } .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .obs-search input { height: 38px; padding: 0 16px; font-size: 15px; border-radius: 999px; } }
+.exp__filters { display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.exp__filters-b { display: none; padding: 0 16px; border-radius: 999px; border: 1.5px solid rgba($p-ink, .2); background: #fff; font-weight: 600; font-size: 14px; color: $p-ink; cursor: pointer; }
+.exp__pills { display: inline-flex; flex-wrap: wrap; gap: 4px;
+  button { border: 1px solid rgba($p-ink, .18); background: #fff; border-radius: 999px; padding: 0 12px; font-size: 14px; font-weight: 600; color: $p-ink; cursor: pointer; }
+  button[aria-pressed="true"] { background: $p-ink; border-color: $p-ink; color: #fff; }
+  button:disabled { opacity: .45; cursor: not-allowed; } }
+
+// Map half. Legend, zoom and full screen stay on its visible part (--exp-hid = part below the screen).
+.exp__map { position: relative; overflow: hidden; min-height: 0; background: rgb(233, 238, 240); touch-action: pan-y; cursor: grab; // vertical swipes scroll the page
+  &.is-dragging { cursor: grabbing; } }
+.exp__svg { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; &[hidden] { display: none; } }
+.exp__area { stroke: #fff; stroke-width: 1.5; cursor: pointer; transition: fill .35s; vector-effect: non-scaling-stroke; }
+.exp__area--q { stroke-width: .8; }
+.exp .obs-arr-line { vector-effect: non-scaling-stroke; }
+.exp__svg a.is-pinned .exp__area { stroke: $p-orange; stroke-width: 3; }
+.exp__svg a:focus-visible .exp__area { stroke: $p-ink; stroke-width: 3; }
+.exp__legend { position: absolute; z-index: 5; left: 12px; bottom: calc(12px + var(--exp-hid, 0px)); list-style: none; margin: 0; padding: 7px 12px; border-radius: 999px; background: rgba(255, 255, 255, .94); display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: $p-ink; white-space: nowrap;
+  li { display: inline-flex; align-items: center; gap: 5px; } span { width: 16px; height: 10px; } .exp__na { background: rgb(226, 226, 222); border: 1px solid rgba($p-ink, .2); } .exp__ramp { gap: 0; } }
+.exp__ctrl { position: absolute; z-index: 5; right: 12px; bottom: calc(12px + var(--exp-hid, 0px)); display: flex; flex-direction: column; overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, .94);
+  &[hidden] { display: none; }
+  button { width: 38px; height: 38px; border: 0; border-bottom: 1px solid rgba($p-ink, .1); background: transparent; font-size: 18px; font-weight: 700; color: $p-ink; cursor: pointer; }
+  button:last-child { border-bottom: 0; } button:hover, button:focus-visible { background: $p-green-soft; } }
+.exp__fs { position: absolute; z-index: 5; top: 12px; right: 12px; height: 36px; padding: 0 14px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, .94); color: $p-ink; font-size: 14px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  &[hidden] { display: none; } &:hover, &:focus-visible { background: $p-ink; color: #fff; } }
+
+// Answer half.
+.exp__panel { min-height: 0; overflow-y: auto; margin-bottom: var(--exp-hid, 0px); padding: 32px clamp(24px, 4vw, 64px); color: $p-ink; font-size: 16px; }
+.exp__crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: 0 0 18px; font-size: 14px; color: rgba($p-ink, .7);
+  button { border: 0; background: none; padding: 2px 0; font: inherit; font-weight: 700; color: rgb(104, 120, 36); cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+  [aria-current] { color: $p-ink; font-weight: 600; } }
+.exp__title { font-size: 26px; line-height: 1.2; margin: 0; }
+.exp__price { margin: 6px 0 4px; line-height: 1; white-space: nowrap;
+  strong { font-size: clamp(48px, 5.4vw, 76px); font-weight: 700; letter-spacing: -.02em; } span { font-size: 26px; font-weight: 600; margin-left: 4px; } }
+.exp__when, .exp__hint { font-weight: 400; margin: 8px 0 0; font-size: 16px; line-height: 1.45; color: rgba($p-ink, .8); }
+.exp__none { margin: 14px 0; font-size: 18px; line-height: 1.45; }
+.exp__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 24px 0 0; }
+.exp__cta { flex: 1 1 220px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 20px; border-radius: 999px; background: $p-orange; border: 2px solid $p-orange; color: $p-ink; font-size: 17px; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+  &:hover, &:focus-visible { background: $p-ink; border-color: $p-ink; color: #fff; }
+  &--line { background: #fff; border-color: rgba($p-ink, .3); font-weight: 600; } }
+.exp__median-note { font-weight: 400; margin: 12px 0 0; font-size: 14px; line-height: 1.45; color: rgba($p-ink, .75); }
+.exp__detail-b { margin: 18px 0 0; padding: 6px 0; border: 0; background: none; font: inherit; font-weight: 700; color: rgb(104, 120, 36); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+// Behind « Voir le détail ».
+.exp__detail { margin-top: 14px; padding-top: 20px; border-top: 1px solid rgba($p-ink, .12); &[hidden] { display: none; } }
+.exp__curve { margin: 0 0 20px; max-width: 560px;
+  figcaption { font-weight: 700; } svg { display: block; width: 100%; height: auto; overflow: visible; }
+  path { fill: none; stroke: rgb(104, 120, 36); stroke-width: 2.5; stroke-linejoin: round; } circle { fill: rgb(104, 120, 36); stroke: #fff; stroke-width: 2; }
+  text { font-size: 12px; text-anchor: middle; fill: rgba($p-ink, .75); } .exp__curve-v { font-weight: 700; fill: $p-ink; } }
+.exp__small { font-weight: 400; margin: 4px 0 0; font-size: 13px; line-height: 1.45; color: rgba($p-ink, .75); }
+.exp__note { margin: 0 0 12px; font-size: 14px; }
+.exp__dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px; margin: 0 0 16px;
+  dt { font-size: 13px; color: rgba($p-ink, .75); } dd { margin: 2px 0 0; font-size: 17px; font-weight: 700; } }
+.exp__pos { margin: 0 0 16px; font-size: 15px; }
+.exp__rooms-t { width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 16px;
+  caption { text-align: left; font-weight: 700; padding-bottom: 4px; } th, td { padding: 6px 4px; border-bottom: 1px solid $p-paper; text-align: right; }
+  th:first-child { text-align: left; } thead th { font-size: 12px; color: rgba($p-ink, .75); } }
+.exp__top { display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
+  h3 { font-size: 15px; margin: 0 0 6px; } ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; }
+  li { display: flex; justify-content: space-between; gap: 8px; span { font-weight: 700; white-space: nowrap; } }
+  li button { all: unset; cursor: pointer; font-weight: 600; text-decoration: underline; text-decoration-color: rgba($p-green, .6); text-underline-offset: 3px; &:focus-visible { outline: 2px solid $p-green; } } }
+.exp__links { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 15px;
+  button { border: 0; background: none; padding: 0; font: inherit; cursor: pointer; } a, button { color: $p-ink; text-decoration: underline; text-underline-offset: 3px; } }
+.exp__sub { margin: 6px 0 14px; font-size: 15px; color: rgba($p-ink, .8); }
+.exp__cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+.exp__cmp-col { background: $p-paper; border-radius: 10px; padding: 14px; h3 { font-size: 17px; margin: 0 0 6px; }
+  dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font-size: 14px; margin: 0; } dt { color: rgba($p-ink, .75); } dd { margin: 0; font-weight: 700; text-align: right; } }
+.exp__cmp-big { font-size: 26px; font-weight: 700; margin: 0 0 6px; small { font-size: 13px; font-weight: 400; margin-left: 4px; } }
+.exp__unpin { border: 0; background: none; text-decoration: underline; cursor: pointer; color: $p-ink; padding: 0; font-size: 15px; }
+
+@media (max-width: 900px) {
+  .exp { grid-template: auto 34svh auto / minmax(0, 1fr); height: auto; min-height: 0; }
+  .exp__bar { padding: 10px 12px; gap: 8px; }
+  .exp__h1 { flex: 1 1 100%; font-size: 18px; } .exp__search { flex: 1 1 100%; }
+  .exp__seg { flex: 1; button { flex: 1; padding: 0 8px; } }
+  .exp__filters-b { display: inline-block; }
+  .exp__filters { display: none; flex: 1 1 100%; } .exp.is-filters .exp__filters { display: flex; }
+  .exp__legend { display: none; }
+  .exp__fs { top: 8px; right: 8px; } .exp__ctrl { right: 8px; bottom: 8px; button { height: 34px; } }
+  .exp__panel { overflow: visible; margin: 0; padding: 18px 16px 24px; }
+  .exp__crumbs { margin-bottom: 10px; } .exp__title { font-size: 22px; } .exp__price strong { font-size: 46px; }
+  .exp__actions { margin-top: 16px; } .exp__cta { flex-basis: 100%; min-height: 50px; }
+}
+
+// Full screen, native or simulated where the API is missing (iPhone Safari, FABLE 04/12).
+html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none; }
+.exp.is-fullscreen { height: 100vh; margin: 0; }
+.exp.is-pseudofs { position: fixed; inset: 0; z-index: 1000; margin: 0; height: 100dvh !important; }
+@media (max-width: 900px) { .exp.is-fullscreen, .exp.is-pseudofs { grid-template-rows: auto minmax(0, 1fr) auto; .exp__panel { max-height: 46dvh; overflow-y: auto; } } }
 
 // Search result highlight (Caroline 11/12): the selected zone (orange) gets a blinking outline, the rest fades.
 @keyframes exp-found { 0%, 100% { stroke-opacity: 1; } 50% { stroke-opacity: .15; } }
@@ -868,29 +743,6 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 .exp__svg a.is-found.is-found-done .exp__area { animation: none; }
 .exp.has-found .obs-arr-line { opacity: .45; }
 
-// Readability (Caroline 11/12: « dense, écrit petit »): larger text and more air in the floating panel and bar.
-.exp.exp--full {
-  .exp__panel { padding: 22px 24px; font-size: 15px; }
-  .exp__sub { font-size: 15px; margin-bottom: 14px; }
-  .exp__big { padding: 14px 16px; margin-bottom: 14px; span { font-size: 14px; } strong { font-size: 32px; } }
-  .exp__pos { font-size: 15px; margin-bottom: 14px; }
-  .exp__dl { gap: 12px; margin-bottom: 16px; dt { font-size: 13px; } dd { font-size: 16px; } }
-  .exp__rooms-t { font-size: 14px; thead th { font-size: 12px; } }
-  .exp__small, .exp__note, .exp__none { font-size: 13.5px; }
-  .exp__hist li button { padding: 9px 4px; } .exp__hist strong { font-size: 15px; }
-  .exp__hist-y small, .exp__hist-s, .exp__hist-na { font-size: 12.5px; }
-  .exp__cmp-col dl { font-size: 14px; } .exp__cmp-col h3 { font-size: 17px; }
-  .exp__tabs button { font-size: 15px; padding: 10px 14px; }
-  .exp__legend { font-size: 13px; padding: 10px 14px; }
-  .exp__period { font-size: 14px; }
-  .exp__intro-sub { font-size: 15px; }
-  .exp__hint { font-size: 16px; line-height: 1.5; }
-  .exp__crumbs { font-size: 14px; }
-  .exp__actions { margin-top: 12px; }
-  .exp__cta { font-size: 15px; min-height: 42px; padding: 8px 18px; }
-}
-.exp__median-note { margin: 16px 0 0; padding-top: 12px; border-top: 1px solid rgba($p-ink, .1); font-size: 13.5px; line-height: 1.45; color: rgba($p-ink, .75); }
-
 // Selected zone (Roy 14/12: « a very clear color », a pin): bright orange fill, dark outline, a pin with its name.
 .exp__svg a.is-active .exp__area { fill: $p-orange !important; stroke: $p-ink; stroke-width: 3; }
 .exp.has-found .exp__svg a.is-active .exp__area { opacity: 1; }
@@ -898,3 +750,6 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
   &[hidden] { display: none; } }
 .exp__pin-name { padding: 5px 10px; border-radius: 999px; background: $p-ink; color: #fff; font-size: 14px; font-weight: 700; line-height: 1.2; white-space: nowrap; box-shadow: 0 4px 14px rgba($p-ink, .3); }
 .exp__pin-dot { width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 4px solid $p-ink; box-sizing: border-box; }
+
+// Quartiers page: one title, the search right under it (Caroline 22/12); its label stays for screen readers.
+.obs-hero--compact .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
