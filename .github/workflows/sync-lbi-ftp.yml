@@ -5,9 +5,15 @@ on:
     - cron: '45 5,11,17 * * *'  # 3x/day at :45, 15 min before each cron-sync (06/12/18 UTC). LBI updates ~daily.
   workflow_dispatch:
 
+permissions:
+  contents: read
+  actions: read
+
 jobs:
   download:
     runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.ftp.outputs.ok }}
     steps:
       - uses: actions/checkout@v4
 
@@ -15,23 +21,46 @@ jobs:
         with:
           node-version: 22
 
+      # LBI's FTP server sometimes does not answer for a few minutes and the next run
+      # catches up. A first connection miss is only a warning; a second one in a row
+      # fails the run (and sends the email). Any other error fails immediately.
       - name: Download zip from FTP
+        id: ftp
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          curl -s "ftp://${{ secrets.LBI_FTP_HOST }}/${{ secrets.LBI_FTP_FILE }}" \
+          rc=0
+          curl -sS "ftp://${{ secrets.LBI_FTP_HOST }}/${{ secrets.LBI_FTP_FILE }}" \
             --user "${{ secrets.LBI_FTP_USER }}:${{ secrets.LBI_FTP_PASS }}" \
             --ftp-pasv --connect-timeout 30 --max-time 180 \
             --retry 5 --retry-delay 60 --retry-all-errors --retry-connrefused \
-            -o /tmp/lbi_import.zip
+            -o /tmp/lbi_import.zip || rc=$?
+          if [ "$rc" -eq 7 ] || [ "$rc" -eq 28 ]; then
+            # A missed run is one whose upload-pujol job was skipped or never ran.
+            prev=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sync-lbi-ftp.yml/runs?status=completed&branch=$GITHUB_REF_NAME&per_page=1" --jq '.workflow_runs[0].id')
+            uploaded=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$prev/jobs" --jq '[.jobs[] | select(.name == "upload-pujol" and .conclusion == "success")] | length')
+            if [ "$uploaded" = "1" ]; then
+              echo "::warning::LBI FTP did not answer (curl exit $rc). First miss: keeping the previous zip, next run retries."
+              echo "ok=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::LBI FTP did not answer (curl exit $rc), second miss in a row."
+            exit "$rc"
+          fi
+          [ "$rc" -eq 0 ] || exit "$rc"
+          echo "ok=true" >> "$GITHUB_OUTPUT"
           ls -lh /tmp/lbi_import.zip
           unzip -t /tmp/lbi_import.zip > /dev/null
 
       - name: Upload to R2 (Roy)
+        if: steps.ftp.outputs.ok == 'true'
         run: npx wrangler r2 object put pujol-photos/lbi/import.zip --file=/tmp/lbi_import.zip --remote
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
 
       - uses: actions/upload-artifact@v4
+        if: steps.ftp.outputs.ok == 'true'
         with:
           name: lbi-zip
           path: /tmp/lbi_import.zip
@@ -39,6 +68,7 @@ jobs:
 
   upload-pujol:
     needs: download
+    if: needs.download.outputs.ok == 'true'
     runs-on: ubuntu-latest
     environment: pujol-staging
     steps:
