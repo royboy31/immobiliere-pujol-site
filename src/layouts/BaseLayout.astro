@@ -27,6 +27,8 @@ interface Props {
    * source in the application, including approved phase-2 SEO pilots.
    */
   bypassSeoMirror?: boolean;
+  /** false: use the title as written, without the « – Immobilière Pujol » suffix */
+  titleSuffix?: boolean;
   /** Page-specific JSON-LD schemas (Article, WebSite, RealEstateListing, etc.). */
   schemas?: any[];
   /** Disable the auto-generated BreadcrumbList schema and the visible trail. */
@@ -49,6 +51,7 @@ const {
   ogDescription,
   twitterCard = "summary",
   bypassSeoMirror = false,
+  titleSuffix = true,
   schemas: pageSchemas = [],
   breadcrumb = true,
   breadcrumbCrumbs,
@@ -75,7 +78,7 @@ const metaDescription = liveMeta ? liveMeta.d : description;
 const SITE_NAME = 'Immobilière Pujol';
 const isAnnonce = liveKey.startsWith('/annonces/');
 const metaTitle = liveMeta?.t
-  ?? ((isAnnonce || title.includes(SITE_NAME)) ? title : `${title} – ${SITE_NAME}`);
+  ?? ((isAnnonce || !titleSuffix || title.includes(SITE_NAME)) ? title : `${title} – ${SITE_NAME}`);
 
 // STAGING: block all indexing until go-live.
 // Set ALLOW_INDEXING=true in Cloudflare env vars when ready for production.

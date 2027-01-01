@@ -4,7 +4,7 @@
 export const prerender = true;
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ObsSubNav from '../../../components/observatoire/ObsSubNav.astro';
-import { BASE, CONSEILLER, ESTIMATION, OPTIONS, qOpt, qPeriodFull, quartierPanel, quartiers, vsCity } from '../../../lib/observatoire-view';
+import { BASE, CONSEILLER, ESTIMATION, OPTIONS, qOpt, qPeriodFull, listingUrl, quartiers, vsCity } from '../../../lib/observatoire-view';
 import { eur } from '../../../data/observatoire';
 import GUIDES from '../../../data/quartier-guides.json';
 import PHOTOS from '../../../data/quartier-photos.json';
@@ -19,11 +19,9 @@ const photosOf = (slug: string) => ((PHOTOS as Record<string, Record<string, Pho
 const ph = photosOf(g.slug);
 const credits = Object.values(ph);
 const small = (src: string) => src.replace(/\.webp$/, '-s.webp');
-const shape = quartiers.find((x) => x.code === g.code)!;
 const all = qOpt(g.code, 'all') as any;
 const sizes = OPTIONS.filter((o) => o.key !== 'all').map((o) => ({ label: o.label, m2: qOpt(g.code, o.key)?.medianM2 })).filter((x) => x.m2);
 const max = Math.max(...sizes.map((s) => s.m2!));
-const listing = quartierPanel(shape);
 const url = (slug: string) => `${BASE}/${g.arr}/${slug}/`;
 
 // Quartier names in « Dans ce cas, regardez du côté de … » open their own guide.
@@ -48,7 +46,7 @@ const faq = g.faq.map((f: any) => ({ q: f.q, a: f.price ? `Le prix médian d’u
 const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f: any) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
 
-<BaseLayout title={`${g.title} | Immobilière Pujol`} description={g.description} schemas={[faqSchema]}
+<BaseLayout title={g.title} titleSuffix={false} description={g.description} schemas={[faqSchema]}
   ogImage={ph.hero ? `https://www.immobiliere-pujol.fr${ph.hero.src}` : undefined}
   breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: `${BASE}/` }, { label: 'Marseille 6e', href: `${BASE}/${g.arr}/` }, { label: g.name, href: null }]}>
   <div class="mag prop obs qg">
@@ -60,7 +58,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
         <h1 class="mag-h1">{h1Name}{h1Rest.length > 0 && <><span class="sr-only"> : </span><span class="qg-hero__sub">{h1Rest.join(' : ')}</span></>}</h1>
         <div class="mag-actions">
           <a class="mag-btn qg-btn" href={ESTIMATION}>Demander une estimation</a>
-          <a class="mag-btn mag-btn--ghost" href={listing.listing}>Voir les biens {g.at}</a>
+          <a class="mag-btn mag-btn--ghost" href={listingUrl(g.arr)}>Voir nos biens dans le 6e</a>
         </div>
       </div>
     </section>
@@ -134,7 +132,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
         <div class="qg-move">
           {move.map((m) => (
             <article><h2 class="mag-h3">{m.title}</h2><Fragment set:html={m.first} />
-              {m.rest && <details class="qg-more"><summary>Lire la suite</summary><Fragment set:html={m.rest} /></details>}
+              {m.rest && <details class="qg-more qg-fold" open><summary>Lire la suite</summary><Fragment set:html={m.rest} /></details>}
             </article>
           ))}
         </div>

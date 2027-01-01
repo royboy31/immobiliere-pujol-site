@@ -630,7 +630,8 @@
     {
      "name": "Ressource",
      "ig": "https://www.instagram.com/ressource_peintures/",
-     "text": "Le fameux marchand de couleurs, au 88 rue Grignan : l’adresse où l’on vient chercher des peintures aux couleurs sublimes pour sa déco."
+     "text": "Le fameux marchand de couleurs : l’adresse où l’on vient chercher des peintures aux couleurs sublimes pour sa déco.",
+     "addr": "88 rue Grignan"
     }
    ],
    "after": []

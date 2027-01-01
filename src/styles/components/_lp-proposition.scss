@@ -498,7 +498,7 @@ $p-slate-soft:  rgb(226, 232, 235);
   &__short { display: none; }
   @media (max-width: 600px) { &__full { display: none; } &__short { display: inline; }
     &__tabs { mask-image: linear-gradient(to right, #000 85%, transparent); -webkit-mask-image: linear-gradient(to right, #000 85%, transparent); } }
-  @media (max-width: 520px) { &__inner { gap: 10px; } &__tabs a { padding: 14px 9px 12px; font-size: 14px; } }
+  @media (max-width: 520px) { &__inner { gap: 10px; } &__tabs { gap: 0; a { padding: 14px 7px 12px; font-size: 13.5px; } } }
 }
 .obs-hero--compact { padding: 28px 0 16px; .obs-lead { margin-bottom: 16px; } }
 .obs-section--tight { padding-top: 8px !important; .obs-table-wrap { margin-top: 8px; } }
@@ -779,7 +779,8 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 .obs-hero--compact .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 // ---------- Quartier guides (Caroline's texts, 01/2027): photo first, short blocks, one orange button ----------
-.qg { .prop-section { padding: 72px 0; @media (max-width: $bp-tablet) { padding: 48px 0; } }
+.qg { .obs-subnav__tabs { mask-image: none; -webkit-mask-image: none; } // all five tabs fit without the estimation button
+  .prop-section { padding: 72px 0; @media (max-width: $bp-tablet) { padding: 48px 0; } }
   :is(.qg-text, .qg-lead__text, .qg-brief, .qg-fit, .qg-places, .qg-move) a:not([class]) { color: $p-ink; text-decoration: underline; text-decoration-color: $p-green; text-decoration-thickness: 2px; text-underline-offset: 4px; }
   .mag-btn.qg-btn { background: $p-orange; border-color: $p-orange; color: $p-ink; &:hover { background: $p-ink; border-color: $p-ink; color: #fff; } } }
 .qg-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(340px, 62svh, 620px); color: #fff; background: $p-ink;
@@ -826,7 +827,7 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 // Cards grow to fill their row, so 5 addresses give 3 + 2 without a hole.
 .qg-places { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; > li { flex: 1 1 30%; } &--4 > li { flex-basis: 22%; @media (max-width: 1100px) { flex-basis: 40%; } }
   // Phones: one swipeable row instead of up to twelve stacked cards.
-  @media (max-width: $bp-tablet) { flex-wrap: nowrap; gap: 12px; margin-inline: -20px; padding: 0 20px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; &, &--4 { > li { flex: 0 0 82%; } } li { max-width: 340px; box-sizing: border-box; scroll-snap-align: start; } }
+  @media (max-width: $bp-tablet) { flex-wrap: nowrap; gap: 12px; margin-inline: -20px; padding: 0 20px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; &, &--4 { > li { flex: 0 0 82%; } } align-items: flex-start; li { max-width: 340px; box-sizing: border-box; scroll-snap-align: start; } }
   p { margin: 0; }
   li { background: #fff; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.5; }
   // A card listing several shops takes its own row instead of stretching its neighbours.

@@ -4,6 +4,7 @@ export const prerender = false;
 
 import type { APIRoute } from 'astro';
 import { entry, wrapUrlset, xmlResponse } from '../lib/sitemap';
+import GUIDES from '../data/quartier-guides.json';
 
 export const GET: APIRoute = async ({ request }) => {
   const urls: string[] = [];
@@ -17,6 +18,12 @@ export const GET: APIRoute = async ({ request }) => {
   urls.push(entry('/annonces/locations/'));
   urls.push(entry('/annonces/ventes/'));
   urls.push(entry('/local/'));
+
+  // Observatoire des prix, and the quartiers that have their own guide
+  const obs = '/prix-immobilier-marseille/';
+  for (const p of ['', 'arrondissements/', 'quartiers/', 'evolution/', 'methodologie/']) urls.push(entry(obs + p));
+  for (let n = 1; n <= 16; n++) urls.push(entry(`${obs}${13000 + n}/`));
+  for (const g of GUIDES) urls.push(entry(`${obs}${g.arr}/${g.slug}/`));
 
   try {
     const origin = new URL(request.url).origin;
