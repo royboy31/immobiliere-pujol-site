@@ -777,3 +777,82 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 .obs-hero--compact .obs-search { margin-bottom: 8px; }
 .obs-hero--compact + #carte { padding-top: 24px; }
 .obs-hero--compact .obs-search__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+// ---------- Quartier guides (Caroline's texts, 01/2027): photo first, short blocks, one orange button ----------
+.qg { .prop-section { padding: 72px 0; @media (max-width: $bp-tablet) { padding: 48px 0; } }
+  :is(.qg-text, .qg-lead__text, .qg-brief, .qg-fit, .qg-places, .qg-move) a:not([class]) { color: $p-ink; text-decoration: underline; text-decoration-color: $p-green; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  .mag-btn.qg-btn { background: $p-orange; border-color: $p-orange; color: $p-ink; &:hover { background: $p-ink; border-color: $p-ink; color: #fff; } } }
+.qg-hero { position: relative; isolation: isolate; display: flex; align-items: flex-end; min-height: clamp(340px, 62svh, 620px); color: #fff; background: $p-ink;
+  &::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(20, 22, 24, .62) 0%, rgba(20, 22, 24, 0) 62%), linear-gradient(180deg, rgba(20, 22, 24, 0) 35%, rgba(20, 22, 24, .7) 100%);
+    @media (max-width: $bp-tablet) { background: linear-gradient(180deg, rgba(20, 22, 24, .05) 0%, rgba(20, 22, 24, .68) 45%, rgba(20, 22, 24, .82) 100%); } }
+  &--plain { min-height: 300px; }
+  &__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+  &__in { width: 100%; box-sizing: border-box; padding-top: 48px; padding-bottom: 48px; }
+  .mag-h1 { color: #fff; font-size: clamp(34px, 4.2vw, 58px); max-width: 24ch; text-wrap: balance; }
+  &__sub { display: block; margin-top: 10px; font-size: .55em; line-height: 1.25; max-width: 34ch; &::first-letter { text-transform: uppercase; } }
+  .mag-actions { margin-top: 24px; }
+  @media (max-width: $bp-tablet) { min-height: 420px; &__in { padding-bottom: 36px; } } }
+.qg-credits { padding-top: 20px; padding-bottom: 20px; p { margin: 0; font-size: 12px; line-height: 1.6; } a { color: inherit; text-decoration: underline; text-underline-offset: 2px; } }
+.qg-text { p + p, p + ul, ul + p { margin-top: 16px; } .mag-h2 { margin-bottom: 20px; font-size: clamp(28px, 2.8vw, 40px); }
+  ul { display: grid; gap: 10px; } li { position: relative; padding-left: 20px; }
+  li::before { content: ''; position: absolute; left: 0; top: .65em; width: 8px; height: 8px; border-radius: 50%; background: $p-green; } }
+.qg-lead { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 56px; align-items: start;
+  &__text { font-size: 20px; line-height: 1.6; color: $p-ink; }
+  @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); gap: 24px; &__text { font-size: 18px; } } }
+.qg-price { display: flex; flex-direction: column; gap: 4px; padding: 22px 24px; border-radius: 12px; background: $p-green-soft; color: $p-ink; text-decoration: none;
+  span { font-size: 14px; } strong { font-size: 40px; line-height: 1.1; } small { font-size: 14px; text-decoration: underline; text-underline-offset: 3px; }
+  &:hover, &:focus-visible { background: $p-green; color: $p-ink; } }
+.qg-brief { margin: 44px 0 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 0 32px;
+  div:last-child { grid-column: span var(--last); }
+  @media (max-width: 1100px) { grid-template-columns: 1fr 1fr; div:last-child { grid-column: auto; } div:last-child:nth-child(odd) { grid-column: span 2; } }
+  div { padding: 16px 0; border-top: 1px solid rgba($p-ink, .15); }
+  dt { font-size: 14px; font-weight: 700; color: rgb(104, 118, 30); } dd { margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: $p-ink; }
+  @media (max-width: $bp-tablet) { margin-top: 28px; grid-template-columns: minmax(0, 1fr); div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 12px 0; } dd { margin: 0; } div:last-child:nth-child(n) { grid-column: auto; } } }
+.qg-fit { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); }
+  &__col { background: #fff; border-radius: 12px; padding: 32px; @media (max-width: $bp-tablet) { padding: 24px 20px; }
+    .mag-h3 { margin-bottom: 20px; } }
+  &__col--no { ul { display: grid; gap: 12px; } li { position: relative; padding-left: 34px; }
+    li::before { content: '✕'; position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%; background: $p-orange-soft; color: $p-ink; font-size: 12px; font-weight: 700; display: grid; place-items: center; } } }
+.qg-else { margin-top: 22px; padding-top: 18px; border-top: 1px solid rgba($p-ink, .12); }
+.qg-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: center;
+  &--rev { grid-template-columns: 1fr 1.1fr; }
+  &--solo { grid-template-columns: minmax(0, 1fr); .qg-text { display: grid; grid-template-columns: 1fr 1.9fr; column-gap: 64px; p { margin-bottom: 0; } > * { grid-column: 2; } > .mag-h2 { grid-column: 1; grid-row: 1 / span 9; }
+    @media (max-width: $bp-tablet) { display: block; } } }
+  @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); gap: 28px; .qg-photo { order: -1; } } }
+.qg-life + .qg-life { padding-top: 0; }
+.qg-photo { margin: 0; img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; }
+  figcaption { margin-top: 8px; font-size: 13px; color: rgba($p-ink, .75); }
+  &--wide { margin-bottom: 40px; img { aspect-ratio: 21 / 9; @media (max-width: $bp-tablet) { aspect-ratio: 16 / 9; } } } }
+// Cards grow to fill their row, so 5 addresses give 3 + 2 without a hole.
+.qg-places { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 16px; > li { flex: 1 1 30%; } &--4 > li { flex-basis: 22%; @media (max-width: 1100px) { flex-basis: 40%; } }
+  // Phones: one swipeable row instead of up to twelve stacked cards.
+  @media (max-width: $bp-tablet) { flex-wrap: nowrap; gap: 12px; margin-inline: -20px; padding: 0 20px 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 20px; &, &--4 { > li { flex: 0 0 82%; } } li { max-width: 340px; box-sizing: border-box; scroll-snap-align: start; } }
+  p { margin: 0; }
+  li { background: #fff; border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.5; }
+  // A card listing several shops takes its own row instead of stretching its neighbours.
+  @media (min-width: $bp-tablet + 1px) { > .qg-places__long { order: 1; flex-basis: 100%; } }
+  h3 { margin: 0; font-size: 19px; line-height: 1.3; color: $p-ink; }
+  &__addr { font-size: 14px; font-weight: 600; color: rgb(104, 118, 30); }
+  &__ig { margin-top: auto; padding-top: 6px; align-self: flex-start; font-size: 14px; font-weight: 600; color: $p-ink; text-underline-offset: 3px; }
+  &__intro { margin-top: 16px; max-width: 72ch; } &__after { margin-top: 28px; max-width: 76ch; } }
+.qg-move { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  article { font-size: 16px; line-height: 1.6; > ul { display: grid; gap: 8px; margin-top: 10px; > li { position: relative; padding-left: 18px; &::before { content: ''; position: absolute; left: 0; top: .65em; width: 7px; height: 7px; border-radius: 50%; background: $p-green; } } } } .mag-h3 { margin-bottom: 12px; font-size: 24px; } }
+.qg-more { margin-top: 10px; summary { cursor: pointer; font-weight: 700; color: $p-ink; text-decoration: underline; text-decoration-color: $p-green; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  &[open] summary { display: none; } &[open].qg-fold { margin-top: 16px; } p + p, p + ul, ul + p, ul { margin-top: 12px; } li { position: relative; padding-left: 18px; margin-top: 8px; }
+  li::before { content: ''; position: absolute; left: 0; top: .65em; width: 7px; height: 7px; border-radius: 50%; background: $p-green; } }
+.qg-prix, .qg-two { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: start; @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.qg-prix__big { margin: 20px 0 8px; font-size: 24px; color: $p-ink; strong { font-size: clamp(48px, 5.4vw, 72px); line-height: 1; letter-spacing: -.02em; } }
+.qg-sizes { width: 100%; border-collapse: collapse; margin-bottom: 28px; font-size: 16px; color: $p-ink;
+  caption { text-align: left; font-weight: 700; padding-bottom: 8px; } th, td { padding: 8px 0; } th { text-align: left; font-weight: 400; white-space: nowrap; padding-right: 16px; }
+  td:nth-child(2) { width: 60%; } td:last-child { text-align: right; font-weight: 700; white-space: nowrap; padding-left: 14px; } }
+.qg-bar { display: block; height: 14px; border-radius: 7px; background: $p-green; }
+.qg-agency { background: $p-ink; color: rgba(255, 255, 255, .9); border-radius: 12px; padding: 36px; .mag-h3 { color: #fff; margin-bottom: 16px; } p + p { margin-top: 12px; } a:not([class]) { color: #fff; }
+  @media (max-width: $bp-tablet) { padding: 28px 22px; } }
+.qg .prop-faq .mag-h2 { margin-bottom: 16px; }
+.qg-near { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; align-items: center; @media (max-width: $bp-tablet) { grid-template-columns: minmax(0, 1fr); gap: 32px; } }
+.qg-cards { margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px;
+  li { list-style: none; flex: 1 1 30%; } a { display: flex; flex-direction: column; height: 100%; background: #fff; border-radius: 12px; overflow: hidden; color: $p-ink; text-decoration: none; }
+  img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; } span { padding: 14px 16px; font-size: 15px; } strong { display: block; font-size: 17px; }
+  a:hover strong, a:focus-visible strong { text-decoration: underline; text-underline-offset: 3px; }
+  @media (max-width: $bp-tablet) { flex-direction: column; gap: 10px; a { flex-direction: row; align-items: center; } img { width: 112px; aspect-ratio: 4 / 3; } } }
+.qg-map { width: 100%; max-height: 420px; path { fill: #fff; stroke: $p-slate; stroke-width: .5; transition: fill .2s; } a:hover path, a:focus-visible path { fill: $p-green; } .is-here path, .is-here:hover path { fill: $p-orange; } }

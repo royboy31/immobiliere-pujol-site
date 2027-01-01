@@ -1,0 +1,199 @@
+---
+// Quartier guides (Caroline's texts, 31/12/2026): one page per quartier with its photos, her text and our published
+// prices. Texts: src/data/quartier-guides.json. Photos and credits: src/data/quartier-photos.json (optional per slot: hero, mood, places, life, wide).
+export const prerender = true;
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ObsSubNav from '../../../components/observatoire/ObsSubNav.astro';
+import { BASE, CONSEILLER, ESTIMATION, OPTIONS, qOpt, qPeriodFull, quartierPanel, quartiers, vsCity } from '../../../lib/observatoire-view';
+import { eur } from '../../../data/observatoire';
+import GUIDES from '../../../data/quartier-guides.json';
+import PHOTOS from '../../../data/quartier-photos.json';
+
+type Photo = { src: string; w: number; h: number; alt: string; caption?: string; pos?: string; author: string; license: string; licenseUrl: string; source: string; edited: string };
+type Block = { title: string; html: string[] };
+export function getStaticPaths() {
+  return GUIDES.map((g) => ({ params: { arr: g.arr, quartier: g.slug }, props: { g } }));
+}
+const g = Astro.props.g as any;
+const photosOf = (slug: string) => ((PHOTOS as Record<string, Record<string, Photo>>)[slug] ?? {});
+const ph = photosOf(g.slug);
+const credits = Object.values(ph);
+const small = (src: string) => src.replace(/\.webp$/, '-s.webp');
+const shape = quartiers.find((x) => x.code === g.code)!;
+const all = qOpt(g.code, 'all') as any;
+const sizes = OPTIONS.filter((o) => o.key !== 'all').map((o) => ({ label: o.label, m2: qOpt(g.code, o.key)?.medianM2 })).filter((x) => x.m2);
+const max = Math.max(...sizes.map((s) => s.m2!));
+const listing = quartierPanel(shape);
+const url = (slug: string) => `${BASE}/${g.arr}/${slug}/`;
+
+// Quartier names in « Dans ce cas, regardez du côté de … » open their own guide.
+const linkNames = (html: string) => GUIDES.filter((o) => o.slug !== g.slug)
+  .reduce((h, o) => h.replace(new RegExp(`(^|[\\s’])${o.name}(?=[\\s,.])`), `$1<a href="${url(o.slug)}">${o.name}</a>`), html);
+
+// Small map of the arrondissement: this quartier highlighted, the others open their guide.
+const near = quartiers.filter((x) => x.arr === g.arr);
+const pts = near.flatMap((x) => [...x.d.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+const viewBox = `${Math.min(...xs) - 3} ${Math.min(...ys) - 3} ${Math.max(...xs) - Math.min(...xs) + 6} ${Math.max(...ys) - Math.min(...ys) + 6}`;
+
+// H1 « Vivre à X (Marseille 6e) : accroche » : the name large, the rest smaller on its own line.
+const [h1Name, ...h1Rest] = g.h1.split(/\s:\s/);
+// « En bref »: 3 or 4 columns so the last row is never ragged.
+const cols = g.brief.length % 3 === 0 ? 3 : 4;
+const lastSpan = (cols - (g.brief.length % cols)) % cols + 1;
+
+// A first paragraph ending with « : » keeps the list it announces.
+const move = [g.transport, g.car, g.green].map((m: Block) => { const n = /:<\/p>$/.test(m.html[0]) ? 2 : 1; return { title: m.title, first: m.html.slice(0, n).join(''), rest: m.html.slice(n).join('') }; });
+const faq = g.faq.map((f: any) => ({ q: f.q, a: f.price ? `Le prix médian d’un appartement ancien est de ${eur(all.medianM2)} le m² (ventes du ${qPeriodFull}). ${f.a}` : f.a }));
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map((f: any) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+
+<BaseLayout title={`${g.title} | Immobilière Pujol`} description={g.description} schemas={[faqSchema]}
+  ogImage={ph.hero ? `https://www.immobiliere-pujol.fr${ph.hero.src}` : undefined}
+  breadcrumbCrumbs={[{ label: 'Prix immobilier à Marseille', href: `${BASE}/` }, { label: 'Marseille 6e', href: `${BASE}/${g.arr}/` }, { label: g.name, href: null }]}>
+  <div class="mag prop obs qg">
+    <ObsSubNav active="quartiers" cta={false} />
+
+    <section class:list={['qg-hero', !ph.hero && 'qg-hero--plain']}>
+      {ph.hero && <img class="qg-hero__img" src={ph.hero.src} srcset={`${small(ph.hero.src)} 800w, ${ph.hero.src} ${ph.hero.w}w`} sizes="(max-width: 768px) 130vw, 100vw" width={ph.hero.w} height={ph.hero.h} alt={ph.hero.alt} style={ph.hero.pos && `object-position: ${ph.hero.pos}`} fetchpriority="high" />}
+      <div class="mag-wrap qg-hero__in">
+        <h1 class="mag-h1">{h1Name}{h1Rest.length > 0 && <><span class="sr-only"> : </span><span class="qg-hero__sub">{h1Rest.join(' : ')}</span></>}</h1>
+        <div class="mag-actions">
+          <a class="mag-btn qg-btn" href={ESTIMATION}>Demander une estimation</a>
+          <a class="mag-btn mag-btn--ghost" href={listing.listing}>Voir les biens {g.at}</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section qg-top">
+      <div class="mag-wrap">
+        <div class="qg-lead">
+          <div class="qg-lead__text" set:html={g.intro.join('')} />
+          <a class="qg-price" href="#prix">
+            <span>Prix médian au m²</span><strong>{eur(all.medianM2)}</strong><small>Appartements anciens. Voir le détail</small>
+          </a>
+        </div>
+        <dl class="qg-brief" style={`--cols: ${cols}; --last: ${lastSpan}`}>
+          {g.brief.map(([k, v]: [string, string]) => <div><dt>{k}</dt><dd set:html={v} /></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="pour-vous">
+      <div class="mag-wrap">
+        <div class="qg-fit">
+          <div class="qg-fit__col"><h2 class="mag-h3 mag-h3--lg">{g.at.startsWith('au ') ? `Le ${g.name}` : g.name} est fait pour vous si…</h2><ul class="prop-checks">{g.yes.map((t: string) => <li set:html={t} />)}</ul></div>
+          <div class="qg-fit__col qg-fit__col--no"><h2 class="mag-h3 mag-h3--lg">… et moins si</h2><ul>{g.no.map((t: string) => <li set:html={t} />)}</ul><p class="qg-else" set:html={linkNames(g.else)} /></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section" id="ambiance">
+      <div class:list={['mag-wrap', 'qg-split', !ph.mood && 'qg-split--solo']}>
+        <div class="qg-text"><h2 class="mag-h2">{g.mood.title}</h2><Fragment set:html={g.mood.html.slice(0, 1).join('')} />{g.mood.html.length > 1 && <details class="qg-more qg-fold" open><summary>Lire la suite</summary><Fragment set:html={g.mood.html.slice(1).join('')} /></details>}</div>
+        {ph.mood && <figure class="qg-photo"><img src={ph.mood.src} alt={ph.mood.alt} width={ph.mood.w} height={ph.mood.h} style={ph.mood.pos && `object-position: ${ph.mood.pos}`} loading="lazy" /><figcaption>{ph.mood.caption}</figcaption></figure>}
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--green" id="adresses">
+      <div class="mag-wrap">
+        <div class:list={['qg-places__head', ph.places && 'qg-split']}>
+          <div><h2 class="mag-h2">{g.places.title}</h2>
+            {g.places.intro.length > 0 && <div class="qg-text qg-places__intro" set:html={g.places.intro.join('')} />}</div>
+          {ph.places && <figure class="qg-photo"><img src={ph.places.src} alt={ph.places.alt} width={ph.places.w} height={ph.places.h} style={ph.places.pos && `object-position: ${ph.places.pos}`} loading="lazy" /><figcaption>{ph.places.caption}</figcaption></figure>}
+        </div>
+        <ul class:list={["qg-places", g.places.items.length % 4 === 0 && "qg-places--4"]}>
+          {g.places.items.map((p: any) => (
+            <li class={p.text?.replace(/<[^>]+>/g, '').length > 300 ? 'qg-places__long' : undefined}>
+              <h3>{p.url ? <a href={p.url} target="_blank" rel="noopener">{p.name}</a> : p.name}</h3>
+              {p.addr && <p class="qg-places__addr">{p.addr}</p>}
+              {p.text && <p set:html={p.text} />}
+              {p.ig && <a class="qg-places__ig" href={p.ig} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram`}>Instagram</a>}
+            </li>
+          ))}
+        </ul>
+        {g.places.after.length > 0 && <div class="qg-text qg-places__after" set:html={g.places.after.join('')} />}
+      </div>
+    </section>
+
+    {g.life.map((l: Block, i: number) => {
+      const p = i === 0 ? ph.life : undefined;
+      return (
+        <section class="prop-section qg-life">
+          <div class:list={['mag-wrap', 'qg-split', 'qg-split--rev', !p && 'qg-split--solo']}>
+            {p && <figure class="qg-photo"><img src={p.src} alt={p.alt} width={p.w} height={p.h} style={p.pos && `object-position: ${p.pos}`} loading="lazy" /><figcaption>{p.caption}</figcaption></figure>}
+            <div class="qg-text"><h2 class="mag-h2">{l.title}</h2><Fragment set:html={l.html.slice(0, 1).join('')} />{l.html.length > 1 && <details class="qg-more qg-fold" open><summary>Lire la suite</summary><Fragment set:html={l.html.slice(1).join('')} /></details>}</div>
+          </div>
+        </section>
+      );
+    })}
+
+    <section class="prop-section prop-section--paper" id="se-deplacer">
+      <div class="mag-wrap">
+        {ph.wide && <figure class="qg-photo qg-photo--wide"><img src={ph.wide.src} srcset={`${small(ph.wide.src)} 800w, ${ph.wide.src} ${ph.wide.w}w`} sizes="(max-width: 1200px) 94vw, 1120px" alt={ph.wide.alt} width={ph.wide.w} height={ph.wide.h} style={ph.wide.pos && `object-position: ${ph.wide.pos}`} loading="lazy" /><figcaption>{ph.wide.caption}</figcaption></figure>}
+        <div class="qg-move">
+          {move.map((m) => (
+            <article><h2 class="mag-h3">{m.title}</h2><Fragment set:html={m.first} />
+              {m.rest && <details class="qg-more"><summary>Lire la suite</summary><Fragment set:html={m.rest} /></details>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section" id="prix">
+      <div class="mag-wrap qg-prix">
+        <div>
+          <h2 class="mag-h2">Logements et prix {g.at}</h2>
+          <p class="qg-prix__big"><strong>{eur(all.medianM2)}</strong> /m²</p>
+          <p>Prix médian des appartements anciens, ventes du {qPeriodFull}, {vsCity(all.medianM2)}. Analyse Immobilière Pujol.</p>
+          <div class="mag-actions"><a class="mag-btn qg-btn" href={ESTIMATION}>Demander une estimation</a><a class="mag-btn mag-btn--line" href={`${BASE}/?zone=q:${g.code}`}>Voir sur la carte des prix</a></div>
+        </div>
+        <div>
+          <table class="qg-sizes">
+            <caption>Prix médian au m² par taille</caption>
+            <tbody>{sizes.map((s) => <tr><th scope="row">{s.label}</th><td><span class="qg-bar" style={`width: ${Math.round((s.m2! / max) * 100)}%`} aria-hidden="true"></span></td><td>{eur(s.m2!)}</td></tr>)}</tbody>
+          </table>
+          <div class="qg-text" set:html={`${g.homes.join('')}<p>${g.gaps}</p>`} />
+        </div>
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--paper" id="investir">
+      <div class:list={['mag-wrap', 'qg-two']}>
+        <div class="qg-text"><h2 class="mag-h2">{g.invest.title}</h2><Fragment set:html={g.invest.html.slice(0, 1).join('')} />{g.invest.html.length > 1 && <details class="qg-more qg-fold" open><summary>Lire la suite</summary><Fragment set:html={g.invest.html.slice(1).join('')} /></details>}</div>
+        <div class="qg-agency"><h2 class="mag-h3 mag-h3--lg">{g.agency.title}</h2><Fragment set:html={g.agency.html.join('')} />
+          <div class="mag-actions"><a class="mag-btn qg-btn" href={CONSEILLER}>Contacter un conseiller</a></div></div>
+      </div>
+    </section>
+
+    <section class="prop-section" id="faq">
+      <div class="mag-wrap prop-faq">
+        <h2 class="mag-h2">Questions fréquentes</h2>
+        {faq.map((f: any) => <details><summary>{f.q}</summary><p>{f.a}</p></details>)}
+      </div>
+    </section>
+
+    <section class="prop-section prop-section--green" id="autres">
+      <div class="mag-wrap qg-near">
+        <div>
+          <h2 class="mag-h2">Les autres quartiers du 6e</h2>
+          <ul class="qg-cards">
+            {GUIDES.filter((o) => o.slug !== g.slug).map((o) => { const p = photosOf(o.slug).hero; return (
+              <li><a href={url(o.slug)}>{p && <img src={small(p.src)} alt="" loading="lazy" />}<span><strong>{o.name}</strong>{eur(qOpt(o.code, 'all')!.medianM2!)} /m²</span></a></li>
+            ); })}
+          </ul>
+        </div>
+        <svg class="qg-map" viewBox={viewBox} role="img" aria-label={`Carte du 6e arrondissement, ${g.name} en orange`}>
+          {near.map((x) => { const o = GUIDES.find((y) => y.code === x.code)!; return <a href={url(o.slug)} aria-label={o.name} class={x.code === g.code ? 'is-here' : undefined}><path d={x.d}><title>{o.name}</title></path></a>; })}
+        </svg>
+      </div>
+    </section>
+
+    {credits.length > 0 && <div class="mag-wrap qg-credits"><p>Crédits photos : {credits.map((c, i) => <>{i > 0 && ' · '}<a href={c.source} target="_blank" rel="noopener nofollow">{c.caption ?? g.name}</a>, {c.author}, <a href={c.licenseUrl} target="_blank" rel="noopener nofollow license">{c.license}</a> ({c.edited})</>)}.</p></div>}
+  </div>
+</BaseLayout>
+<script>
+  // Long texts stay open on desktop and fold behind « Lire la suite » on phones.
+  if (matchMedia('(max-width: 768px)').matches) document.querySelectorAll<HTMLDetailsElement>('.qg-fold').forEach((d) => { d.open = false; });
+</script>

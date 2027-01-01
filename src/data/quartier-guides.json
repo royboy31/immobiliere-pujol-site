@@ -1,0 +1,1097 @@
+[
+ {
+  "slug": "castellane",
+  "code": "1320601",
+  "arr": "13006",
+  "name": "Castellane",
+  "at": "à Castellane",
+  "title": "Vivre à Castellane, Marseille 6e : le guide du quartier",
+  "description": "Métro M1 et M2, tram T3, marché du Prado, commerces : tout savoir pour vivre ou investir à Castellane (Marseille 6e), par l’agence du quartier.",
+  "h1": "Vivre à Castellane (Marseille 6e) : le quartier est-il fait pour vous ?",
+  "intro": [
+   "<p>Castellane est le quartier idéal si vous voulez vivre sans voiture au cœur de Marseille : deux lignes de métro, le tram, un grand marché six matins par semaine et de nombreux commerces sont au pied de chez vous. En contrepartie, c’est un quartier animé et dense, où le stationnement est difficile et les espaces verts rares. Notre agence est installée rue du Docteur Jean Fiolle, à deux pas de la place : voici ce que nous en disons à nos clients.</p>"
+  ],
+  "life": [
+   {
+    "title": "Commerces et marché : tout à pied",
+    "html": [
+     "<p>Boulangeries, primeurs, pharmacies, supermarchés, restaurants, banques : tous les commerces du quotidien sont à pied. Le grand atout est le marché du Prado, l’un des principaux de la ville : il s’étend de la place Castellane jusqu’à Périer, du lundi au samedi matin, avec produits frais, vêtements et articles de maison. Le vendredi matin, le marché aux fleurs du Prado, le plus grand de Marseille, s’y installe de 7 h 30 à 13 h.</p>",
+     "<p>Pour le shopping, la rue de Rome mène en quelques minutes aux boutiques du centre et au Vieux-Port.</p>"
+    ]
+   },
+   {
+    "title": "Sorties : un grand cinéma au pied de la place",
+    "html": [
+     "<p>Pas besoin de prendre la voiture pour une séance : le cinéma Le Prado, au 36 avenue du Prado, est à deux pas de la place Castellane. Avec 11 salles récemment rénovées, il propose les films du moment, des avant-premières, des festivals et même des retransmissions d’opéras. Un vrai atout pour les familles comme pour les étudiants, et une animation de plus en soirée dans le quartier.</p>"
+    ]
+   }
+  ],
+  "brief": [
+   [
+    "Ambiance",
+    "Très vivante, urbaine, de jour comme de soir"
+   ],
+   [
+    "Logements",
+    "Presque uniquement des appartements, surtout dans l’ancien"
+   ],
+   [
+    "Commerces",
+    "Très nombreux, marché du Prado du lundi au samedi matin"
+   ],
+   [
+    "Métro",
+    "M1 et M2, station Castellane"
+   ],
+   [
+    "Tram",
+    "T3, de Gèze (nord) à La Gaye (sud)"
+   ],
+   [
+    "Voiture",
+    "Accès rapide aux tunnels Prado-Carénage et Prado Sud, stationnement difficile"
+   ],
+   [
+    "Parking",
+    "Parking public souterrain Castellane (323 places) et places privées à louer"
+   ],
+   [
+    "Verdure",
+    "Peu d’espaces verts dans le quartier, parc du 26e Centenaire à proximité"
+   ],
+   [
+    "Mer",
+    "Plages du Prado au bout de l’avenue du Prado, en bus direct"
+   ]
+  ],
+  "mood": {
+   "title": "Une ambiance de centre-ville, autour d’une place emblématique",
+   "html": [
+    "<p>Le quartier s’organise autour de la place Castellane et de sa fontaine Cantini, l’un des carrefours les plus connus de Marseille. La place, et avec elle le quartier, doit son nom au marquis Henri-César de Castellane-Majastre, propriétaire des terrains, qui en fit don à la Ville en 1774. La place a été entièrement réaménagée en 2025 avec l’arrivée du tram : plus de place pour les piétons, moins de voitures autour de la fontaine.</p>",
+    "<p>On y vit au rythme d’un vrai centre-ville. Les terrasses se remplissent dès le matin, les rues de Rome, Paradis et Breteuil restent animées en soirée, et de nouveaux cafés ouvrent dans les petites rues derrière la place. Selon l’INSEE (recensement 2019), le quartier compte 6 629 habitants : 38 % des ménages sont propriétaires de leur logement et 60 % sont locataires.</p>",
+    "<p>Côté patrimoine, Castellane est réputé pour ses bâtiments religieux, dont la Grande Synagogue de la rue Breteuil, et pour ses immeubles anciens, du trois-fenêtres marseillais à l’Art déco des années 1930.</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur à Castellane",
+   "intro": [
+    "<p>Ce que l’équipe de l’agence aime le plus dans le quartier, c’est de tout trouver à quelques pas, chez des commerçants qu’on finit par connaître par leur prénom :</p>"
+   ],
+   "items": [
+    {
+     "name": "Les primeurs Claude et Patricia",
+     "text": "Pour leurs produits locaux et raisonnés à des prix très compétitifs."
+    },
+    {
+     "name": "Tony et son épouse",
+     "text": "Poissonniers fidèles au marché du Prado tous les matins."
+    },
+    {
+     "name": "Marrou",
+     "text": "Le traiteur, pour ses bons produits."
+    },
+    {
+     "name": "Cantini Flandin",
+     "addr": "25 avenue du Prado",
+     "text": "Une boucherie-charcuterie traiteur de tradition."
+    },
+    {
+     "name": "Dromel Aîné",
+     "addr": "19 avenue du Prado",
+     "ig": "https://www.instagram.com/dromel_aine_1760/",
+     "text": "La plus ancienne confiserie-chocolaterie de Marseille, fondée en 1760 : une vraie institution, réputée pour ses marrons glacés et ses calissons."
+    }
+   ],
+   "after": [
+    "<p>Ces maisons anciennes et de qualité font l’âme du quartier : c’est ce qui fait la différence avec une simple adresse « bien desservie ».</p>"
+   ]
+  },
+  "transport": {
+   "title": "Transports : le quartier le mieux relié de Marseille",
+   "html": [
+    "<p>Castellane est l’un des deux seuls points où les lignes de métro M1 et M2 se croisent, avec en plus le tram T3. Concrètement :</p>",
+    "<ul><li><strong>M1</strong> : la gare Saint-Charles en 4 stations, l’hôpital de la Timone en 2 stations ;</li><li><strong>M2</strong> : la Joliette et Euromed au nord, le Rond-Point du Prado et le stade Vélodrome au sud ;</li><li><strong>T3</strong> : depuis janvier 2026, le tram relie Castellane à Gèze au nord et à La Gaye, près des hôpitaux Sud, en 16 minutes ;</li><li><strong>Bus</strong> : le B1 rejoint le campus de Luminy et l’entrée des Calanques, le 19 longe les plages jusqu’à la Madrague de Montredon.</li></ul>",
+    "<p>Le métro passe toutes les 3 à 4 minutes environ, d’environ 5 h à 0 h 45. Résultat : selon l’INSEE, 48 % des ménages du quartier n’ont pas de voiture (recensement 2019).</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : autoroutes proches, stationnement difficile",
+   "html": [
+    "<p>Castellane est bien placé pour sortir de Marseille. Le tunnel Prado-Carénage rejoint l’autoroute A50 vers Aubagne et Toulon, et l’A55 vers le nord via les tunnels du Vieux-Port. Le tunnel Prado Sud mène aux quartiers sud (Saint-Giniez, Mazargues, les plages). Ces tunnels sont payants.</p>",
+    "<p>Se garer est en revanche le point faible du quartier. Le stationnement en voirie est payant du lundi au samedi de 9 h à 19 h, et les places sont rares. Les solutions :</p>",
+    "<ul><li>le parking public souterrain Castellane, 14 bis avenue Jules Cantini (323 places, hauteur limitée à 1,90 m) ;</li><li>une place en sous-sol de résidence, à louer ou à acheter ;</li><li>un logement vendu avec son garage, à privilégier si vous gardez une voiture.</li></ul>"
+   ]
+  },
+  "green": {
+   "title": "Verdure et mer",
+   "html": [
+    "<p>Castellane est un quartier minéral : peu de jardins, peu de logements avec extérieur. La verdure se trouve à proximité : l’avenue du Prado est bordée de grands platanes, et le parc du 26e Centenaire est accessible à pied.</p>",
+    "<p>La mer n’est pas loin : en suivant l’avenue du Prado, on arrive aux plages du Prado et au parc Borély, en bus direct ou à vélo. Les Calanques sont accessibles par le bus B1 jusqu’à Luminy.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Selon l’INSEE (recensement 2019), 99 % des logements du quartier sont des appartements, surtout dans des immeubles anciens, souvent sans ascenseur ni parking : seuls 29 % des ménages disposent d’une place de stationnement réservée. Les 2 et 3 pièces représentent près des deux tiers des résidences principales, à côté des studios et de grands appartements familiaux dans les immeubles bourgeois de la rue Paradis et des alentours.</p>"
+  ],
+  "gaps": "De forts écarts existent selon l’étage, l’état, la luminosité et la présence d’un ascenseur. Pour une estimation précise de votre bien, notre service vente vous répond.",
+  "yes": [
+   "vous voulez tout faire à pied ou en transports, sans voiture",
+   "vous aimez l’animation, les terrasses et le marché du matin",
+   "vous travaillez à la Timone, à Saint-Charles, à Euromed ou aux hôpitaux Sud",
+   "vous êtes étudiant, jeune actif ou en mutation et cherchez un premier logement bien placé"
+  ],
+  "no": [
+   "vous cherchez le calme absolu ou une maison avec jardin",
+   "vous avez deux voitures et pas de garage",
+   "vous voulez un grand extérieur"
+  ],
+  "else": "Dans ce cas, regardez du côté de Vauban, plus résidentiel et en hauteur, ou des quartiers du 8e comme Périer.",
+  "invest": {
+   "title": "Investir à Castellane",
+   "html": [
+    "<p>Pour un investisseur bailleur, Castellane coche les cases qui comptent : une demande locative forte et régulière, portée par les transports, les hôpitaux et les étudiants. Les petites surfaces s’y louent rapidement. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Deux points de vigilance : l’état de l’immeuble ancien (toiture, façade, travaux votés en copropriété) et le DPE, qui conditionne la possibilité de louer. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement à Castellane avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée dans le quartier depuis des années, au 7 rue du Docteur Jean Fiolle. Vous cherchez à acheter, à louer ou à faire gérer un bien à Castellane ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous dirons franchement si le quartier correspond à votre projet.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Castellane est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, surtout si vous vivez sans voiture : métro M1 et M2, tram T3, commerces et marché sont à pied. C’est un quartier animé et dense, moins adapté si vous cherchez le calme ou un jardin."
+   },
+   {
+    "q": "Castellane (6e) et La Castellane (15e), est-ce le même quartier ?",
+    "a": "Non. Castellane est un quartier du centre-ville, dans le 6e arrondissement, autour de la place Castellane. La Castellane est une cité située dans le 15e arrondissement, au nord de Marseille, à une dizaine de kilomètres."
+   },
+   {
+    "q": "Où se garer quand on habite à Castellane ?",
+    "a": "Le stationnement en rue est payant du lundi au samedi de 9 h à 19 h et les places sont rares. Le plus simple est de louer une place dans le parking public Castellane (avenue Jules Cantini) ou dans un sous-sol de résidence, ou d’acheter un logement avec garage."
+   },
+   {
+    "q": "Castellane est-il loin de la mer ?",
+    "a": "Non. Les plages du Prado et le parc Borély sont au bout de l’avenue du Prado, accessibles en bus direct (ligne 19) ou à vélo. Le bus B1 mène à Luminy, à l’entrée des Calanques."
+   },
+   {
+    "q": "Quel budget pour acheter un appartement à Castellane ?",
+    "price": true,
+    "a": "Les prix varient beaucoup selon l’état, l’étage et la présence d’un ascenseur."
+   },
+   {
+    "q": "Est-ce un bon quartier pour investir en location ?",
+    "a": "Oui : la demande locative est forte grâce aux transports, aux hôpitaux (la Timone en 2 stations de métro) et aux étudiants. Les studios et 2 pièces se louent rapidement. Vérifiez bien le DPE et l’état de la copropriété avant d’acheter."
+   }
+  ]
+ },
+ {
+  "slug": "lodi",
+  "code": "1320602",
+  "arr": "13006",
+  "name": "Lodi",
+  "at": "à Lodi",
+  "title": "Vivre à Lodi, Marseille 6e : artisans et vie de quartier",
+  "description": "Boulangeries au levain, épicerie paysanne, métro à pied : tout savoir pour vivre, louer ou investir à Lodi (Marseille 6e), avec l’avis d’une agence du 6e.",
+  "h1": "Vivre à Lodi (Marseille 6e) : un quartier d’artisans entre Castellane et Baille",
+  "intro": [
+   "<p>Lodi est le quartier pour ceux qui veulent un vrai centre-ville à taille humaine : des immeubles de caractère, des artisans engagés et beaucoup d’adresses bio tout au long de la rue de Lodi et trois stations de métro à pied. Vivant, voire animé, et moins pentu que Vauban, il séduit aussi bien les étudiants que les familles et les retraités. Voisin du cours Julien et de Notre-Dame-du-Mont, il a aussi une jolie fibre artiste. Notre agence, installée à deux pas à Castellane, vous présente ce quartier qu’elle connaît bien.</p>"
+  ],
+  "life": [],
+  "brief": [
+   [
+    "Ambiance",
+    "Vivante, voire animée, un peu artiste, très tournée vers le bio et le local, avec de nombreux restaurants et bars"
+   ],
+   [
+    "Logements",
+    "Presque uniquement des appartements, dans l’ancien et quelques résidences récentes"
+   ],
+   [
+    "Commerces",
+    "Boulangeries bio au levain, épicerie paysanne, épicerie-librairie, marché paysan du cours Julien le mercredi"
+   ],
+   [
+    "Métro",
+    "M1 à Baille, M2 à Notre-Dame-du-Mont, M1 et M2 à Castellane"
+   ],
+   [
+    "Tram",
+    "T3 à Castellane"
+   ],
+   [
+    "Voiture",
+    "Stationnement difficile, mais accès facile à la L2, aux autoroutes et, par le cours Lieutaud, à l’autoroute Nord"
+   ],
+   [
+    "Verdure",
+    "Jardin de Corinthe, avec aire de jeux"
+   ],
+   [
+    "Mer",
+    "Plages du Prado en bus depuis Castellane"
+   ]
+  ],
+  "mood": {
+   "title": "L’ambiance : un quartier d’histoire, plat et vivant",
+   "html": [
+    "<p>Lodi doit son nom à la bataille de Lodi, remportée par Bonaparte en Italie en 1796. La rue de Lodi, son artère principale, est bordée de beaux immeubles d’époque, tandis que la tour Méditerranée apporte une touche contemporaine au paysage.</p>",
+    "<p>Contrairement à Vauban, on circule ici à plat, ce qui rend le quartier agréable à pied, à vélo ou avec une poussette. L’ambiance est celle d’un quartier où l’on se croise : terrasses, commerces de bouche, petites salles de spectacle comme le théâtre Marie-Jeanne, au nord du quartier.</p>",
+    "<p>Lodi est surtout un quartier où l’on aime le bio et le local. Boulangeries au levain, épicerie paysanne, épicerie-librairie, petits restaurants engagés : la rue de Lodi est devenue une adresse de référence pour bien manger. Le quartier partage aussi l’esprit créatif de ses voisins, le cours Julien, quartier des artistes et du street-art, et Notre-Dame-du-Mont, et vit à leur rythme.</p>",
+    "<p>C’est d’ailleurs ce qui rend Lodi si apprécié : c’est un quartier vivant. Grâce à la proximité du cours Julien et de Notre-Dame-du-Mont, on y trouve énormément de restaurants, et l’on peut sortir dîner ou boire un verre le soir très facilement, à deux pas de chez soi ou directement rue de Lodi.</p>",
+    "<p>Selon l’INSEE (recensement 2019), Lodi compte 9 381 habitants. C’est un quartier à la population très variée : 12 % d’habitants ont entre 18 et 24 ans, et 23 % ont 65 ans ou plus. Les locataires y sont majoritaires (58 %, contre 39 % de propriétaires).</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur à Lodi",
+   "intro": [
+    "<p>La rue de Lodi est une rue où le bio est partout, chez des artisans passionnés. Nos favoris :</p>"
+   ],
+   "items": [
+    {
+     "name": "Ferments Bakery",
+     "addr": "95 rue de Lodi",
+     "ig": "https://www.instagram.com/fermentsbakery/",
+     "text": "Une boulangerie-café engagée : pains au levain sur variétés anciennes, belles viennoiseries et café de spécialité."
+    },
+    {
+     "name": "Sud-Sud-Est",
+     "addr": "59 rue de Lodi",
+     "ig": "https://www.instagram.com/sudsudestboulangerie/",
+     "text": "Une boulangerie coopérative bio, aux pains au levain et artisanaux de grande qualité."
+    },
+    {
+     "name": "Provisions",
+     "addr": "95 rue de Lodi",
+     "ig": "https://www.instagram.com/provisions.marseille/",
+     "text": "Une épicerie-librairie qui mêle livres, épicerie fine locale, vins, objets et petite restauration."
+    },
+    {
+     "name": "L’Épicerie paysanne Lodi Local",
+     "addr": "67 rue de Lodi",
+     "ig": "https://www.instagram.com/lodilocal/",
+     "text": "Pour ses super produits locaux et des Alpes, en circuit court."
+    },
+    {
+     "name": "La Pharmacie de Lodi",
+     "addr": "99 rue de Tilsit",
+     "text": "Une pharmacie de quartier vraiment sympathique."
+    }
+   ],
+   "after": [
+    "<p>Et le mercredi matin, de 8 h à 13 h, on fait son marché à deux pas, sous les pergolas du cours Julien : le marché paysan y réunit des producteurs locaux, en grande partie bio. Un très beau marché, devenu le rendez-vous de la semaine pour les habitants du quartier.</p>"
+   ]
+  },
+  "transport": {
+   "title": "Transports : trois stations de métro à pied",
+   "html": [
+    "<p>Lodi est bien desservi. La station Baille (M1) est en bordure du quartier, la station Notre-Dame-du-Mont (M2) juste à côté, et la station Castellane (M1, M2 et tram T3) à quelques minutes à pied. Concrètement, l’hôpital de la Timone et ses facultés sont à une station de métro depuis Baille, et la gare Saint-Charles est directe par la M1. Plusieurs lignes de bus parcourent aussi le boulevard Baille et l’avenue de Toulon.</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : stationnement difficile",
+   "html": [
+    "<p>Comme dans tout le 6e, se garer à Lodi n’est pas simple : rues denses, places rares, stationnement payant. Selon l’INSEE, 45 % des ménages du quartier n’ont pas de voiture, et 35 % disposent d’une place réservée (recensement 2019). Si vous gardez une voiture, cherchez un bien avec garage ou une place à louer.</p>",
+    "<p>En revanche, Lodi est très bien placé pour sortir de la ville : on accède facilement à la rocade L2 et aux autoroutes, à l’A50 vers Aubagne et Toulon, et, par le cours Lieutaud, à l’autoroute Nord.</p>"
+   ]
+  },
+  "green": {
+   "title": "Verdure et mer",
+   "html": [
+    "<p>Le quartier a son espace vert : le jardin de Corinthe, avec ses arbres, ses bancs et son aire de jeux pour enfants. Pour plus de nature, le parc du 26e Centenaire est accessible en quelques minutes.</p>",
+    "<p>Pour la mer, depuis Castellane, le bus 19 descend l’avenue du Prado jusqu’aux plages du Prado.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Selon l’INSEE (recensement 2019), 99 % des logements de Lodi sont des appartements. On y trouve des immeubles anciens de caractère, souvent sans ascenseur, et quelques résidences plus récentes. Les tailles sont variées, du studio au grand appartement familial, avec une majorité de 2 et 3 pièces.</p>"
+  ],
+  "gaps": "Les écarts dépendent de l’étage, de l’état, de l’ascenseur et de la présence d’un extérieur.",
+  "yes": [
+   "vous voulez le centre-ville et le métro à pied, avec des restaurants et des bars à deux pas pour sortir le soir",
+   "vous aimez manger bio et local, chez des artisans engagés et au marché paysan du cours Julien",
+   "vous êtes étudiant ou travaillez à la Timone, à une station de métro",
+   "vous cherchez un quartier plat, pratique au quotidien à tout âge"
+  ],
+  "no": [
+   "vous voulez une maison ou un jardin privé",
+   "vous avez besoin de vous garer facilement",
+   "vous rêvez d’aller à la plage à pied"
+  ],
+  "else": "Dans ce cas, regardez du côté de Vauban, pour ses maisons et ses jardins.",
+  "invest": {
+   "title": "Investir à Lodi",
+   "html": [
+    "<p>Lodi est un quartier recherché par les locataires : étudiants de la Timone, jeunes actifs, couples. Les studios et les 2 pièces s’y louent rapidement, et la proximité du métro reste un argument fort. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Deux points de vigilance : l’état des immeubles anciens (toiture, façade, travaux votés en copropriété) et le DPE, qui conditionne la possibilité de louer. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement à Lodi avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée au 7 rue du Docteur Jean Fiolle, à quelques minutes à pied de Lodi. Vous cherchez à acheter, à louer ou à faire gérer un bien dans le quartier ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous aiderons à trouver la bonne rue pour votre projet.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Lodi est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, pour ceux qui aiment un quartier vivant : métro à pied, commerces de bouche artisanaux, rues à plat, et de nombreux restaurants et bars à deux pas du cours Julien. Le revers : peu d’espaces verts et un stationnement difficile."
+   },
+   {
+    "q": "Où se trouve le quartier Lodi ?",
+    "a": "Dans le 6e arrondissement, autour de la rue de Lodi, entre la place Castellane, le boulevard Baille et l’avenue de Toulon, à côté de Notre-Dame-du-Mont et du cours Julien."
+   },
+   {
+    "q": "Quels transports à Lodi ?",
+    "a": "Le métro M1 à la station Baille, le M2 à Notre-Dame-du-Mont, juste à côté, et les lignes M1, M2 et le tram T3 à Castellane, à quelques minutes à pied. Plusieurs bus desservent le boulevard Baille et l’avenue de Toulon."
+   },
+   {
+    "q": "Y a-t-il des espaces verts à Lodi ?",
+    "a": "Oui, le jardin de Corinthe, avec ses arbres, ses bancs et une aire de jeux pour enfants. Le parc du 26e Centenaire est accessible en quelques minutes."
+   },
+   {
+    "q": "Où se garer à Lodi ?",
+    "a": "C’est difficile : les rues sont denses et les places rares. Selon l’INSEE, seuls 35 % des ménages ont une place réservée. Mieux vaut un bien avec garage ou une place à louer."
+   },
+   {
+    "q": "Quel budget pour acheter à Lodi ?",
+    "price": true,
+    "a": "L’étage, l’ascenseur et l’état font varier les prix."
+   }
+  ]
+ },
+ {
+  "slug": "notre-dame-du-mont",
+  "code": "1320603",
+  "arr": "13006",
+  "name": "Notre-Dame-du-Mont",
+  "at": "à Notre-Dame-du-Mont",
+  "title": "Vivre à Notre-Dame-du-Mont, Marseille 6e : le guide",
+  "description": "Cours Julien, street art, bars, artisans et métro M2 au pied de chez soi : tout savoir pour vivre ou investir à Notre-Dame-du-Mont (Marseille 6e).",
+  "h1": "Vivre à Notre-Dame-du-Mont (Marseille 6e) : le cœur créatif de Marseille",
+  "intro": [
+   "<p>Notre-Dame-du-Mont est le quartier pour ceux qui veulent vivre au cœur de l’animation : le cours Julien, ses escaliers couverts de street art, ses terrasses, ses boutiques de créateurs et le métro au pied de chez soi. C’est un quartier jeune et festif, à dix minutes à pied du Vieux-Port. En contrepartie, il est dense, animé tard le soir, et la voiture n’y a pas sa place. Notre agence, installée à Castellane, vous le présente.</p>"
+  ],
+  "life": [
+   {
+    "title": "Sorties : l’Espace Julien, la salle de concert du quartier",
+    "html": [
+     "<p>Au 39 cours Julien, l’Espace Julien est l’une des salles de spectacle incontournables de Marseille depuis 1988. Avec sa grande salle d’environ 1 000 places et son café-concert, elle accueille toute l’année des concerts de musiques actuelles, du rap au rock en passant par le reggae, l’électro, la pop ou le jazz, ainsi que des spectacles d’humour. Habiter le quartier, c’est rentrer à pied après le concert.</p>",
+     "<p>Envie d’un karaoké ? Allez chez Ida (7 rue Ferdinand-Rey, <a href=\"https://www.instagram.com/chezidarestaurant/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), entre le cours Julien et la place Jean-Jaurès : un petit restaurant familial et joyeux où l’on dîne, puis on chante et on danse en fin de semaine.</p>",
+     "<p>Amateur de bière ? Le coin compte plusieurs petites pépites et même ses propres brasseries. La plus connue, la Brasserie de la Plaine (<a href=\"https://www.instagram.com/bieredelaplaine/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), brasse ses bières artisanales sur place au 49 rue des Trois-Frères-Barthélemy, à deux pas de la place Jean-Jaurès : on y passe pour l’apéro à la boutique, et l’on peut même s’initier au brassage lors de cours le week-end.</p>",
+     "<p>Et le mercredi matin, de 8 h à 13 h, le marché paysan du cours Julien réunit sous les pergolas des producteurs locaux, en grande partie bio.</p>"
+    ]
+   }
+  ],
+  "brief": [
+   [
+    "Ambiance",
+    "Créative, festive et familiale à la fois, autour du cours Julien"
+   ],
+   [
+    "Logements",
+    "Presque uniquement des appartements dans l’ancien, beaucoup de locataires"
+   ],
+   [
+    "Commerces",
+    "Bars, restaurants, boutiques de créateurs, librairies, disquaires, marché paysan du mercredi"
+   ],
+   [
+    "Métro",
+    "M2, station Notre-Dame-du-Mont – Cours Julien"
+   ],
+   [
+    "Voiture",
+    "Stationnement très difficile, parking public du cours Julien, accès à l’autoroute Nord par le cours Lieutaud"
+   ],
+   [
+    "Verdure",
+    "Quartier minéral ; parc du 26e Centenaire (10,5 ha) dans le 10e"
+   ],
+   [
+    "Mer",
+    "Vieux-Port à dix minutes à pied, pas de plage à proximité (accès en bus)"
+   ]
+  ],
+  "mood": {
+   "title": "L’ambiance : le quartier des artistes",
+   "html": [
+    "<p>Le quartier doit son nom à l’église Notre-Dame-du-Mont, sur la place du même nom. Elle s’élève à l’emplacement d’un ancien prieuré du VIe siècle, longtemps le principal lieu de pèlerinage de Marseille, où les marins rescapés d’un naufrage venaient déposer leurs offrandes, avant que Notre-Dame de la Garde ne prenne le relais. Reconstruite en style néoclassique dans les années 1820, l’église a même accueilli Frédéric Chopin, qui y joua de l’orgue en 1839.</p>",
+    "<p>Aujourd’hui, Notre-Dame-du-Mont est le cœur créatif de Marseille. Le cours Julien, ancien « ventre de Marseille » où se tenait le marché aux fruits et légumes jusqu’aux années 1970, est devenu le quartier des artistes et du street art. On flâne entre les fresques, les escaliers colorés, les boutiques de créateurs, les librairies et les disquaires, et l’on termine la journée en terrasse, place Notre-Dame-du-Mont, où se regroupent de nombreux bars et restaurants.</p>",
+    "<p>Selon l’INSEE (recensement 2019), le quartier compte 7 261 habitants. C’est un quartier jeune : seuls 14 % des habitants ont 65 ans ou plus, et 63 % des ménages sont locataires.</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur à Notre-Dame-du-Mont",
+   "intro": [],
+   "items": [
+    {
+     "name": "La Coutellerie de Lodi",
+     "addr": "5 rue de Lodi",
+     "ig": "https://www.instagram.com/coutelleriedelodi/",
+     "text": "L’une des plus anciennes boutiques de Marseille, fondée en 1896 : on y achète ses couteaux et on les y fait affûter ou réparer."
+    },
+    {
+     "name": "L’Art de la Fromagerie",
+     "addr": "20 rue Saint-Michel",
+     "ig": "https://www.instagram.com/lartdelafromagerie/",
+     "text": "L’institution du fromage à Marseille, une maison fondée en 1952 qui travaille en direct avec les producteurs."
+    },
+    {
+     "name": "La Cigogne d’Alsace",
+     "addr": "5 rue de Lodi",
+     "ig": "https://www.instagram.com/lacigognedalsace/",
+     "text": "Autre institution du quartier depuis 1939 : le spécialiste de la choucroute à Marseille, avec ses charcuteries alsaciennes, ses bretzels et son épicerie fine."
+    },
+    {
+     "name": "La boutique atelier Manon Martin",
+     "addr": "19 rue Fontange",
+     "ig": "https://www.instagram.com/manonmartinaccessoires/",
+     "text": "Une très jolie boutique de mode responsable où toutes les créations sont imaginées et fabriquées sur place."
+    },
+    {
+     "name": "Les boutiques de créateurs et de vêtements vintage du cours Julien et des rues voisines ",
+     "text": "Difficile d’en citer une seule, le plaisir est de flâner de l’une à l’autre."
+    }
+   ],
+   "after": [
+    "<p>Côté restaurants, le choix est immense, de la place Notre-Dame-du-Mont au cours Julien, pour toutes les envies et tous les budgets. Notre coup de cœur à l’agence : La Cantinetta (24 cours Julien, <a href=\"https://www.instagram.com/lacantinettamarseille/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), trattoria toujours pleine et pilier du cours Julien, avec son patio à l’arrière pour dîner au frais aux beaux jours, ses pâtes fraîches maison et ses fameuses scaloppine. Pensez à réserver.</p>"
+   ]
+  },
+  "transport": {
+   "title": "Transports : le métro au cœur du quartier",
+   "html": [
+    "<p>La station Notre-Dame-du-Mont – Cours Julien (M2) est au centre du quartier : elle mène en quelques minutes à Castellane, à Noailles, à la gare Saint-Charles et à la Joliette. Le Vieux-Port est à une dizaine de minutes à pied, et plusieurs bus desservent le quartier.</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : à éviter au quotidien",
+   "html": [
+    "<p>À Notre-Dame-du-Mont, on se passe facilement de voiture. Selon l’INSEE, 55 % des ménages n’en ont pas, et seuls 21 % disposent d’une place réservée (recensement 2019). Si vous en gardez une, le parking public souterrain du cours Julien (630 places) ou une place à louer sont les solutions les plus sûres.</p>",
+    "<p>Pour sortir de la ville, le cours Lieutaud mène rapidement à l’autoroute Nord.</p>"
+   ]
+  },
+  "green": {
+   "title": "Verdure et mer",
+   "html": [
+    "<p>Notre-Dame-du-Mont est un quartier minéral : les espaces verts y sont rares, et la vie se passe dans la rue et sur les places. Pour une vraie bouffée de verdure, direction le parc du 26e Centenaire, dans le 10e : 10,5 hectares aménagés sur l’ancienne gare du Prado, avec près de 1 500 arbres, des jardins thématiques, des aires de jeux et un skatepark.</p>",
+    "<p>Côté mer, on descend à pied jusqu’au Vieux-Port en une dizaine de minutes, mais il n’y a pas de plage avant : pour se baigner, il faut prendre le bus, comme le 83 qui longe la Corniche jusqu’aux plages.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Selon l’INSEE (recensement 2019), 98 % des logements sont des appartements, surtout dans des immeubles anciens, souvent sans ascenseur. On y trouve beaucoup de petites surfaces : près de la moitié des résidences principales sont des studios ou des 2 pièces (45 %), à côté de 3 pièces et de quelques grands appartements.</p>"
+  ],
+  "gaps": "Les écarts dépendent de l’étage, de l’état, du calme de la rue et de la présence d’un extérieur.",
+  "yes": [
+   "vous aimez la vie de quartier, les terrasses et sortir le soir à pied",
+   "vous êtes attiré par la scène artistique, le street art et les boutiques de créateurs",
+   "vous vivez sans voiture et voulez le métro au pied de chez vous",
+   "vous êtes étudiant ou jeune actif et cherchez un premier logement en plein centre"
+  ],
+  "no": [
+   "vous recherchez le calme absolu le soir",
+   "vous avez besoin d’une voiture au quotidien",
+   "vous voulez un jardin ou une maison"
+  ],
+  "else": "Dans ce cas, regardez du côté de Lodi, tout proche mais plus résidentiel, ou de Vauban pour ses maisons.",
+  "invest": {
+   "title": "Investir à Notre-Dame-du-Mont",
+   "html": [
+    "<p>Avec une majorité de locataires et une forte demande d’étudiants et de jeunes actifs, Notre-Dame-du-Mont est un quartier très recherché à la location. Les studios et 2 pièces s’y louent rapidement. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Trois points de vigilance : l’état des immeubles anciens, le DPE, qui conditionne la possibilité de louer, et l’exposition au bruit des rues les plus animées. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement à Notre-Dame-du-Mont avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée au 7 rue du Docteur Jean Fiolle, à quelques minutes à pied. Vous cherchez à acheter, à louer ou à faire gérer un bien dans le quartier ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous aiderons à trouver la rue qui correspond à votre rythme de vie.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Notre-Dame-du-Mont est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, si vous aimez l’animation : cours Julien, terrasses, scène artistique et métro au pied de chez vous. C’est en revanche un quartier dense et animé tard le soir, moins adapté si vous cherchez le calme."
+   },
+   {
+    "q": "D’où vient le nom Notre-Dame-du-Mont ?",
+    "a": "De l’église Notre-Dame-du-Mont, sur la place du même nom, bâtie à l’emplacement d’un ancien prieuré du VIe siècle qui fut longtemps le principal lieu de pèlerinage de Marseille."
+   },
+   {
+    "q": "Quel métro à Notre-Dame-du-Mont ?",
+    "a": "La ligne M2, station Notre-Dame-du-Mont – Cours Julien, au cœur du quartier. Elle rejoint Castellane, Noailles, la gare Saint-Charles et la Joliette en quelques minutes."
+   },
+   {
+    "q": "Peut-on vivre sans voiture à Notre-Dame-du-Mont ?",
+    "a": "Oui, c’est même le choix de la majorité : selon l’INSEE, 55 % des ménages du quartier n’ont pas de voiture. Métro, commerces et Vieux-Port sont à pied."
+   },
+   {
+    "q": "Quel budget pour acheter à Notre-Dame-du-Mont ?",
+    "price": true,
+    "a": "L’étage, l’état et le calme de la rue font varier les prix."
+   }
+  ]
+ },
+ {
+  "slug": "palais-de-justice",
+  "code": "1320604",
+  "arr": "13006",
+  "name": "Palais de Justice",
+  "at": "au Palais de Justice",
+  "title": "Vivre au Palais de Justice, Marseille 6e : chic et central",
+  "description": "Entre Vieux-Port et colline Puget, tables gourmandes, rue Grignan et métro à pied : tout savoir pour vivre ou investir au Palais de Justice (Marseille 6e).",
+  "h1": "Vivre au Palais de Justice (Marseille 6e) : le chic discret au-dessus du Vieux-Port",
+  "intro": [
+   "<p>Le Palais de Justice est le quartier pour ceux qui veulent le centre-ville en version élégante et plus calme : de beaux immeubles, de très bonnes tables, la rue Grignan et ses boutiques, le Vieux-Port en contrebas et le plus ancien jardin public de Marseille juste au-dessus. C’est un quartier résidentiel et plutôt aisé, où l’on vit à pied. En contrepartie, la voiture y reste compliquée et les prix sont parmi les plus élevés du 6e. Notre agence, installée à Castellane, vous le présente.</p>"
+  ],
+  "life": [],
+  "brief": [
+   [
+    "Ambiance",
+    "Bourgeoise, calme et gourmande, entre le Vieux-Port et la colline Puget"
+   ],
+   [
+    "Logements",
+    "Presque uniquement des appartements, beaucoup de 3 pièces et de grandes surfaces"
+   ],
+   [
+    "Commerces",
+    "Tables gourmandes, pâtisserie Depuichaffray, boutiques de déco rue Grignan, librairie manga"
+   ],
+   [
+    "Transports",
+    "Métro M1 (Vieux-Port, Estrangin-Préfecture), tram T3, bus 81"
+   ],
+   [
+    "Voiture",
+    "Stationnement difficile, parking souterrain place Monthyon, tunnel Prado-Carénage vers les autoroutes Nord et Est"
+   ],
+   [
+    "Verdure",
+    "Jardin de la colline Puget, le plus ancien jardin public de Marseille"
+   ],
+   [
+    "Mer",
+    "Vieux-Port à deux pas, pas de plage à proximité (accès en bus)"
+   ]
+  ],
+  "mood": {
+   "title": "L’ambiance : le centre-ville côté chic",
+   "html": [
+    "<p>Le quartier doit son nom au Palais de Justice, dit aussi palais Monthyon, l’œuvre de l’architecte Auguste Martin. Il a été bâti entre 1856 et 1862 sur des terrains qui appartenaient à l’Arsenal des galères, pour remplacer l’ancien palais de la place Daviel, devenu trop petit. La place Monthyon, avec ses grands bassins ombragés, porte le nom de Jean-Baptiste de Montyon, intendant de Provence au XVIIIe siècle.</p>",
+    "<p>À deux pas du Vieux-Port, le quartier mêle beaux immeubles bourgeois, rues commerçantes et petites rues calmes. Le cours Pierre Puget, avec ses grands immeubles bourgeois et ses façades en pierre de taille, en est la vitrine. On y descend au Vieux-Port en quelques minutes, on y fait ses courses rue Grignan, et le cours Pierre Puget monte jusqu’à la colline du même nom.</p>",
+    "<p>Selon l’INSEE (recensement 2019), le quartier compte 5 391 habitants. La population est plutôt aisée et diplômée : 38 % des actifs sont cadres, et près des deux tiers des adultes ont fait des études supérieures.</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur au Palais de Justice",
+   "intro": [],
+   "items": [
+    {
+     "name": "Ourea",
+     "addr": "72 rue de la Paix-Marcel-Paul",
+     "ig": "https://www.instagram.com/ourea_restaurant/",
+     "text": "Le bistrot de poche de Matthieu Roche et Camille Fromont, cité au guide Michelin, une cuisine provençale et locavore, avec du poisson en direct du port, et une très jolie carte de vins."
+    },
+    {
+     "name": "Dame Jeanne",
+     "addr": "86 rue Grignan",
+     "ig": "https://www.instagram.com/restaurantdamejeanne/",
+     "text": "La table gastronomique du chef Samy Leroy et du pâtissier Ohannes Kachichian, un bistrot chic au-dessus du Vieux-Port."
+    },
+    {
+     "name": "Le Jardin Montgrand",
+     "addr": "35 rue Montgrand",
+     "ig": "https://www.instagram.com/maisonmontgrand_jardin/",
+     "text": "Une table contemporaine dans un hôtel particulier du XVIIIe siècle, avec un jardin de plus de 400 m² caché de la rue."
+    },
+    {
+     "name": "La pâtisserie Depuichaffray",
+     "addr": "66 rue Grignan",
+     "ig": "https://www.instagram.com/sylvaindepuichaffray/",
+     "text": "L’incontournable du quartier : ouverte en 2004 par Sylvain Depuichaffray, formé chez Pierre Hermé, elle revisite les classiques et invente des créations de saison."
+    },
+    {
+     "name": "Le centre ió",
+     "addr": "77 cours Pierre Puget",
+     "ig": "https://www.instagram.com/jesuisio/",
+     "text": "Un super centre de sport et de bien-être en plein centre-ville, avec yoga, pilates, danse, boxe et massages."
+    },
+    {
+     "name": "Tsundoku",
+     "addr": "49 cours Pierre Puget",
+     "ig": "https://www.instagram.com/tsundoku_marseille/",
+     "text": "Le paradis des fans de manga, la plus grande librairie de mangas du Sud-Est, une librairie de plus de 300 m² avec plus de 15 000 références, neuves et d’occasion."
+    },
+    {
+     "name": "Les jolies boutiques de déco de la rue Grignan et de la place de la Corderie",
+     "ig": "https://www.instagram.com/ambiancesetmatieres/",
+     "text": "Ambiances et Matières, avec deux boutiques dans le quartier, place de la Corderie et rue Grignan, pour le mobilier, les luminaires et les idées cadeaux ; le Labo Life Store (<a href=\"https://www.instagram.com/labo_lifestore/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), au 5 place de la Corderie, où design et vintage se rencontrent ; Issima (<a href=\"https://www.instagram.com/issima_design/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), au 88 rue Grignan, pour les meubles design ; et L’Âne Bleu (<a href=\"https://www.instagram.com/lanebleu/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), au 46 rue Breteuil, une institution de la déco marseillaise."
+    },
+    {
+     "name": "Ressource",
+     "ig": "https://www.instagram.com/ressource_peintures/",
+     "text": "Le fameux marchand de couleurs, au 88 rue Grignan : l’adresse où l’on vient chercher des peintures aux couleurs sublimes pour sa déco."
+    }
+   ],
+   "after": []
+  },
+  "green": {
+   "title": "Verdure et mer",
+   "html": [
+    "<p>Au bout du cours Pierre Puget, le jardin de la colline Puget est le plus ancien jardin public de Marseille : il a été imaginé en 1801, sur le prolongement de la promenade créée à l’emplacement des anciens remparts. Cascades, grottes, escaliers en pierre et, tout en haut, une vue superbe sur la ville et la mer.</p>",
+    "<p>En haut du jardin, le restaurant <strong>Sépia</strong> (2 rue Vauvenargues, <a href=\"https://www.instagram.com/sepia13007/\" target=\"_blank\" rel=\"noopener\">Instagram</a>) offre une vue à couper le souffle sur Marseille et la mer. Le chef Paul Langlère y signe une cuisine méditerranéenne instinctive, saluée par le guide Michelin et le Gault&amp;Millau.</p>",
+    "<p>Côté mer, le Vieux-Port est à deux pas, mais il n’y a pas de plage avant : pour se baigner, il faut prendre le bus, comme le 83 qui longe la Corniche.</p>"
+   ]
+  },
+  "transport": {
+   "title": "Transports : tout à pied, ou presque",
+   "html": [
+    "<p>Le métro M1 s’arrête aux stations Vieux-Port et Estrangin-Préfecture, toutes deux à quelques minutes à pied. Le tram T3 dessert la rue de Rome, et le bus 81 passe place Monthyon. Le Vieux-Port, la rue de Rome et la Canebière se rejoignent à pied.</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : un peu plus facile qu’ailleurs dans le centre",
+   "html": [
+    "<p>Le stationnement reste difficile, mais le quartier est un peu mieux loti que Préfecture ou Notre-Dame-du-Mont : selon l’INSEE (recensement 2019), 29 % des ménages disposent d’une place réservée, et 35 % n’ont pas de voiture. Un parking souterrain se trouve sous la place Monthyon. Pour sortir de la ville, l’accès est rapide : le tunnel Prado-Carénage, qui passe sous le quartier, mène en quelques minutes à l’autoroute Nord comme à l’autoroute Est.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Selon l’INSEE (recensement 2019), 96 % des logements sont des appartements, souvent dans de beaux immeubles bourgeois, comme ceux du cours Pierre Puget. Le quartier compte surtout des logements familiaux : 37 % des résidences principales sont des 3 pièces, et près d’un tiers (31 %) ont 4 pièces ou plus. Les propriétaires y sont nombreux pour le centre-ville : 44 %.</p>"
+  ],
+  "gaps": "Les écarts dépendent de l’immeuble, de l’étage, de la vue et de la présence d’un ascenseur ou d’un extérieur.",
+  "yes": [
+   "vous voulez un appartement de caractère en plein centre, avec le Vieux-Port à pied",
+   "vous aimez les bonnes tables, les belles boutiques et les pâtisseries d’exception",
+   "vous cherchez un quartier central mais plus calme que le cours Julien ou Noailles",
+   "vous voulez un jardin et une vue sur la mer à quelques minutes de chez vous"
+  ],
+  "no": [
+   "vous avez besoin de vous garer facilement tous les jours",
+   "vous cherchez un petit budget",
+   "vous voulez une maison avec jardin"
+  ],
+  "else": "Dans ce cas, regardez du côté de Vauban pour ses maisons, ou de Notre-Dame-du-Mont et Lodi pour des prix plus accessibles.",
+  "invest": {
+   "title": "Investir au Palais de Justice",
+   "html": [
+    "<p>Quartier recherché, central et plutôt aisé, le Palais de Justice attire une clientèle de cadres, de professions juridiques et de familles. Les grands appartements bourgeois s’y louent bien, et les petites surfaces trouvent preneur auprès des jeunes actifs. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Trois points de vigilance : l’état des immeubles anciens et de leurs parties communes, le DPE, qui conditionne la possibilité de louer, et le prix d’achat, élevé, qui pèse sur la rentabilité. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement au Palais de Justice avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée au 7 rue du Docteur Jean Fiolle, à quelques minutes. Vous cherchez à acheter, à louer ou à faire gérer un bien dans le quartier ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous aiderons à trouver la rue qui correspond à votre rythme de vie.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Le Palais de Justice est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, si vous cherchez un centre-ville élégant et plus calme : beaux immeubles, bonnes tables, rue Grignan, Vieux-Port et jardin de la colline Puget à pied. Les prix sont en revanche parmi les plus élevés du 6e."
+   },
+   {
+    "q": "D’où vient le nom du quartier ?",
+    "a": "Du Palais de Justice, ou palais Monthyon, construit entre 1856 et 1862 par l’architecte Auguste Martin sur la place Monthyon."
+   },
+   {
+    "q": "Y a-t-il un parc près du Palais de Justice ?",
+    "a": "Oui : le jardin de la colline Puget, au bout du cours Pierre Puget, est le plus ancien jardin public de Marseille, avec une très belle vue sur la ville et la mer."
+   },
+   {
+    "q": "Quel métro au Palais de Justice ?",
+    "a": "La ligne M1, aux stations Vieux-Port et Estrangin-Préfecture, à quelques minutes à pied. Le tram T3 passe rue de Rome."
+   },
+   {
+    "q": "Quel budget pour acheter au Palais de Justice ?",
+    "price": true,
+    "a": "L’immeuble, l’étage et la vue font varier les prix."
+   }
+  ]
+ },
+ {
+  "slug": "prefecture",
+  "code": "1320605",
+  "arr": "13006",
+  "name": "Préfecture",
+  "at": "à Préfecture",
+  "title": "Quartier Préfecture, Marseille 6e : vivre côté antiquaires",
+  "description": "Rue Edmond-Rostand, antiquaires, boutiques déco, métro Estrangin et Vieux-Port à pied : tout savoir pour vivre ou investir à Préfecture (Marseille 6e).",
+  "h1": "Vivre à Préfecture (Marseille 6e) : le centre-ville côté antiquaires",
+  "intro": [
+   "<p>Préfecture est un petit quartier très bien placé : entre Castellane, Noailles et le Vieux-Port, à deux pas du cours Julien et de Notre-Dame-du-Mont. On y vit au cœur du centre-ville, avec le métro, les commerces et le port à pied, et l’on y trouve une petite rue commerçante bien sympathique, la rue Edmond-Rostand, avec ses antiquaires, ses boutiques de déco et ses concept stores. En contrepartie, la voiture y est difficile et les espaces verts rares. Notre agence, installée à Castellane, vous le présente.</p>"
+  ],
+  "life": [],
+  "brief": [
+   [
+    "Ambiance",
+    "Centrale, commerçante et chic, autour de la préfecture et de la rue Edmond-Rostand"
+   ],
+   [
+    "Logements",
+    "Presque uniquement des appartements : beaux appartements bourgeois et nombreuses petites surfaces"
+   ],
+   [
+    "Commerces",
+    "Galeries, boutiques de déco et de luminaires, concept stores, quelques antiquaires, boulangerie Pain Salvator"
+   ],
+   [
+    "Métro et tram",
+    "M1 Estrangin-Préfecture, M1 et M2 Castellane, tram T3 Place de Rome"
+   ],
+   [
+    "Voiture",
+    "Stationnement difficile, peu de places réservées"
+   ],
+   [
+    "Verdure",
+    "Esplanade arborée de la place Félix-Baret, peu d’espaces verts"
+   ],
+   [
+    "Mer",
+    "Vieux-Port à moins de 15 minutes à pied, pas de plage à proximité (accès en bus)"
+   ]
+  ],
+  "mood": {
+   "title": "L’ambiance : le centre-ville, version antiquaires",
+   "html": [
+    "<p>Le quartier doit son nom à la préfecture des Bouches-du-Rhône, l’imposant édifice néoclassique dont la construction a commencé en 1862. Elle est mise en valeur par une grande esplanade arborée, la place Félix-Baret, qui s’appelait autrefois place Saint-Ferréol.</p>",
+    "<p>Autour, Préfecture est un quartier central et commerçant, discret et plutôt résidentiel une fois les bureaux fermés. Sa rue la plus attachante est la rue Edmond-Rostand : l’auteur de <em>Cyrano de Bergerac</em> y est né, au n° 14, le 1er avril 1868. Une arche en fer forgé marque l’entrée du quartier des Antiquaires, installé ici depuis les années 1950. Le nom est resté, mais les antiquaires se font plus rares : la rue vit aujourd’hui surtout de ses galeries et de ses jolies petites boutiques de déco, de luminaires, de mode et de créateurs. On y croise aussi une petite église inattendue, Saint-Nicolas-de-Myre (19 rue Edmond-Rostand), avec ses airs de temple grec.</p>",
+    "<p>Selon l’INSEE (recensement 2019), Préfecture compte 3 507 habitants. C’est un quartier jeune et actif : 13 % des habitants ont entre 18 et 24 ans, et un tiers des actifs sont cadres.</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur à Préfecture",
+   "intro": [],
+   "items": [
+    {
+     "name": "Le Pain Salvator",
+     "addr": "32 boulevard Louis-Salvator",
+     "ig": "https://www.instagram.com/painsalvator.scop/",
+     "text": "La boulangerie-café qui a fait connaître le boulevard : première boulangerie 100 % bio de Marseille à son ouverture en 2019, avec ses pains au levain naturel, ses brioches et sa grande table pour prendre un café."
+    },
+    {
+     "name": "Oh Faon !",
+     "addr": "6 rue Edmond-Rostand",
+     "ig": "https://www.instagram.com/oh_faon/",
+     "text": "Une adresse incontournable pour les intolérants au lactose et au gluten : une pâtisserie artisanale 100 % végétale et salon de thé, avec entremets, tartes, cakes et cookies sans lactose et de nombreuses options sans gluten, très, très bons."
+    },
+    {
+     "name": "Studio 19",
+     "addr": "3 rue Edmond-Rostand",
+     "ig": "https://www.instagram.com/studio19marseille/",
+     "text": "Pour le mobilier vintage et contemporain et une large collection de luminaires."
+    },
+    {
+     "name": "Bulle",
+     "addr": "21 bis rue Edmond-Rostand",
+     "url": "https://bulle-decoration.com",
+     "ig": "https://www.instagram.com/bullemarseille/",
+     "text": "Pour le linge de maison et la décoration."
+    },
+    {
+     "name": "AD Interior",
+     "addr": "14 rue Edmond-Rostand",
+     "url": "https://www.adinterior.fr",
+     "ig": "https://www.instagram.com/adinterior/",
+     "text": "Showroom de mobilier contemporain et d’architecture d’intérieur."
+    },
+    {
+     "name": "Le showroom Margaux Keller Collections",
+     "addr": "9 rue Saint-Jacques",
+     "ig": "https://www.instagram.com/margauxkellercollections/",
+     "text": "La designer marseillaise, passée par l’agence de Philippe Starck et qui a créé des flacons de parfum pour Cartier ou Yves Saint Laurent, y présente ses collections de mobilier, de luminaires et d’objets, fabriqués par des artisans."
+    },
+    {
+     "name": "Chez Laurette",
+     "addr": "16 rue Edmond-Rostand",
+     "url": "https://chez-laurette.com",
+     "ig": "https://www.instagram.com/chezlaurette_conceptstore/",
+     "text": "Concept store dédié au made in France, avec vêtements, accessoires, objets déco et l’atelier de la créatrice."
+    },
+    {
+     "name": "Le Diable Méridien",
+     "addr": "8 rue Edmond-Rostand",
+     "url": "https://www.lediablemeridien.com",
+     "ig": "https://www.instagram.com/lediablemeridien/",
+     "text": "Boutique de vêtements et d’objets insolites installée dans le quartier depuis 2006."
+    },
+    {
+     "name": "Crush",
+     "addr": "7 rue Edmond-Rostand",
+     "ig": "https://www.instagram.com/crush.concept.store/",
+     "text": "Concept store marseillais qui mêle mode, maison et librairie."
+    },
+    {
+     "name": "Mademoiselle",
+     "addr": "27 rue Sylvabelle",
+     "ig": "https://www.instagram.com/mademoiselle_marseille/",
+     "text": "Concept store mode et beauté pour femmes : prêt-à-porter, bijoux de créateurs, chaussures, accessoires, et un coin beauté pour les soins et la manucure."
+    },
+    {
+     "name": "La cordonnerie Aram",
+     "addr": "27 rue Saint-Jacques",
+     "ig": "https://www.instagram.com/cordonneriearam/",
+     "text": "L’un des meilleurs cordonniers de Marseille."
+    },
+    {
+     "name": "Les galeries et les derniers antiquaires de la rue Edmond-Rostand",
+     "text": "À découvrir en flânant."
+    }
+   ],
+   "after": [
+    "<p>Côté restaurants, la rue Edmond-Rostand et ses abords offrent un joli choix : pâtes fraîches chez Al Dente (10 rue Edmond-Rostand), tapas à La Pequeña Boqueria (n° 18) ou cuisine traditionnelle au Rosemonde (n° 26). Pour le déjeuner en semaine, <a href=\"https://dwish.fr\" target=\"_blank\" rel=\"noopener\">Dwish</a> (2 rue Edmond-Rostand, <a href=\"https://www.instagram.com/dwish.marseille/\" target=\"_blank\" rel=\"noopener\">Instagram</a>) redonne ses lettres de noblesse au sandwich, avec de bons produits et une démarche zéro plastique.</p>"
+   ]
+  },
+  "transport": {
+   "title": "Transports : le centre-ville à pied",
+   "html": [
+    "<p>Le quartier est très bien desservi : métro M1 à la station Estrangin-Préfecture, métros M1 et M2 à Castellane, tram T3 à l’arrêt Place de Rome, et plusieurs bus (41, 54, 81). L’Opéra, le Vieux-Port, la Canebière et le musée d’Histoire de Marseille sont à moins de 15 minutes à pied, et Noailles, le cours Julien et Castellane encore plus près.</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : difficile au quotidien",
+   "html": [
+    "<p>Comme dans tout le centre-ville, la voiture est une contrainte. Selon l’INSEE (recensement 2019), 61 % des ménages n’en ont pas, et seuls 18 % disposent d’une place de stationnement réservée. Si vous gardez une voiture, une place de parking à louer ou un parking public payant sont les solutions les plus sûres.</p>"
+   ]
+  },
+  "green": {
+   "title": "Verdure et mer",
+   "html": [
+    "<p>Préfecture est un quartier très minéral. La grande esplanade arborée de la place Félix-Baret apporte un peu d’ombre, mais pour un vrai parc, il faut sortir du quartier.</p>",
+    "<p>Côté mer, le Vieux-Port est à moins de 15 minutes à pied, mais il n’y a pas de plage avant : pour se baigner, il faut prendre le bus, comme le 83 qui longe la Corniche depuis le Vieux-Port.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Selon l’INSEE (recensement 2019), 96 % des logements sont des appartements. Préfecture est un quartier où l’on trouve de beaux appartements bourgeois, dans des immeubles anciens de caractère : hauts plafonds, moulures, parquets et belles surfaces, 20 % des résidences principales comptant 4 pièces ou plus. À côté, les petites surfaces restent nombreuses : plus de la moitié des résidences principales sont des studios ou des 2 pièces (55 %). 69 % des ménages sont locataires.</p>"
+  ],
+  "gaps": "Les écarts dépendent de l’immeuble, de l’étage, de l’état et de la luminosité, certaines rues étant assez étroites.",
+  "yes": [
+   "vous voulez vivre en plein centre-ville, avec le Vieux-Port, Castellane et le cours Julien à pied",
+   "vous cherchez un bel appartement bourgeois dans l’ancien",
+   "vous aimez la déco, les galeries et les petites boutiques indépendantes",
+   "vous vivez sans voiture et voulez le métro et le tram à proximité",
+   "vous êtes étudiant ou jeune actif et cherchez un studio ou un 2 pièces bien placé"
+  ],
+  "no": [
+   "vous avez besoin d’une voiture au quotidien",
+   "vous cherchez de la verdure ou un jardin",
+   "vous voulez un quartier très animé le soir"
+  ],
+  "else": "Dans ce cas, regardez du côté de Vauban pour ses maisons et son calme, ou de Notre-Dame-du-Mont pour l’animation.",
+  "invest": {
+   "title": "Investir à Préfecture",
+   "html": [
+    "<p>Avec une large majorité de locataires, beaucoup de petites surfaces et une position centrale, Préfecture attire étudiants, jeunes actifs et salariés du centre-ville. Les studios et 2 pièces bien placés se louent rapidement. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Trois points de vigilance : l’état des immeubles anciens et de leurs parties communes, le DPE, qui conditionne la possibilité de louer, et la luminosité des appartements dans les rues étroites. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement à Préfecture avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée au 7 rue du Docteur Jean Fiolle, à quelques minutes à pied. Vous cherchez à acheter, à louer ou à faire gérer un bien dans le quartier ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous aiderons à trouver la rue qui correspond à votre rythme de vie.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Préfecture est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, si vous voulez vivre en plein centre-ville : métro, commerces, Vieux-Port et Castellane à pied, et la rue Edmond-Rostand pour ses galeries et ses boutiques. C’est en revanche un quartier très minéral, où la voiture est difficile."
+   },
+   {
+    "q": "D’où vient le nom du quartier Préfecture ?",
+    "a": "De la préfecture des Bouches-du-Rhône, l’édifice néoclassique dont la construction a commencé en 1862, place Félix-Baret."
+   },
+   {
+    "q": "Où se trouve le quartier des Antiquaires à Marseille ?",
+    "a": "Rue Edmond-Rostand, entre le boulevard Paul-Peytral et le boulevard Périer, à cheval sur le 6e et le 8e arrondissement. Une arche en fer forgé en marque l’entrée."
+   },
+   {
+    "q": "Quel métro à Préfecture ?",
+    "a": "La ligne M1, station Estrangin-Préfecture, et les lignes M1 et M2 à Castellane, tout proche. Le tram T3 s’arrête place de Rome."
+   },
+   {
+    "q": "Peut-on vivre sans voiture à Préfecture ?",
+    "a": "Oui, c’est même le cas de la majorité : selon l’INSEE, 61 % des ménages du quartier n’ont pas de voiture."
+   },
+   {
+    "q": "Quel budget pour acheter à Préfecture ?",
+    "price": true,
+    "a": "L’immeuble, l’étage, l’état et la luminosité font varier les prix."
+   }
+  ]
+ },
+ {
+  "slug": "vauban",
+  "code": "1320606",
+  "arr": "13006",
+  "name": "Vauban",
+  "at": "à Vauban",
+  "title": "Vivre à Vauban, Marseille 6e : le village de la Bonne Mère",
+  "description": "Ruelles, maisons de ville, boulangeries artisanales et vue sur la Bonne Mère : tout savoir pour vivre ou investir à Vauban (Marseille 6e).",
+  "h1": "Vivre à Vauban (Marseille 6e) : un village au pied de Notre-Dame de la Garde",
+  "intro": [
+   "<p>Vauban est le quartier pour ceux qui veulent un esprit village en plein Marseille : des ruelles en pente, des maisons de ville, des commerçants qu’on connaît et la Bonne Mère au-dessus des toits. Très typique, avec la basilique à quelques minutes et la mer accessible à pied, c’est un quartier très recherché. En contrepartie, ça grimpe, il n’y a pas de métro dans le quartier et la voiture y est peu pratique. Notre agence est installée juste en contrebas, à Castellane : voici comment nous présentons Vauban à nos clients.</p>"
+  ],
+  "life": [
+   {
+    "title": "Sorties et culture : la Cômerie, le tiers-lieu du quartier",
+    "html": [
+     "<p>Au cœur du parc des Sœurs Franciscaines, l’ancien couvent de la Cômerie, au sommet de la rue Breteuil (174 rue Breteuil, <a href=\"https://www.instagram.com/la_comerie/\" target=\"_blank\" rel=\"noopener\">Instagram</a>), est devenu un lieu culturel ouvert à tous. La Ville de Marseille et la mairie de secteur en ont confié l’animation à l’association Yes We Camp, qui en a fait un tiers-lieu participatif.</p>",
+     "<p>Chaque mois, la Cômerie propose un programme de rencontres mêlant pratiques artistiques, initiatives solidaires et moments festifs :</p>",
+     "<ul><li><strong>lecture et poésie</strong> : scènes de lecture et de performance où des auteurs partagent leurs textes, suivies d’une scène ouverte au public, lectures théâtralisées ;</li><li><strong>danse et musique</strong> : bals, comme le bal blues avec initiation à la danse, concerts, chorale et DJ sets ;</li><li><strong>arts et ateliers</strong> : expositions, ateliers réguliers comme la céramique, festivals de création contemporaine, cinéma ;</li><li><strong>vie de quartier</strong> : rencontres et débats, soirées thématiques, moments d’entraide entre parents et entre générations, et la possibilité de s’y investir comme bénévole.</li></ul>",
+     "<p>Un vrai atout pour les familles comme pour les curieux : tout se passe à quelques minutes à pied, dans le parc. Le programme est publié chaque mois sur le compte Instagram du lieu.</p>"
+    ]
+   }
+  ],
+  "brief": [
+   [
+    "Ambiance",
+    "Village, calme et familial, très attaché à ses commerçants"
+   ],
+   [
+    "Logements",
+    "Surtout des appartements, mais aussi des maisons de ville, rares en centre-ville"
+   ],
+   [
+    "Commerces",
+    "Boulangeries artisanales, pâtisseries, épiceries et boutiques autour du boulevard Vauban et du boulevard Notre-Dame"
+   ],
+   [
+    "Transports",
+    "Bus ; métro et tram en contrebas, à Castellane et Estrangin-Préfecture"
+   ],
+   [
+    "Voiture",
+    "Rues étroites et en pente, stationnement très difficile"
+   ],
+   [
+    "Verdure",
+    "Parc des Sœurs Franciscaines et parc de la Cômerie, jardins privés, vues dégagées"
+   ],
+   [
+    "Mer",
+    "La Corniche à 20-25 minutes à pied, au niveau de la plage du Prophète"
+   ]
+  ],
+  "mood": {
+   "title": "L’ambiance : un village perché sous la Bonne Mère",
+   "html": [
+    "<p>Vauban grimpe sur la colline de la Garde, depuis la place Castellane jusqu’à la basilique Notre-Dame de la Garde, le monument le plus visité de Marseille. Depuis le cœur du quartier, on y monte à pied en une dizaine de minutes. Ici, on vit à l’ombre de la Bonne Mère : elle apparaît au détour des rues, et les escaliers de la montée Notre-Dame relient le quartier au sanctuaire.</p>",
+    "<p>Le quartier porte le nom de Vauban, le célèbre ingénieur militaire de Louis XIV, qui a travaillé aux fortifications de Marseille. L’ancien « quartier ouvrier » a gardé son âme. Le cœur bat place Valère Bernard, au croisement du boulevard Vauban et du boulevard Notre-Dame, entouré de petits commerces et d’immeubles trois-fenêtres. Les grilles de nombreuses boutiques sont peintes par le street-artiste Franck Conte, grand supporter de l’OM. Les noms de rues racontent aussi l’histoire du quartier : rue de la Guadeloupe, de la Martinique, de la Guinée…</p>",
+    "<p>Selon l’INSEE (recensement 2019), Vauban compte 9 967 habitants. C’est un quartier de propriétaires plus que ses voisins : 46 % des ménages possèdent leur logement, contre 52 % de locataires.</p>"
+   ]
+  },
+  "places": {
+   "title": "Nos adresses coup de cœur à Vauban",
+   "intro": [
+    "<p>Le boulevard Vauban concentre une belle série de commerces indépendants, de ceux qui donnent envie de faire ses courses à pied :</p>"
+   ],
+   "items": [
+    {
+     "name": "Pompe",
+     "addr": "84 boulevard Vauban",
+     "ig": "https://www.instagram.com/pompeboulangerie/",
+     "text": "La boulangerie dédiée à la pompe à l’huile, la brioche à l’huile d’olive des treize desserts de Noël, proposée ici toute l’année. On s’y pose dans un cadre très sympa, avec une terrasse, pour un brunch ou un déjeuner simple."
+    },
+    {
+     "name": "Graine de Vanille",
+     "addr": "94 boulevard Vauban",
+     "text": "Pour ses pâtisseries succulentes et son décor chaleureux."
+    },
+    {
+     "name": "Casa Bohème",
+     "ig": "https://www.instagram.com/casabohemeshop/",
+     "text": "Une boutique de décoration bohème très colorée, pleine d’artisanat marocain et de tapis berbères.",
+     "addr": "104 boulevard Vauban"
+    },
+    {
+     "name": "Coucagne",
+     "addr": "20 rue de la Guadeloupe",
+     "ig": "https://www.instagram.com/coucagne_boulangerie/",
+     "text": "Une boulangerie de quartier aux merveilleux pains au levain naturel, à base de farines bio et anciennes comme le petit épeautre."
+    }
+   ],
+   "after": []
+  },
+  "transport": {
+   "title": "Transports : à pied, en bus, et le métro en contrebas",
+   "html": [
+    "<p>Vauban n’a pas de station de métro. Les habitants descendent à pied vers Castellane (métro M1 et M2, tram T3) ou vers Estrangin-Préfecture (M1), à une dizaine de minutes selon le point de départ. Au retour, il faut remonter la colline, parfois par des escaliers. Plusieurs lignes de bus desservent le quartier, dont le 49, et le 60 qui monte du Vieux-Port à Notre-Dame de la Garde.</p>",
+    "<p>Un conseil : visitez le logement à pied depuis le métro. Dans un quartier en pente, quelques rues de plus ou de moins changent beaucoup le quotidien.</p>"
+   ]
+  },
+  "car": {
+   "title": "En voiture : à réserver à ceux qui ont un garage",
+   "html": [
+    "<p>Se garer à Vauban est très difficile : c’est le vrai point faible du quartier. Les rues sont étroites, en pente et souvent en sens unique, et les places en voirie sont rares. Selon l’INSEE, seuls 34 % des ménages disposent d’une place de stationnement réservée, et 38 % n’ont pas de voiture (recensement 2019). Si vous gardez une voiture, privilégiez un bien avec garage ou une place à louer à proximité.</p>",
+    "<p>Pour sortir de Marseille, les accès au tunnel Prado-Carénage et à l’autoroute A50 vers Aubagne et Toulon sont rapides, par Castellane et le Prado.</p>"
+   ]
+  },
+  "green": {
+   "title": "Verdure, vue et mer",
+   "html": [
+    "<p>Vauban est l’un des rares quartiers du centre où l’on trouve des maisons avec jardin, des terrasses et des vues dégagées sur la ville ou la mer. Surtout, Vauban a son propre poumon vert : le parc des Sœurs Franciscaines, au 5 rue Lacédémone. Ancienne propriété des Sœurs franciscaines missionnaires de Marie, ce domaine d’environ 1,1 hectare a rouvert après une grande rénovation : pinède, aire de jeux pour les 1 à 12 ans, tables de pique-nique et jardins partagés. Il abrite l’ancien couvent de la Cômerie, devenu un tiers-lieu culturel, et descend vers la rue Breteuil par le parc de la Cômerie. Le petit jardin du Réservoir, rue de Milly, complète cette « trame verte » du quartier.</p>",
+    "<p>La mer est accessible à pied : depuis le cœur du quartier, on rejoint la Corniche en 20 à 25 minutes de marche, au niveau de la plage du Prophète, la plus proche ; la plage des Catalans est un peu plus loin. Une belle balade urbaine, les « travioles de Vauban », relie aussi la basilique au cœur du quartier par ses escaliers et passages.</p>"
+   ]
+  },
+  "homes": [
+   "<p>Vauban se distingue par la place des maisons : selon l’INSEE (recensement 2019), 10 % des logements sont des maisons, un chiffre rare en plein centre-ville, contre 89 % d’appartements. On y trouve des maisons de ville avec jardin ou terrasse, des immeubles trois-fenêtres et quelques résidences plus récentes. Les tailles sont variées, du studio au 5 pièces, avec une majorité de 2 et 3 pièces.</p>"
+  ],
+  "gaps": "Les écarts sont forts selon la vue, l’étage, l’extérieur et la présence d’un garage.",
+  "yes": [
+   "vous rêvez d’une maison de ville ou d’un appartement avec vue, sans quitter le centre",
+   "vous aimez faire vos courses chez des artisans que vous connaissez par leur prénom",
+   "vous cherchez un quartier calme et familial, à pied du centre et de la mer, avec un grand parc et une aire de jeux au cœur du quartier",
+   "la marche et les escaliers ne vous font pas peur"
+  ],
+  "no": [
+   "vous avez besoin d’un métro au pied de chez vous",
+   "vous circulez beaucoup en voiture et n’avez pas de garage",
+   "les montées sont difficiles pour vous ou vos proches"
+  ],
+  "else": "Dans ce cas, regardez du côté de Castellane, très bien desservi, ou de la Préfecture.",
+  "invest": {
+   "title": "Investir à Vauban",
+   "html": [
+    "<p>Très typique, au pied de Notre-Dame de la Garde et avec la mer accessible à pied, Vauban est un quartier recherché. Il attire surtout des familles et des actifs qui veulent s’y installer durablement, ce qui en fait un marché recherché. Les biens avec extérieur, vue ou garage partent vite, à la vente comme à la location. Les prix de vente sont détaillés plus haut.</p>",
+    "<p>Deux points de vigilance : l’état des maisons et immeubles anciens (toiture, façade, murs de soutènement dans les rues en pente) et le DPE, qui conditionne la possibilité de louer. Notre service gestion vous accompagne de l’achat à la mise en location.</p>"
+   ]
+  },
+  "agency": {
+   "title": "Trouver votre logement à Vauban avec l’Immobilière Pujol",
+   "html": [
+    "<p>Notre agence est installée au 7 rue du Docteur Jean Fiolle, à quelques minutes à pied de Vauban. Vous cherchez à acheter, à louer ou à faire gérer un bien dans le quartier ? Appelez-nous au 04 91 37 38 39 ou prenez rendez-vous : nous vous dirons franchement quelle rue correspond à votre projet.</p>"
+   ]
+  },
+  "faq": [
+   {
+    "q": "Vauban est-il un bon quartier pour vivre à Marseille ?",
+    "a": "Oui, surtout pour les familles et ceux qui cherchent le calme sans quitter le centre : ambiance de village, commerces de bouche réputés, vues sur la ville et la mer. Le revers : des rues en pente et pas de métro dans le quartier."
+   },
+   {
+    "q": "Peut-on trouver une maison à Vauban ?",
+    "a": "Oui, c’est l’une des particularités du quartier. Selon l’INSEE (recensement 2019), 10 % des logements de Vauban sont des maisons, un chiffre rare en plein centre de Marseille. Ces maisons de ville, souvent avec jardin ou terrasse, sont très recherchées."
+   },
+   {
+    "q": "Comment se déplacer à Vauban sans voiture ?",
+    "a": "À pied et en bus. Le métro (M1 et M2) et le tram T3 sont en contrebas, à Castellane ou à Estrangin-Préfecture, à une dizaine de minutes à pied selon votre rue. La ligne de bus 60 relie le Vieux-Port à Notre-Dame de la Garde."
+   },
+   {
+    "q": "Où se garer à Vauban ?",
+    "a": "C’est très difficile : les rues sont étroites, en pente, et les places rares. Selon l’INSEE, seuls 34 % des ménages ont une place de stationnement réservée. Si vous avez une voiture, cherchez un bien avec garage ou louez une place à proximité."
+   },
+   {
+    "q": "Vauban est-il loin de la mer ?",
+    "a": "Non, c’est l’un de ses atouts : la mer est accessible à pied. Depuis le cœur du quartier, on rejoint la Corniche en 20 à 25 minutes de marche, au niveau de la plage du Prophète ; la plage des Catalans est un peu plus loin."
+   },
+   {
+    "q": "Y a-t-il des espaces verts à Vauban ?",
+    "a": "Oui. Le parc des Sœurs Franciscaines (5 rue Lacédémone), environ 1,1 hectare avec pinède, aire de jeux et jardins partagés, est le grand espace vert du quartier. Il domine le parc de la Cômerie, dans les jardins de l’ancien couvent de la rue Breteuil."
+   },
+   {
+    "q": "Quel budget pour acheter à Vauban ?",
+    "price": true,
+    "a": "La vue, l’extérieur et le garage font fortement varier les prix."
+   }
+  ]
+ }
+]

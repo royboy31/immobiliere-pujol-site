@@ -1,0 +1,281 @@
+{
+ "castellane": {
+  "hero": {
+   "src": "/images/quartiers/castellane/hero.webp",
+   "w": 2000,
+   "h": 1047,
+   "alt": "La fontaine Cantini sur la place Castellane, à Marseille",
+   "pos": "55% 12%",
+   "author": "Ville de Marseille (via Panoramax)",
+   "license": "Licence Ouverte 2.0",
+   "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+   "source": "https://api.panoramax.xyz/?pic=ff28ebb9-d6d6-40c0-a8d4-7994a540ada4",
+   "edited": "recadrée, retouchée"
+  },
+  "mood": {
+   "src": "/images/quartiers/castellane/rue-de-rome-tram.webp",
+   "w": 1200,
+   "h": 900,
+   "alt": "La rue de Rome et ses rails de tramway, avec la colonne de la place Castellane au fond",
+   "caption": "La rue de Rome, vers la place Castellane",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rue_Rome_-_Marseille_VI_(FR13)_-_2023-07-22_-_3.jpg",
+   "edited": "recadrée"
+  },
+  "life": {
+   "src": "/images/quartiers/castellane/immeuble-prado.webp",
+   "w": 1200,
+   "h": 912,
+   "alt": "Immeuble ancien à coupole au début de l’avenue du Prado",
+   "caption": "L’avenue du Prado, côté place Castellane",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Immeuble_1_Avenue_Prado_-_Marseille_VI_(FR13)_-_2023-07-22_-_1.jpg",
+   "edited": "recadrée"
+  },
+  "wide": {
+   "src": "/images/quartiers/castellane/metro.webp",
+   "w": 1800,
+   "h": 878,
+   "alt": "Les quais de la station de métro Castellane",
+   "caption": "La station de métro Castellane, ligne M2",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Station_Castellane_M%C3%A9tro_Marseille_Ligne_2_-_Marseille_VI_(FR13)_-_2023-07-22_-_1.jpg",
+   "edited": "recadrée"
+  }
+ },
+ "lodi": {
+  "hero": {
+   "src": "/images/quartiers/lodi/hero.webp",
+   "w": 1820,
+   "h": 1024,
+   "alt": "La rue de Lodi et ses immeubles marseillais",
+   "pos": "35% 60%",
+   "author": "Geovelo (via Panoramax)",
+   "license": "Licence Ouverte 2.0",
+   "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+   "source": "https://api.panoramax.xyz/?pic=14102d07-f9b1-4f65-a818-ec1b3c43cb6a",
+   "edited": "recadrée"
+  },
+  "mood": {
+   "src": "/images/quartiers/lodi/rue-de-lodi.webp",
+   "w": 1200,
+   "h": 675,
+   "alt": "Façades anciennes de la rue de Lodi",
+   "caption": "La rue de Lodi",
+   "author": "Geovelo (via Panoramax)",
+   "license": "Licence Ouverte 2.0",
+   "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+   "source": "https://api.panoramax.xyz/?pic=ef902af8-0757-40dc-9ae0-7b2e28aa4cdf",
+   "edited": "recadrée"
+  },
+  "places": {
+   "src": "/images/quartiers/lodi/coiffeur-138.webp",
+   "w": 1200,
+   "h": 813,
+   "alt": "Devanture d’un salon de coiffure rue de Lodi",
+   "caption": "Une devanture de la rue de Lodi",
+   "author": "Андрей Романенко",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Hairdresser_shop_Dell%27Ascenza,_rue_Lodi_138,_Marseille.jpg",
+   "edited": "recadrée"
+  }
+ },
+ "notre-dame-du-mont": {
+  "hero": {
+   "src": "/images/quartiers/notre-dame-du-mont/hero.webp",
+   "w": 2000,
+   "h": 1123,
+   "alt": "Les escaliers du cours Julien couverts de street art",
+   "pos": "50% 50%",
+   "author": "Mike is Michi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cours_Julien_stairs_with_graffiti_Marseille_2026.JPG",
+   "edited": "recadrée"
+  },
+  "mood": {
+   "src": "/images/quartiers/notre-dame-du-mont/facades.webp",
+   "w": 1200,
+   "h": 800,
+   "alt": "Façades colorées et vélos sur le cours Julien",
+   "caption": "Le cours Julien",
+   "author": "Jeanne Menjoulet",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cours_Julien_-_Flickr_-_Jeanne_Menjoulet.jpg",
+   "edited": "recadrée"
+  },
+  "places": {
+   "src": "/images/quartiers/notre-dame-du-mont/disquaire.webp",
+   "w": 1200,
+   "h": 899,
+   "alt": "La devanture orange d’un disquaire du cours Julien",
+   "caption": "Un disquaire du cours Julien",
+   "author": "Mike is Michi",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Galette_Vinyl_Shop_facade_Cours_Julien_Marseille_2026.JPG",
+   "edited": "recadrée"
+  },
+  "wide": {
+   "src": "/images/quartiers/notre-dame-du-mont/cours-julien-arbres.webp",
+   "w": 1800,
+   "h": 823,
+   "alt": "Les cyprès et les façades du cours Julien",
+   "caption": "Les arbres du cours Julien",
+   "author": "DC",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cours_Julien_%C3%A0_Marseille_(France).jpg",
+   "edited": "recadrée"
+  }
+ },
+ "palais-de-justice": {
+  "hero": {
+   "src": "/images/quartiers/palais-de-justice/hero.webp",
+   "w": 2000,
+   "h": 1260,
+   "alt": "Le palais de justice de Marseille et son bassin, place Monthyon",
+   "pos": "50% 50%",
+   "author": "Robert Valette",
+   "license": "CC BY-SA 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Palais_de_justice_de_Marseille.jpg",
+   "edited": "recadrée"
+  },
+  "mood": {
+   "src": "/images/quartiers/palais-de-justice/cours-pierre-puget.webp",
+   "w": 1200,
+   "h": 720,
+   "alt": "Le cours Pierre-Puget, bordé d’immeubles et d’arbres",
+   "caption": "Le cours Pierre-Puget",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Cours_Pierre_Puget_-_Marseille_VI_(FR13)_-_2023-07-22_-_1.jpg",
+   "edited": "recadrée"
+  },
+  "places": {
+   "src": "/images/quartiers/palais-de-justice/rue-grignan.webp",
+   "w": 1200,
+   "h": 797,
+   "alt": "Immeubles et boutiques de la rue Grignan",
+   "caption": "La rue Grignan",
+   "author": "Chloester",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rue_Grignan_Marseille.jpg",
+   "edited": "recadrée"
+  }
+ },
+ "prefecture": {
+  "hero": {
+   "src": "/images/quartiers/prefecture/hero.webp",
+   "w": 2000,
+   "h": 1094,
+   "alt": "L’hôtel de préfecture des Bouches-du-Rhône, place Félix-Baret",
+   "pos": "50% 15%",
+   "author": "Ciriol",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Pr%C3%A9fecture_de_Marseille.jpg",
+   "edited": "recadrée"
+  },
+  "mood": {
+   "src": "/images/quartiers/prefecture/dome.webp",
+   "w": 1200,
+   "h": 982,
+   "alt": "Le dôme de l’hôtel de préfecture",
+   "caption": "Le dôme de la préfecture",
+   "pos": "50% 60%",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:H%C3%B4tel_Pr%C3%A9fecture_Bouches_Rh%C3%B4ne_-_Marseille_VI_(FR13)_-_2023-07-22_-_5.jpg",
+   "edited": "recadrée"
+  },
+  "places": {
+   "src": "/images/quartiers/prefecture/rue-edmond-rostand-boutiques.webp",
+   "w": 1200,
+   "h": 846,
+   "alt": "Une librairie-galerie et une cave à vin rue Edmond-Rostand",
+   "caption": "Rue Edmond-Rostand",
+   "author": "Thomas Woodtli",
+   "license": "CC BY-SA 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Shops_in_rue_Edmond_Rostand,_Marseille_(31598293874).jpg",
+   "edited": "recadrée"
+  },
+  "wide": {
+   "src": "/images/quartiers/prefecture/rue-de-rome.webp",
+   "w": 1800,
+   "h": 1013,
+   "alt": "La rue de Rome, ses arbres et ses rails de tramway",
+   "caption": "La rue de Rome, où passe le tram T3",
+   "author": "Chabe01",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Rue_Rome_-_Marseille_VI_(FR13)_-_2023-07-22_-_1.jpg",
+   "edited": "recadrée"
+  }
+ },
+ "vauban": {
+  "hero": {
+   "src": "/images/quartiers/vauban/basilique.webp",
+   "w": 2000,
+   "h": 1221,
+   "alt": "La basilique Notre-Dame de la Garde au-dessus du quartier Vauban",
+   "pos": "72% 25%",
+   "author": "Bybbisch94, Christian Gebhardt",
+   "license": "CC BY-SA 4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+   "source": "https://commons.wikimedia.org/wiki/File:20211113.Basilique_Notre-Dame_de_la_Garde.-012.jpg",
+   "edited": "recadrée"
+  },
+  "mood": {
+   "src": "/images/quartiers/vauban/hero.webp",
+   "w": 1200,
+   "h": 509,
+   "alt": "Fontaine et façades colorées dans une rue de Vauban",
+   "caption": "Une rue de Vauban",
+   "pos": "35% 50%",
+   "author": "Visions of Domino",
+   "license": "CC BY 2.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+   "source": "https://commons.wikimedia.org/wiki/File:France_-_Marseille_(30394579832).jpg",
+   "edited": "recadrée"
+  },
+  "places": {
+   "src": "/images/quartiers/vauban/boulevard-vauban-facades.webp",
+   "w": 1200,
+   "h": 675,
+   "alt": "Immeubles et commerces du boulevard Vauban",
+   "caption": "Le boulevard Vauban",
+   "author": "Ville de Marseille (via Panoramax)",
+   "license": "Licence Ouverte 2.0",
+   "licenseUrl": "https://www.etalab.gouv.fr/licence-ouverte-open-licence/",
+   "source": "https://api.panoramax.xyz/?pic=1d3496f8-f255-44c2-9107-1142b6c86511",
+   "edited": "recadrée, retouchée"
+  },
+  "wide": {
+   "src": "/images/quartiers/vauban/vue-mer.webp",
+   "w": 1800,
+   "h": 1200,
+   "alt": "Les toits de Marseille et la mer",
+   "caption": "Vue depuis Notre-Dame de la Garde",
+   "pos": "50% 45%",
+   "author": "Mike",
+   "license": "CC BY 3.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+   "source": "https://commons.wikimedia.org/wiki/File:Marseille_(136838385).jpeg",
+   "edited": "recadrée"
+  }
+ }
+}

@@ -13,6 +13,7 @@ import { ARRONDISSEMENT_SHAPES } from '../../data/marseille-arrondissements-map'
 import { QUARTIER_SHAPES } from '../../data/marseille-quartiers-map';
 import { QUARTIERS, QUARTIER_ROOMS, QUARTIERS_PERIOD } from '../../data/observatoire-quartiers';
 import { NA, ROOM_LABELS, eur, findRow, latestEdition, type RoomCategory } from '../../data/observatoire';
+import GUIDES from '../../data/quartier-guides.json';
 
 export function getStaticPaths() {
   return ARRONDISSEMENT_SHAPES.map((a) => ({ params: { arr: a.code } }));
@@ -66,6 +67,7 @@ const panelData = {
   a: {},
 };
 
+const guide = new Map(GUIDES.map((g) => [g.code, g.slug])); // quartiers with their own guide page
 const others = ARRONDISSEMENT_SHAPES.filter((a) => a.code !== code);
 // Prev/next arrondissement (FABLE plan 02/12), 1er <-> 16e wrap around.
 const idx = ARRONDISSEMENT_SHAPES.findIndex((a) => a.code === code);
@@ -168,7 +170,7 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
             <tbody>
               {quartiers.map((x) => (
                 <tr id={`q${x.code}`}>
-                  <th scope="row">{x.name}</th>
+                  <th scope="row">{guide.has(x.code) ? <a href={`${BASE}/${code}/${guide.get(x.code)}/`}>{x.name}</a> : x.name}</th>
                   <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianM2 ? eur(v.medianM2) : <span class="obs-na">{NA}</span>}</span>; })}</td>
                   <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianPrice ? eur(v.medianPrice) : <span class="obs-na">{NA}</span>}</span>; })}</td>
                   <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianSurface ? `${v.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>; })}</td>
