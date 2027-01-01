@@ -40,6 +40,10 @@ const [h1Name, ...h1Rest] = g.h1.split(/\s:\s/);
 const cols = g.brief.length % 3 === 0 ? 3 : 4;
 const lastSpan = (cols - (g.brief.length % cols)) % cols + 1;
 
+// A card listing several shops gets its own full-width row, outside the phone swipe row.
+const isLong = (p: any) => (p.text ?? '').replace(/<[^>]+>/g, '').length > 300;
+const short = g.places.items.filter((p: any) => !isLong(p)), long = g.places.items.filter(isLong);
+
 // A first paragraph ending with « : » keeps the list it announces.
 const move = [g.transport, g.car, g.green].map((m: Block) => { const n = /:<\/p>$/.test(m.html[0]) ? 2 : 1; return { title: m.title, first: m.html.slice(0, n).join(''), rest: m.html.slice(n).join('') }; });
 const faq = g.faq.map((f: any) => ({ q: f.q, a: f.price ? `Le prix médian d’un appartement ancien est de ${eur(all.medianM2)} le m² (ventes du ${qPeriodFull}). ${f.a}` : f.a }));
@@ -100,16 +104,16 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
             {g.places.intro.length > 0 && <div class="qg-text qg-places__intro" set:html={g.places.intro.join('')} />}</div>
           {ph.places && <figure class="qg-photo"><img src={ph.places.src} alt={ph.places.alt} width={ph.places.w} height={ph.places.h} style={ph.places.pos && `object-position: ${ph.places.pos}`} loading="lazy" /><figcaption>{ph.places.caption}</figcaption></figure>}
         </div>
-        <ul class:list={["qg-places", g.places.items.length % 4 === 0 && "qg-places--4"]}>
-          {g.places.items.map((p: any) => (
-            <li class={p.text?.replace(/<[^>]+>/g, '').length > 300 ? 'qg-places__long' : undefined}>
+        {[short, long].filter((items) => items.length).map((items) => <ul class:list={["qg-places", items === long ? "qg-places--long" : g.places.items.length % 4 === 0 && "qg-places--4"]}>
+          {items.map((p: any) => (
+            <li>
               <h3>{p.url ? <a href={p.url} target="_blank" rel="noopener">{p.name}</a> : p.name}</h3>
               {p.addr && <p class="qg-places__addr">{p.addr}</p>}
               {p.text && <p set:html={p.text} />}
               {p.ig && <a class="qg-places__ig" href={p.ig} target="_blank" rel="noopener" aria-label={`${p.name} sur Instagram`}>Instagram</a>}
             </li>
           ))}
-        </ul>
+        </ul>)}
         {g.places.after.length > 0 && <div class="qg-text qg-places__after" set:html={g.places.after.join('')} />}
       </div>
     </section>
