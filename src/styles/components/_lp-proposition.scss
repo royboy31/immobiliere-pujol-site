@@ -436,7 +436,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 // Mobile (Codex 28/11): cells may wrap so tables stay narrow.
 @media (max-width: 600px) {
   .obs-table { font-size: 13px;
-    th, td { white-space: normal; padding: 10px 8px; }
+    th, td { white-space: normal; padding: 10px 5px; }
     thead th { font-size: 11px; } }
 }
 
@@ -448,7 +448,7 @@ $p-slate-soft:  rgb(226, 232, 235);
 .obs-map a.is-active .obs-area { fill: $p-orange !important; stroke: $p-ink; stroke-width: 3; } // same orange as the main map
 .obs-map a.is-active .obs-area--q { stroke-width: 2.2; }
 .obs-panel { background: #fff; border-radius: 12px; border: 1px solid rgba($p-ink, .1); box-shadow: 0 10px 30px rgba($p-ink, .12);
-  padding: 22px 22px 20px; position: sticky; top: 110px; font-size: 15px; min-width: 0;
+  padding: 22px 22px 20px; position: sticky; top: 70px; font-size: 15px; min-width: 0;
   &[hidden] { display: none; }
   &.is-pinned { border-color: $p-ink; }
   &__close { position: absolute; top: 10px; right: 12px; border: 0; background: none; font-size: 26px; line-height: 1; cursor: pointer; color: $p-ink; padding: 4px 8px; }
@@ -472,7 +472,7 @@ $p-slate-soft:  rgb(226, 232, 235);
   &--inline { position: static; margin-top: 24px; }
   // Mobile: bottom sheet.
   @media (max-width: 900px) {
-    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; max-height: 72vh; overflow-y: auto;
+    position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 60; max-height: 64vh; overflow-y: auto;
     border-radius: 16px 16px 0 0; margin: 0; } }
 
 // Arrondissement pages (28/11): zoomed quartier map keeps thin borders; links to the other arrondissements.
@@ -797,7 +797,13 @@ html.exp-lock, html.exp-lock body { overflow: hidden; overscroll-behavior: none;
 .evo-gaps { margin-bottom: 20px; }
 .evo-list + .obs-intro { margin-top: 24px; }
 .obs-table-wrap + .obs-intro { margin-top: 20px; }
-.obs-extremes small { white-space: nowrap; }
+.obs-extremes small { white-space: nowrap; @media (max-width: 520px) { display: block; } }
+.obs-na__short, .obs-nd-note { display: none; text-decoration: none; }
+.obs-panel__nd { margin: 8px 0 0; font-size: 12px; color: rgba($p-ink, .65); }
+abbr.obs-na { text-decoration: none; }
+@media (max-width: 600px) { .obs-na__full { display: none; } .obs-na__short { display: inline; white-space: nowrap; }
+  .obs-table:has(.obs-na__short) .obs-nd-note, .obs-nd-line .obs-nd-note { display: inline; } }
+.obs-nd-line { text-align: center; margin: 0; font-size: 13px; color: rgba($p-ink, .7); }
 .obs-actions { justify-content: center; margin-top: 32px !important; }
 .obs-panel { scroll-margin-top: 70px; }
 @media (max-width: 520px) { .obs-qlist summary { white-space: nowrap; .obs-cp { font-size: 14px; } } }

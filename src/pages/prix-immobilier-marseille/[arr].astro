@@ -5,6 +5,8 @@
 // and the quartier table. Label "Analyse Immobilière Pujol", never the source's name.
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Na from '../../components/observatoire/Na.astro';
+import NaNote from '../../components/observatoire/NaNote.astro';
 import PanelScript from '../../components/observatoire/PanelScript.astro';
 import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
 import { BASE, listingUrl, quartierPanel, vsCity, city } from '../../lib/observatoire-view';
@@ -57,7 +59,7 @@ const published = quartiers.filter((x) => qByCode.get(x.code)?.published).length
 // Zoomed viewBox: bounding box of this arrondissement's quartiers (+ margin), same projection.
 const pts = quartiers.flatMap((x) => [...x.d.matchAll(/(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]));
 const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
-const pad = 12;
+const pad = 0.04 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)); // in proportion: a fixed margin left the small 6e floating
 const minX = Math.min(...xs) - pad, minY = Math.min(...ys) - pad;
 const viewBox = `${minX} ${minY} ${Math.max(...xs) - minX + pad} ${Math.max(...ys) - minY + pad}`;
 
@@ -112,16 +114,16 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
         <h2 class="mag-h2 prop-center">Les prix à {label.replace(' ', '\u00a0')} par <em>nombre de pièces</em></h2>
         <div class="obs-table-wrap">
           <table class="obs-table">
-            <caption>Appartements anciens, ventes de {period}. Analyse Immobilière Pujol.</caption>
+            <caption>Appartements anciens, ventes de {period}. Analyse Immobilière Pujol. <NaNote /></caption>
             <thead><tr><th scope="col">Taille</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Part des ventes</th></tr></thead>
             <tbody>
               {ROOM_KEYS.map((k) => { const v = byRoom[k]; return (
                 <tr>
                   <th scope="row">{ROOM_LABELS[k]}</th>
-                  <td>{v?.medianM2 ? eur(v.medianM2) : <span class="obs-na">{NA}</span>}</td>
-                  <td>{v?.medianPrice ? eur(v.medianPrice) : <span class="obs-na">{NA}</span>}</td>
-                  <td>{v?.medianSurface ? `${v.medianSurface} m²` : <span class="obs-na">{NA}</span>}</td>
-                  <td>{v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} %` : <span class="obs-na">{NA}</span>}</td>
+                  <td>{v?.medianM2 ? eur(v.medianM2) : <Na />}</td>
+                  <td>{v?.medianPrice ? eur(v.medianPrice) : <Na />}</td>
+                  <td>{v?.medianSurface ? `${v.medianSurface} m²` : <Na />}</td>
+                  <td>{v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} %` : <Na />}</td>
                 </tr>
               ); })}
             </tbody>
@@ -164,16 +166,16 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
         </div>
         <div class="obs-table-wrap">
           <table class="obs-table">
-            <caption>Appartements anciens, ventes de {period}. Analyse Immobilière Pujol.</caption>
+            <caption>Appartements anciens, ventes de {period}. Analyse Immobilière Pujol. <NaNote /></caption>
             <thead><tr><th scope="col">Quartier</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes <span class="obs-th-note">(part, par taille)</span></th></tr></thead>
             <tbody>
               {quartiers.map((x) => (
                 <tr id={`q${x.code}`}>
                   <th scope="row">{guide.has(x.code) ? <a href={`${BASE}/${code}/${guide.get(x.code)}/`}>{x.name}</a> : x.name}</th>
-                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianM2 ? eur(v.medianM2) : <span class="obs-na">{NA}</span>}</span>; })}</td>
-                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianPrice ? eur(v.medianPrice) : <span class="obs-na">{NA}</span>}</span>; })}</td>
-                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianSurface ? `${v.medianSurface} m²` : <span class="obs-na">{NA}</span>}</span>; })}</td>
-                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key) as any; return <span class={`obs-v obs-v--${o.key}`}>{o.key === 'all' ? (v?.sales ? v.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>) : (v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} % des ventes` : <span class="obs-na">{NA}</span>)}</span>; })}</td>
+                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianM2 ? eur(v.medianM2) : <Na />}</span>; })}</td>
+                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianPrice ? eur(v.medianPrice) : <Na />}</span>; })}</td>
+                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key); return <span class={`obs-v obs-v--${o.key}`}>{v?.medianSurface ? `${v.medianSurface} m²` : <Na />}</span>; })}</td>
+                  <td>{OPTIONS.map((o) => { const v = qOpt(x.code, o.key) as any; return <span class={`obs-v obs-v--${o.key}`}>{o.key === 'all' ? (v?.sales ? v.sales.toLocaleString('fr-FR') : <Na />) : (v?.share !== undefined ? `${v.share.toLocaleString('fr-FR')} % des ventes` : <Na />)}</span>; })}</td>
                 </tr>
               ))}
             </tbody>

@@ -1,0 +1,6 @@
+---
+// Missing figure in a table cell: full wording, shortened to « n. d. » on phones so the table keeps its width.
+// The table's caption carries <NaNote />, which explains the abbreviation.
+import { NA } from '../../data/observatoire';
+---
+<span class="obs-na"><span class="obs-na__full">{NA}</span><abbr class="obs-na__short" title={NA}>n.&nbsp;d.</abbr></span>

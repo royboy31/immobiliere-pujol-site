@@ -4,6 +4,8 @@
 // "toutes les périodes" with a checkbox (CSS :has). Old apartments, all sizes only: no rooms filter here.
 export const prerender = true;
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Na from '../../components/observatoire/Na.astro';
+import NaNote from '../../components/observatoire/NaNote.astro';
 import ObsSubNav from '../../components/observatoire/ObsSubNav.astro';
 import EvoChart from '../../components/observatoire/EvoChart.astro';
 import { NA, eur } from '../../data/observatoire';
@@ -51,7 +53,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
           <p class="obs-intro">Années civiles {ranking.fromYear} et {ranking.toYear}, appartements anciens, toutes tailles, mêmes deux périodes pour les 16 arrondissements.</p>
           <div class="obs-table-wrap">
             <table class="obs-table evo-rank">
-              <caption>Analyse Immobilière Pujol.</caption>
+              <caption>Analyse Immobilière Pujol. <NaNote /></caption>
               <thead><tr><th scope="col">Arrondissement</th><th scope="col">Prix médian au m² {ranking.fromYear}</th><th scope="col">Prix médian au m² {ranking.toYear}</th><th scope="col">Écart entre les deux médianes</th></tr></thead>
               <tbody>
                 {ranking.ranked.map((r) => (
@@ -101,16 +103,16 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
               )}
               <div class="obs-table-wrap">
                 <table class="obs-table evo-table">
-                  <caption>{z.label}, appartements anciens, toutes tailles. Analyse Immobilière Pujol.</caption>
+                  <caption>{z.label}, appartements anciens, toutes tailles. Analyse Immobilière Pujol. <NaNote /></caption>
                   <thead><tr><th scope="col">Période des ventes</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes analysées</th></tr></thead>
                   <tbody>
                     {z.all.map((p) => (
                       <tr>
                         <th scope="row">{longPeriod(p)}<span class="evo-sub">{p.surf ? `${p.surf}\u00a0m²` : NA} · {p.sales ? `${p.sales.toLocaleString('fr-FR')} ventes` : `ventes : ${NA}`}</span></th>
-                        <td>{p.m2 ? eur(p.m2) : <span class="obs-na">{NA}</span>}</td>
-                        <td>{p.price ? eur(p.price) : <span class="obs-na">{NA}</span>}</td>
-                        <td>{p.surf ? `${p.surf} m²` : <span class="obs-na">{NA}</span>}</td>
-                        <td>{p.sales ? p.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>}</td>
+                        <td>{p.m2 ? eur(p.m2) : <Na />}</td>
+                        <td>{p.price ? eur(p.price) : <Na />}</td>
+                        <td>{p.surf ? `${p.surf} m²` : <Na />}</td>
+                        <td>{p.sales ? p.sales.toLocaleString('fr-FR') : <Na />}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -128,14 +130,14 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
                 : <p class="obs-na">Aucune période publiée pour ce quartier.</p>}
               <div class="obs-table-wrap">
                 <table class="obs-table evo-table">
-                  <caption>{z.name}, appartements anciens, toutes tailles. Analyse Immobilière Pujol.</caption>
+                  <caption>{z.name}, appartements anciens, toutes tailles. Analyse Immobilière Pujol. <NaNote /></caption>
                   <thead><tr><th scope="col">Période des ventes</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes analysées</th></tr></thead>
                   <tbody>
                     {z.rows.map((p) => (
                       <tr>
                         <th scope="row">{longPeriod(p)}<span class="evo-sub">{p.published ? <>{p.surf ? `${p.surf}\u00a0m²` : NA} · {p.sales ? `${p.sales.toLocaleString('fr-FR')} ventes` : `ventes : ${NA}`}</> : NA}</span></th>
                         {p.published
-                          ? <><td>{eur(p.m2!)}</td><td>{p.price ? eur(p.price) : <span class="obs-na">{NA}</span>}</td><td>{p.surf ? `${p.surf} m²` : <span class="obs-na">{NA}</span>}</td><td>{p.sales ? p.sales.toLocaleString('fr-FR') : <span class="obs-na">{NA}</span>}</td></>
+                          ? <><td>{eur(p.m2!)}</td><td>{p.price ? eur(p.price) : <Na />}</td><td>{p.surf ? `${p.surf} m²` : <Na />}</td><td>{p.sales ? p.sales.toLocaleString('fr-FR') : <Na />}</td></>
                           : <td colspan="4"><span class="obs-na">{NA}</span></td>}
                       </tr>
                     ))}
