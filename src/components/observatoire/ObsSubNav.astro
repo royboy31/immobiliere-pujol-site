@@ -18,6 +18,16 @@ const { active, cta = true } = Astro.props;
   </div>
 </nav>
 <script is:inline>
-  // Mobile scroll strip: keep the active tab in view.
-  (function () { var a = document.querySelector('.obs-subnav__tabs .is-active'); if (a && a.scrollIntoView) { var ul = a.closest('ul'); ul.scrollLeft = a.offsetLeft - 16; } })();
+  // Phone strip: when the tabs overflow, start on a whole tab with the active one in view; fade the edge only then.
+  (function () {
+    var a = document.querySelector('.obs-subnav__tabs .is-active'), ul = a && a.closest('ul'); if (!ul) return;
+    function fit() {
+      ul.classList.remove('is-scroll'); if (ul.scrollWidth <= ul.clientWidth + 1) return;
+      ul.classList.add('is-scroll');
+      var x0 = ul.getBoundingClientRect().left - ul.scrollLeft, end = a.getBoundingClientRect().right - x0;
+      var starts = [].map.call(ul.children, function (li) { return li.getBoundingClientRect().left - x0; });
+      ul.scrollLeft = starts.find(function (s) { return end - s <= ul.clientWidth * .85; }) || 0;
+    }
+    fit(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  })();
 </script>

@@ -42,12 +42,12 @@ const description = 'Observatoire des prix au m² à Marseille, par arrondisseme
             : <>Le prix médian au m² par arrondissement, sur la dernière période de ventes disponible.</>}
         </p>
         <ul class="obs-figures">
-          <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{city?.medianM2 ? eur(city.medianM2) : NA}</span></li>
+          <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{city?.medianM2 ? eur(city.medianM2) : NA}</span></li>
           <li><span class="obs-figures__label">Appartement ancien, prix médian de vente</span><span class="obs-figures__value">{city?.medianPrice ? eur(city.medianPrice) : NA}</span></li>
           <li><span class="obs-figures__label">Surface médiane</span><span class="obs-figures__value">{city?.medianSurface ? `${city.medianSurface}\u00a0m²` : NA}</span></li>
           <li><span class="obs-figures__label">Ventes analysées</span><span class="obs-figures__value">{city?.sales ? city.sales.toLocaleString('fr-FR') : NA}</span></li>
         </ul>
-        <p class="obs-coverage">Prix publiés pour les 16 arrondissements et pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> sur la période la plus récente ; les autres sont indiqués « {NA} ».</p>
+        <p class="obs-coverage">Prix publiés pour les 16 arrondissements et pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> sur la période la plus récente ; les autres sont indiqués {`«\u00a0${NA}\u00a0»`}.</p>
       </div>
     </section>
 

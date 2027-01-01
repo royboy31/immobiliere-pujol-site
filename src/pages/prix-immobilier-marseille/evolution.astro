@@ -17,7 +17,7 @@ const zones = [{ code: '13000', label: 'Marseille' }, ...arrondissements.map((a)
   return { ...z, all, def: defaultPoints(all), gaps: sameStartGaps(all) };
 });
 const ranking = calendarGapRanking(zones);
-// Quartiers (FABLE 03/12): validated editions + current one; unpublished periods stay « donnée non disponible ».
+// Quartiers (FABLE 03/12): validated editions + current one; unpublished periods stay « donnée non disponible ».
 const qzones = QUARTIER_SHAPES.map((x) => ({ code: x.code, name: x.name, arr: x.arr, rows: quartierPeriods(x.code) }))
   .map((z) => ({ ...z, pts: z.rows.filter((r) => r.published) }))
   .sort((a, b) => a.arr.localeCompare(b.arr) || a.name.localeCompare(b.name, 'fr'));
@@ -67,7 +67,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
     )}
 
     <section class="prop-section obs-section--tight">
-      <div class="mag-wrap">
+      <div class="mag-wrap evo-wrap">
         <div class="evo-head" data-evo-head>
           <p class="evo-head__title">Évolution : <strong data-evo-name>Marseille</strong></p>
           <div class="evo-head__row">
@@ -142,7 +142,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
                   </tbody>
                 </table>
               </div>
-              <p class="evo-note">Quartiers publiés de {qFirst} à aujourd'hui ; les années antérieures s'ajoutent au fur et à mesure de leur vérification. Un quartier compte souvent peu de ventes : lisez le nombre de ventes sous chaque point.</p>
+              <p class="evo-note">Quartiers publiés de {qFirst} à aujourd'hui ; les années antérieures s'ajoutent au fur et à mesure de leur vérification. Un quartier compte souvent peu de ventes : lisez le nombre de ventes sous chaque point.</p>
               <p class="obs-qlist__more"><a href={`${BASE}/quartiers/#q${z.code}`}>Prix du quartier</a> · <a href={`${BASE}/${z.arr}/`}>Prix et quartiers de {arrLabel(z.arr)}</a></p>
             </article>
           ))}
@@ -158,6 +158,8 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
   (function () {
     var list = document.querySelector('[data-evo-list]'); if (!list) return;
     var head = document.querySelector('[data-evo-head]');
+    // The block above the sticky selector: scrolling to the selector itself would stop under the tab bar.
+    function toTop() { head.parentNode.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
     list.classList.add('is-js');
     head.querySelector('[data-evo-level]').hidden = false;
     var qsel = head.querySelector('[data-evo-qsel]');
@@ -176,7 +178,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
       head.querySelectorAll('[data-evo-arr] a').forEach(function (a) { var on = a.getAttribute('data-code') === code; a.classList.toggle('is-active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
       if (lv === 'q') qsel.value = code;
       if (!keepUrl) history.replaceState(null, '', '#evo-' + code);
-      if (scroll) head.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (scroll) toTop();
       return true;
     }
     document.addEventListener('click', function (e) {
@@ -193,7 +195,7 @@ const description = `Prix médian au m² des appartements anciens à Marseille e
     // Default view leaves the URL alone (writing a hash before load made the browser jump to it: FABLE 03/12).
     function fromHash() { var m = location.hash.match(/^#evo-(\d{5,7})$/); return m ? select(m[1], false, true) : false; }
     if (!fromHash()) select('13000', false, true);
-    window.addEventListener('hashchange', function () { if (fromHash()) head.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    window.addEventListener('hashchange', function () { if (fromHash()) toTop(); });
   })();
   </script>
 </BaseLayout>

@@ -61,14 +61,14 @@ const description = 'Prix médian au m² des appartements anciens dans les 111 q
     <section class="prop-section prop-section--paper" id="liste">
       <div class="mag-wrap">
         <h2 class="mag-h2 prop-center">Les quartiers par <em>arrondissement</em></h2>
-        <p class="prop-center obs-intro obs-intro--center">Ventes de {qPeriod}. Prix publiés pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> ; les autres sont indiqués « {NA} ».</p>
+        <p class="prop-center obs-intro obs-intro--center">Ventes de {qPeriod}. Prix publiés pour <strong>{QUARTIERS_COVERAGE.published} quartiers sur {QUARTIERS_COVERAGE.official}</strong> ; les autres sont indiqués {`«\u00a0${NA}\u00a0»`}.</p>
         <nav class="obs-arr-jump" aria-label="Aller à un arrondissement">
           {byArr.map((a) => <a href={`#q-arr-${a.code}`}>{a.num === 1 ? '1er' : `${a.num}e`}</a>)}
         </nav>
         <div class="obs-qlist">
           {byArr.map((a) => (
             <details id={`q-arr-${a.code}`}>
-              <summary>{a.label} <span class="obs-cp">· {a.quartiers.filter((x) => x.q?.published).length} quartiers publiés sur {a.quartiers.length}</span></summary>
+              <summary>{a.label} <span class="obs-cp">· {((n) => `${n} ${n > 1 ? 'quartiers publiés' : 'quartier publié'} sur ${a.quartiers.length}`)(a.quartiers.filter((x) => x.q?.published).length)}</span></summary>
               <div class="obs-table-wrap">
                 <table class="obs-table">
                   <thead><tr><th scope="col">Quartier</th><th scope="col">Prix médian au m²</th><th scope="col">Prix médian</th><th scope="col">Surface médiane</th><th scope="col">Ventes <span class="obs-th-note">(part, par taille)</span></th></tr></thead>
@@ -89,6 +89,7 @@ const description = 'Prix médian au m² des appartements anciens dans les 111 q
             </details>
           ))}
         </div>
+        <div class="mag-actions obs-actions"><a class="mag-btn" href={ESTIMATION}>Estimer mon bien</a></div>
       </div>
     </section>
 

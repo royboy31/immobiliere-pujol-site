@@ -93,9 +93,9 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
             : <>{NA} pour cette période.</>}
         </p>
         {position && city?.medianM2 && <p class="obs-position">Prix médian au m² <strong>{position}</strong> ({eur(city.medianM2)}), même période.</p>}
-        <p class="obs-coverage">Prix publiés pour <strong>{published} quartiers sur {quartiers.length}</strong> dans cet arrondissement ; les autres sont indiqués « {NA} ».</p>
+        <p class="obs-coverage">Prix publiés pour <strong>{published} {published > 1 ? 'quartiers' : 'quartier'} sur {quartiers.length}</strong> dans cet arrondissement{published < quartiers.length && `\u00a0; les autres sont indiqués «\u00a0${NA}\u00a0»`}.</p>
         <ul class="obs-figures">
-          <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{flat?.medianM2 ? eur(flat.medianM2) : NA}</span></li>
+          <li><span class="obs-figures__label">Appartement ancien, prix médian au m²</span><span class="obs-figures__value">{flat?.medianM2 ? eur(flat.medianM2) : NA}</span></li>
           <li><span class="obs-figures__label">Appartement ancien, prix médian de vente</span><span class="obs-figures__value">{flat?.medianPrice ? eur(flat.medianPrice) : NA}</span></li>
           <li><span class="obs-figures__label">Surface médiane</span><span class="obs-figures__value">{flat?.medianSurface ? `${flat.medianSurface} m²` : NA}</span></li>
           <li><span class="obs-figures__label">Ventes analysées</span><span class="obs-figures__value">{flat?.sales ? flat.sales.toLocaleString('fr-FR') : NA}</span></li>
@@ -109,7 +109,7 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
 
     <section class="prop-section" id="tailles">
       <div class="mag-wrap">
-        <h2 class="mag-h2 prop-center">Les prix à {label} par <em>nombre de pièces</em></h2>
+        <h2 class="mag-h2 prop-center">Les prix à {label.replace(' ', '\u00a0')} par <em>nombre de pièces</em></h2>
         <div class="obs-table-wrap">
           <table class="obs-table">
             <caption>Appartements anciens, ventes de {period}. Analyse Immobilière Pujol.</caption>
@@ -154,7 +154,6 @@ const description = `Prix médian au m² des appartements anciens à ${label} ($
                   <path class="obs-area obs-area--q" style={qStyle(x.code)} d={x.d}><title>{x.name}</title></path>
                 </a>
               ))}
-              <path class="obs-arr-line" d={shape.d} />
             </svg>
             <ul class="obs-legend" aria-hidden="true">
               {[0, 1, 2, 3, 4].map((i) => <li><span class={`obs-sw obs-sw--${i}`}></span>{i === 0 ? 'moins cher' : i === 4 ? 'plus cher' : ''}</li>)}

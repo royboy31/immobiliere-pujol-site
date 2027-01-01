@@ -5,12 +5,19 @@ import { chart, type Point } from '../../lib/observatoire-history';
 interface Props { points: Point[]; title: string; leaders?: boolean; sales?: boolean }
 const { points, title, leaders = true, sales = false } = Astro.props;
 const c = chart(points, { leaders, sales });
+const yearW = c.years[1].x - c.years[0].x;
+// Consecutive empty years share one grey block and one label.
+const empty = c.years.reduce((out, y, i) => {
+  if (!y.empty) return out;
+  if (i && c.years[i - 1].empty) out[out.length - 1].w += yearW; else out.push({ x: y.x, w: yearW });
+  return out;
+}, [] as { x: number; w: number }[]);
 ---
 <div class="evo-chart-wrap">
   <svg class="evo-chart" viewBox={`0 0 ${c.W} ${c.height}`} role="img" aria-label={title}>
     <title>{title}</title>
-    {c.years.filter((y) => y.empty).map((y) => (
-      <g class="evo-empty"><rect x={y.x} y={c.TOP} width={c.years[1].x - c.years[0].x} height={c.PLOT_H} /><text x={y.xm} y={c.TOP + c.PLOT_H / 2}>pas de donnée</text></g>
+    {empty.map((b) => (
+      <g class="evo-empty"><rect x={b.x} y={c.TOP} width={b.w} height={c.PLOT_H} /><text x={b.x + b.w / 2} y={c.TOP + c.PLOT_H / 2}>{b.w > yearW ? 'pas de donnée' : <><tspan x={b.x + b.w / 2}>pas de</tspan><tspan x={b.x + b.w / 2} dy="16">donnée</tspan></>}</text></g>
     ))}
     {c.ticks.map((tk) => (
       <g class="evo-tick"><line x1={c.PAD_L} x2={c.W - c.PAD_R} y1={tk.y} y2={tk.y} /><text x={c.PAD_L - 8} y={tk.y + 4}>{tk.label}</text></g>
